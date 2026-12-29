@@ -53,16 +53,16 @@ Click a picture for its rules, or read [the whole skill](skills/ux-playbook/SKIL
 Click a picture to use the app. Everything in them is invented.
 
 <table>
+<tr><td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/family/"><img src="mocks/covers/family.jpg" alt="Family bank"></a><br><img src="media/i/piggy-bank.svg" align="absmiddle" width="18" height="18" alt=""> <b>Family bank</b></td>
+<td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/film/"><img src="mocks/covers/film.jpg" alt="Film studio"></a><br><img src="media/i/clapperboard.svg" align="absmiddle" width="18" height="18" alt=""> <b>Film studio</b></td></tr>
+<tr><td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/flow/"><img src="mocks/covers/flow.jpg" alt="Workflow"></a><br><img src="media/i/workflow.svg" align="absmiddle" width="18" height="18" alt=""> <b>Workflow</b></td>
+<td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/sales/"><img src="mocks/covers/sales.jpg" alt="Sales"></a><br><img src="media/i/handshake.svg" align="absmiddle" width="18" height="18" alt=""> <b>Sales</b></td></tr>
 <tr><td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/cards/"><img src="mocks/covers/cards.jpg" alt="Cards"></a><br><img src="media/i/credit-card.svg" align="absmiddle" width="18" height="18" alt=""> <b>Cards</b></td>
 <td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/house/"><img src="mocks/covers/house.jpg" alt="House"></a><br><img src="media/i/house.svg" align="absmiddle" width="18" height="18" alt=""> <b>House</b></td></tr>
-<tr><td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/flow/"><img src="mocks/covers/flow.jpg" alt="Workflow"></a><br><img src="media/i/workflow.svg" align="absmiddle" width="18" height="18" alt=""> <b>Workflow</b></td>
-<td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/plan/"><img src="mocks/covers/plan.jpg" alt="Plan"></a><br><img src="media/i/calendar-range.svg" align="absmiddle" width="18" height="18" alt=""> <b>Plan</b></td></tr>
-<tr><td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/sales/"><img src="mocks/covers/sales.jpg" alt="Sales"></a><br><img src="media/i/handshake.svg" align="absmiddle" width="18" height="18" alt=""> <b>Sales</b></td>
+<tr><td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/plan/"><img src="mocks/covers/plan.jpg" alt="Plan"></a><br><img src="media/i/calendar-range.svg" align="absmiddle" width="18" height="18" alt=""> <b>Plan</b></td>
 <td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/airport/"><img src="mocks/covers/airport.jpg" alt="Airport"></a><br><img src="media/i/plane.svg" align="absmiddle" width="18" height="18" alt=""> <b>Airport</b></td></tr>
-<tr><td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/film/"><img src="mocks/covers/film.jpg" alt="Film"></a><br><img src="media/i/clapperboard.svg" align="absmiddle" width="18" height="18" alt=""> <b>Film</b></td>
-<td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/deal/"><img src="mocks/covers/deal.jpg" alt="Deal"></a><br><img src="media/i/scale.svg" align="absmiddle" width="18" height="18" alt=""> <b>Deal</b></td></tr>
-<tr><td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/hospital/"><img src="mocks/covers/hospital.jpg" alt="Hospital"></a><br><img src="media/i/stethoscope.svg" align="absmiddle" width="18" height="18" alt=""> <b>Hospital</b></td>
-<td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/family/"><img src="mocks/covers/family.jpg" alt="Bank"></a><br><img src="media/i/piggy-bank.svg" align="absmiddle" width="18" height="18" alt=""> <b>Bank</b></td></tr>
+<tr><td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/deal/"><img src="mocks/covers/deal.jpg" alt="Deal"></a><br><img src="media/i/scale.svg" align="absmiddle" width="18" height="18" alt=""> <b>Deal</b></td>
+<td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/hospital/"><img src="mocks/covers/hospital.jpg" alt="Hospital"></a><br><img src="media/i/stethoscope.svg" align="absmiddle" width="18" height="18" alt=""> <b>Hospital</b></td></tr>
 </table>
 
 ## <img src="media/i/columns-2.svg" align="absmiddle" width="20" height="20" alt=""> Same request, same model
