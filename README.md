@@ -100,13 +100,6 @@ Opus uses few boxes on its own, so there the difference is smaller. [Compare all
 
 </details>
 
-## <img src="media/i/triangle-alert.svg" align="absmiddle" width="20" height="20" alt=""> Limits
-
-<img src="media/i/clock.svg" align="absmiddle" width="18" height="18" alt=""> Building takes about twice as long: 7 minutes instead of 3.5 for the three Sonnet screens.<br>
-<img src="media/i/users.svg" align="absmiddle" width="18" height="18" alt=""> No real users have tested these screens yet.<br>
-<img src="media/i/dices.svg" align="absmiddle" width="18" height="18" alt=""> Each version was built once, so yours can turn out differently.<br>
-<img src="media/i/flask-conical.svg" align="absmiddle" width="18" height="18" alt=""> Tested in Claude Code. In the other agents only the install was tested.
-
 ## <img src="media/i/book-open.svg" align="absmiddle" width="20" height="20" alt=""> Sources
 
 Corrections from real products, and [published work](skills/ux-playbook/references/sources.md) by Nielsen Norman Group, Google, Emil Kowalski, Gokhan Egri, Grant Evans and others.
