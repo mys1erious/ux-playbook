@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ux-playbook</title>
+<meta name="description" content="A skill with UX rules for coding agents. See the same request built without it and with it, and ten clickable products made with it.">
+<meta property="og:title" content="ux-playbook"><meta property="og:description" content="UX rules for coding agents"><meta property="og:image" content="https://mys1erious.github.io/ux-playbook/media/social.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg">
+<style>
+@font-face{font-family:Geist;src:url(geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0f);--ink:light-dark(#08090c,#f3f4f6);--soft:light-dark(#5c6068,#a4a8b1);--fill:light-dark(#f3f4f5,#1b1d21);--shadow:0 1px 2px light-dark(rgb(8 9 12/.05),rgb(0 0 0/.4)),0 10px 36px light-dark(rgb(8 9 12/.09),rgb(0 0 0/.4));--ease-out:cubic-bezier(.23,1,.32,1);--d1:120ms;--d2:200ms}
+*{box-sizing:border-box;min-width:0;margin:0}body{background:var(--bg);color:var(--ink);font:17px/1.5 Geist,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1360px;margin:auto;padding:72px 40px 96px}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+h1{font-size:clamp(40px,6vw,76px);line-height:1.04;letter-spacing:-.035em;font-weight:600;text-wrap:balance}h1 img{width:1.15em;height:1.15em;margin-bottom:.28em;border-radius:0;box-shadow:none;background:none}
+h2{font-size:30px;line-height:1.2;letter-spacing:-.02em;font-weight:600;margin-bottom:24px}section{margin-top:88px}
+.get{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 48px}
+.b{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:99px;font-weight:500;white-space:nowrap;transition:transform var(--d1) var(--ease-out),background var(--d1),opacity var(--d1)}
+.b:active{transform:scale(.97)}.p{background:var(--ink);color:var(--bg);font:500 16px/1 ui-monospace,"Cascadia Code",Consolas,monospace}
+@media(max-width:340px){.p{font-size:13.5px;padding:0 18px}}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+video,img{display:block;width:100%;border-radius:16px;box-shadow:var(--shadow);background:var(--fill)}
+.h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.h h2{margin:0}.seg{display:flex;background:var(--fill);border-radius:99px;padding:4px}.seg button{min-height:40px;padding:0 18px;border-radius:99px;font-weight:500;color:var(--soft);transition:color var(--d1),background var(--d1)}.seg [aria-pressed=true]{background:light-dark(#fff,#33363d);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.pair+.pair{margin-top:64px}.pair h3{font-size:21px;font-weight:500;letter-spacing:-.01em;margin-bottom:18px;text-wrap:balance}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.rules img{box-shadow:none;background:none}.rules a{transition:transform var(--d1) var(--ease-out)}.rules a:active{transform:scale(.97)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}.ten{display:grid;grid-template-columns:1fr 1fr;gap:48px 28px}
+.t{display:block}.t b{display:flex;align-items:center;gap:6px;font-weight:600;margin-top:14px}.two .t b{margin:0 0 12px}.two .t span{margin-top:14px}.t.o b{color:var(--soft);font-weight:500}.t b svg{width:16px;height:16px;margin-left:auto;color:var(--soft)}.t b .m{width:22px;height:22px;margin:0;stroke-width:3}.t b .no{color:light-dark(#d92d20,#ff6b61)!important}.t b .yes{color:light-dark(#1f9a4c,#43d675)!important}.t span{color:var(--soft);display:block}
+.t img{transition:transform var(--d2) var(--ease-out)}.t:active img{transform:scale(.99)}
+footer{margin-top:88px;color:var(--soft);font-size:15px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:16px}.b:focus-visible{border-radius:99px}
+@media(hover:hover){.p:hover{opacity:.88}.q:hover{background:var(--fill)}.t:hover b svg{color:var(--ink)}}
+@media(max-width:640px){main{padding:40px 20px 64px}section{margin-top:64px}.two,.ten{grid-template-columns:1fr;gap:28px}.rules{grid-template-columns:1fr 1fr;gap:10px}.p{font-size:clamp(10.5px,3.4vw,13px);padding:0 18px}h2{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1><img src="media/icon.svg" alt="">UX rules for coding agents</h1>
+<div class="get"><button class="b p" id="copy" aria-label="Copy the install command"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg><span>npx skills add mys1erious/ux-playbook</span></button><a class="b q" href="https://github.com/mys1erious/ux-playbook">GitHub</a></div>
+<video src="media/ux-playbook.mp4" poster="media/poster.jpg" controls playsinline preload="metadata" aria-label="A video with quiet music and no voice: a booking page goes from 34 boxes to 2, then six other products in use, in dark and on a phone"></video>
+<section><h2>What changes</h2><div class="rules" id="rules"></div></section>
+<section><h2>Ten products to click through</h2><div class="ten" id="ten"></div></section>
+<section id="compare"><div class="h"><h2>Same request, without and with it</h2><div class="seg" id="seg" role="group" aria-label="Model"><button aria-pressed="true" data-m="opus">Opus 5.6</button><button aria-pressed="false" data-m="sonnet">Sonnet 5.6</button></div></div><div id="pairs"></div></section>
+<footer>All companies, people and numbers in the examples are invented. Logos belong to their owners.</footer>
+</main><script>
+const GO='<svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+const PAIRS=[['salon','Make a booking app for a hair salon: customers book, the salon sees its day.'],['shop','Make a dashboard for the owner of a small online shop that sells tea.'],['inbox','Make an app where a small team answers customer emails together.']];
+const N={sonnet:{salon:[97,34,82,2],shop:[217,16,142,11],inbox:[119,7,94,1]},opus:{salon:[94,0,125,0],shop:[217,0,100,0],inbox:[359,7,268,0]}};
+const RULES=[["structure", "structure", "What needs you comes first"], ["starting", "starting", "One box to start, instead of a form"], ["slow-work", "slow-work", "Watch it being made, instead of a spinner"], ["review", "review-and-results", "Click on the problem, instead of describing it"], ["look", "look", "One filled button, no boxes in boxes"], ["icons", "look", "Icons over sentences"], ["motion", "motion", "Undo over \"Are you sure?\""], ["checks", "checks", "Checked in light, dark and on a phone"]];
+const TEN=[['house','Building a house','Family, architect and builder on one plan'],['plan','Team planning','Who does what, and what fits'],['airport','Airport','One day in fog, 182 flights'],['sales','Customers and sales','Who to call today, and why'],['flow','Workflows','Write how the work should go, watch it run'],['cards','Company cards','Pay, snap the receipt, close the month'],['film','Film studio','A short film, from script to festival'],['deal','Buying a company','From the first look to day 30'],['hospital','Hospital','A control room for 600 beds'],['family','Family bank','One bank for three generations']];
+rules.innerHTML=RULES.map(([n,c,a])=>`<a href="https://github.com/mys1erious/ux-playbook/blob/main/skills/ux-playbook/references/${c}.md"><picture><source media="(prefers-color-scheme: dark)" srcset="media/rules/${n}-dark.svg"><img src="media/rules/${n}.svg" width="400" height="228" style="height:auto" alt="${a}"></picture></a>`).join('');
+const MARK=['<svg viewBox="0 0 24 24" class="m no"><path d="M7 7l10 10M17 7 7 17"/></svg>','<svg viewBox="0 0 24 24" class="m yes"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'];
+const draw=(m)=>pairs.innerHTML=PAIRS.map(([id,q])=>`<div class="pair"><h3>${q}</h3><div class="two">${[['without','Without the skill','o',0],['with','With the skill','',2]].map(([v,n,c,k])=>`<a class="t ${c}" href="compare/${m}/${id}/${v}/"><b>${MARK[k/2]}${n}${GO}</b><img src="compare/${m}/${id}/${v}.jpg" width="1440" height="900" loading="lazy" style="height:auto" alt="${n}: ${q}"><span>${N[m][id][k]} words${N[m][id][1]?`, ${N[m][id][k+1]} ${N[m][id][k+1]===1?"box":"boxes"}`:""} on the first screen</span></a>`).join('')}</div></div>`).join('');draw('opus');
+seg.onclick=(e)=>{const b=e.target.closest('button');if(!b)return;for(const x of seg.children)x.setAttribute('aria-pressed',x===b);draw(b.dataset.m)};
+ten.innerHTML=TEN.map(([id,n,l])=>`<a class="t" href="mocks/${id}/"><img src="mocks/covers/${id}.jpg" width="1200" height="750" loading="lazy" style="height:auto" alt=""><b>${n}${GO}</b><span>${l}</span></a>`).join('');
+copy.onclick=async()=>{const s=copy.querySelector('span'),t=s.textContent;if(t==='Copied')return;copy.style.width=copy.offsetWidth+'px';await navigator.clipboard.writeText(t);s.textContent='Copied';setTimeout(()=>{s.textContent=t;copy.style.width=''},1500)};
+</script></body></html>

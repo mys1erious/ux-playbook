@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Fernhill Supply · Team inbox</title>
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f5f4f0,#141513);--panel:light-dark(#fff,#1c1e1b);--line:light-dark(#e3e1da,#30332e);
+ --ink:light-dark(#1d1f1b,#eceee8);--dim:light-dark(#66695f,#9da195);--accent:light-dark(#1f6b4a,#6fc79c);
+ --on:light-dark(#fff,#0f1a14);--sel:light-dark(#e6f0ea,#23322a);--note:light-dark(#fff3cc,#3a3218);--warn:light-dark(#a04a12,#f0a86b)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,select,textarea{font:inherit;color:inherit}
+button,select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0;margin-right:auto;white-space:nowrap}
+header label{display:flex;align-items:center;gap:6px;color:var(--dim)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:360px 1fr}
+aside{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+nav{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line)}
+nav button{flex:auto;white-space:nowrap;border-color:transparent;padding:6px 4px;color:var(--dim);font-size:14px}
+nav button[aria-pressed=true]{background:var(--sel);color:var(--ink);font-weight:600}
+ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+li button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 16px}
+li button[aria-current=true]{background:var(--sel)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dim{color:var(--dim);font-size:13px}
+.warn{color:var(--warn);font-size:13px;font-weight:600}
+.chip{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--accent);color:var(--on)}
+.chip.none{background:none;border:1px dashed var(--dim)}
+.empty{padding:32px 20px;text-align:center;color:var(--dim)}
+section{display:flex;flex-direction:column;min-height:0;min-width:0}
+#top{padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#top .who{flex:1;min-width:200px}
+h2{font-size:17px;margin:0;overflow-wrap:anywhere}
+#back{display:none}
+#msgs{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:620px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;flex:none}
+.msg.team{align-self:flex-end;background:var(--sel)}
+.msg.note{align-self:flex-end;background:var(--note)}
+.msg small{display:block;color:var(--dim);margin-bottom:4px}
+.event{align-self:center;color:var(--dim);font-size:12px;text-align:center}
+form{border-top:1px solid var(--line);background:var(--panel);padding:10px 20px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+form.note textarea{background:var(--note)}
+textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;min-height:84px;max-height:40dvh;font-size:16px}
+.tabs button{border-color:transparent;color:var(--dim)}
+.tabs button[aria-pressed=true]{background:var(--sel);color:var(--ink);font-weight:600}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:700px){
+ main{grid-template-columns:minmax(0,1fr)}aside{border:0}
+ body:not(.open) section,body.open aside,body.open header{display:none}
+ #back{display:block}
+ #top{padding:10px 12px}#msgs{padding:12px}form{padding-left:12px;padding-right:12px}
+ #top .who{min-width:0;flex-basis:calc(100% - 70px)}
+ .msg{max-width:90%}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Fernhill Supply inbox</h1>
+ <label>You are <select id="me"></select></label>
+</header>
+<main>
+ <aside>
+  <nav id="filters" aria-label="Filter conversations"></nav>
+  <ul id="list"></ul>
+ </aside>
+ <section aria-label="Conversation">
+  <p class="empty" id="none">Pick a conversation from the list.</p>
+  <div id="thread" style="display:contents">
+   <div id="top">
+    <button id="back" type="button">← Inbox</button>
+    <div class="who"><h2 id="subject"></h2><div class="dim" id="from"></div></div>
+    <select id="assignee" aria-label="Assigned to"></select>
+    <button id="status" type="button"></button>
+   </div>
+   <div id="msgs" aria-live="polite"></div>
+   <form id="composer">
+    <div class="tabs"><button type="button" data-mode="reply">Reply to customer</button> <button type="button" data-mode="note">Internal note</button></div>
+    <div class="warn" id="clash" role="status"></div>
+    <textarea id="text" aria-label="Message"></textarea>
+    <div class="actions"><button id="sendclose" type="button">Send and close</button><button class="primary" id="send"></button></div>
+   </form>
+  </div>
+ </section>
+</main>
+<script>
+const TEAM=['Nora Vale','Teo Marsh','Ada Quill'];
+const KEY='fernhill-inbox-v1';
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const first=n=>n.split(' ')[0];
+
+function seed(){
+ const ago=m=>Date.now()-m*60000;
+ const c=(id,name,subject,assignee,open,items)=>({id,name,email:name.toLowerCase().replace(' ','.')+'@mail.example',subject,assignee,open,drafts:{},
+  items:items.map(([type,m,text,by])=>({type,at:ago(m),text,by}))});
+ return [
+  c(1,'Priya Sand','Order 4182 arrived with a cracked lid','',true,[['in',34,"Hi,\n\nMy order came today and the lid of the large storage jar is cracked right across. Could you send a new lid? I'd rather not return the whole jar.\n\nThanks,\nPriya"]]),
+  c(2,'Jonas Reed','Can I change my delivery address?','',true,[['in',95,"Hello, I moved last week and forgot to update my address before ordering (order 4207). Has it shipped yet?"]]),
+  c(3,'Mei Larkin','Invoice for our café','Nora Vale',true,[['in',1500,'Could you send an invoice with our company name, Larkin Coffee House, for order 4119?'],['out',1420,"Hi Mei, of course. Which billing address should go on it?",'Nora Vale'],['in',180,'12 Orchard Row, Elmsford. Thank you!'],['note',170,'Accounts need the VAT number too. Asking Teo where we store it.','Nora Vale']]),
+  c(4,'Sam Okafor','Wholesale prices for 200 jars?','Teo Marsh',true,[['in',2900,"We're fitting out a zero-waste shop and need about 200 jars in mixed sizes. Do you offer wholesale pricing?"],['note',2800,'15% over 150 units is fine. Check stock of the 2 L before promising a date.','Ada Quill']]),
+  c(5,'Lena Frost','Thank you!','Ada Quill',false,[['in',4400,'The replacement arrived and it is perfect. Thank you for sorting it so quickly.'],['out',4350,"So glad to hear it, Lena. Enjoy!",'Ada Quill']])
+ ];
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))return s}catch{}return null}
+let data=load()||seed();
+let me=sessionStorage.getItem(KEY+'-me');if(!TEAM.includes(me))me=TEAM[0];
+let filter='open',mode='reply',shown='',saveFailed=false;
+
+// Re-read before every write so another tab's changes survive.
+function change(fn){
+ data=load()||data;
+ const c=data.find(x=>x.id===selected());
+ if(c)fn(c);
+ try{localStorage.setItem(KEY,JSON.stringify(data));saveFailed=false}catch{saveFailed=true}
+ render();
+}
+const selected=()=>Number(location.hash.slice(1));
+const log=(c,text)=>c.items.push({type:'event',at:Date.now(),text});
+
+const FILTERS={
+ open:['All open',c=>c.open],
+ mine:['Mine',c=>c.open&&c.assignee===me],
+ free:['Unassigned',c=>c.open&&!c.assignee],
+ closed:['Closed',c=>!c.open]
+};
+const age=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'now':m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' d'};
+const lastMail=c=>c.items.filter(i=>i.type==='in'||i.type==='out').at(-1);
+const writers=c=>Object.keys(c.drafts).filter(n=>n!==me&&c.drafts[n].reply?.trim());
+const chip=n=>el('span',{className:n?'chip':'chip none',title:n||'Unassigned',ariaLabel:n||'Unassigned',role:'img'},n?n.split(' ').map(w=>w[0]).join(''):'');
+
+function render(){
+ $('me').value=me;
+ $('filters').replaceChildren(...Object.entries(FILTERS).map(([k,[label,test]])=>el('button',{type:'button',ariaPressed:String(k===filter),onclick:()=>{filter=k;render()}},`${label} ${data.filter(test).length}`)));
+ const rows=data.filter(FILTERS[filter][1]).sort((a,b)=>lastMail(b).at-lastMail(a).at);
+ $('list').replaceChildren(...rows.map(c=>{
+  const last=lastMail(c),w=writers(c);
+  const b=el('button',{type:'button',ariaCurrent:String(c.id===selected()),onclick:()=>location.hash=c.id},
+   el('div',{className:'row'},el('strong',{className:'clip'},c.name),el('span',{className:'dim'},age(last.at))),
+   el('div',{className:'clip'},c.subject),
+   el('div',{className:'row'},
+    el('span',{className:w.length||(c.open&&last.type==='in')?'warn clip':'dim clip'},w.length?first(w[0])+' has a draft reply':!c.open?'Closed':last.type==='in'?'Needs reply':'Waiting on customer'),
+    chip(c.assignee)));
+  return el('li',{},b);
+ }));
+ if(!rows.length)$('list').append(el('li',{className:'empty'},filter==='mine'?'Nothing is yours. Take one from Unassigned.':'Nothing here.'));
+
+ const c=data.find(x=>x.id===selected());
+ document.body.classList.toggle('open',!!c);
+ $('none').hidden=!!c;
+ $('thread').style.display=c?'contents':'none';
+ if(!c){shown='';return}
+ $('subject').textContent=c.subject;
+ $('from').textContent=`${c.name} · ${c.email}`;
+ $('assignee').replaceChildren(el('option',{value:''},'Unassigned'),...TEAM.map(n=>el('option',{value:n},n===me?n+' (you)':n)));
+ $('assignee').value=c.assignee;
+ $('status').textContent=c.open?'Close':'Reopen';
+ const box=$('msgs'),key=c.id+':'+c.items.length,stick=shown!==key;
+ box.replaceChildren(...c.items.map(i=>i.type==='event'
+  ?el('div',{className:'event'},`${i.text} · ${age(i.at)}`)
+  :el('div',{className:'msg'+(i.type==='out'?' team':i.type==='note'?' note':'')},
+    el('small',{},`${i.type==='in'?c.name:i.by}${i.type==='note'?' · internal note, customer can’t see it':''} · ${age(i.at)}`),i.text)));
+ if(stick)box.scrollTop=box.scrollHeight;
+ shown=key;
+
+ const note=mode==='note',draft=c.drafts[me]?.[mode]||'',t=$('text');
+ if(t.value!==draft)t.value=draft;
+ t.placeholder=note?'Note for the team…':`Reply to ${first(c.name)}…`;
+ $('composer').classList.toggle('note',note);
+ document.querySelectorAll('[data-mode]').forEach(b=>b.ariaPressed=String(b.dataset.mode===mode));
+ const w=writers(c);
+ $('clash').textContent=saveFailed?'Could not save. This change will be lost on reload.':!note&&w.length?`${w.map(first).join(' and ')} has an unsent reply here. Check with them before sending.`:'';
+ $('send').textContent=note?'Add note':'Send reply';
+ $('send').disabled=$('sendclose').disabled=!draft.trim();
+ $('sendclose').hidden=note||!c.open;
+}
+
+function send(close){
+ const text=$('text').value.trim();
+ if(!text)return;
+ change(c=>{
+  c.items.push({type:mode==='note'?'note':'out',at:Date.now(),text,by:me});
+  if(c.drafts[me])delete c.drafts[me][mode];
+  if(mode==='reply'&&!c.assignee){c.assignee=me;log(c,`${me} took this by replying`)}
+  if(close){c.open=false;log(c,`${me} closed this`)}
+ });
+}
+$('me').append(...TEAM.map(n=>el('option',{},n)));
+$('me').onchange=e=>{me=e.target.value;sessionStorage.setItem(KEY+'-me',me);render()};
+$('text').oninput=e=>change(c=>(c.drafts[me]??={})[mode]=e.target.value);
+$('composer').onsubmit=e=>{e.preventDefault();send(false)};
+$('sendclose').onclick=()=>send(true);
+$('text').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send(false)}};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});
+$('assignee').onchange=e=>{const to=e.target.value;change(c=>{c.assignee=to;log(c,to?`${me} assigned this to ${to===me?'themselves':to}`:`${me} unassigned this`)})};
+$('status').onclick=()=>change(c=>{c.open=!c.open;log(c,`${me} ${c.open?'reopened':'closed'} this`)});
+$('back').onclick=()=>location.hash='';
+onhashchange=()=>{mode='reply';render()};
+onstorage=()=>{data=load()||data;render()};
+setInterval(()=>{if(!['SELECT','BUTTON'].includes(document.activeElement.tagName))render()},60000);
+if(!selected()&&matchMedia('(min-width:701px)').matches)history.replaceState(null,'','#1');
+render();
+</script>
+</body>
+</html>

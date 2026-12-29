@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Larder</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c0d10'/%3E%3Cpath d='M8 4.5h8v2H8zM7 8h10l1 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #121315);
+  --plate: light-dark(#f5f5f4, #1b1c1f);
+  --plate2: light-dark(#e9e9e7, #2a2c30);
+  --lift: light-dark(#fff, #43464d);
+  --hair: light-dark(#e3e3e1, #2f3136);
+  --ink: light-dark(#0c0d10, #f3f3f1);
+  --on-ink: light-dark(#fff, #121315);
+  --soft: light-dark(#4b4d53, #b9bbc0);
+  --faint: light-dark(#6d6f75, #92949a);
+  --ghost: light-dark(#c9cac9, #4a4c52);
+  --green: light-dark(#237a3d, #6fc887);
+  --danger: light-dark(#b42318, #ff8d7d);
+  --danger-fill: light-dark(#b4231814, #ff8d7d1f);
+  /* the family: the only colours in the product. Checked for colour blindness, light and dark */
+  --ines: light-dark(#a8406a, #cf6b95); --marek: light-dark(#3767ab, #5b8fd6); --mila: light-dark(#c2531c, #dd7440);
+  --oskar: light-dark(#008573, #12a594); --vera: light-dark(#6b57ae, #8f7bd4);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --d1: 120ms; --d2: 200ms; --d3: 320ms;
+  --shadow: 0 1px 2px rgba(8, 9, 12, .05), 0 10px 30px rgba(8, 9, 12, .12);
+  --strip: 44px;
+  font-size: 16px;
+}
+html { scroll-padding: 64px 0 110px; -webkit-text-size-adjust: 100%; }
+html[data-who="vera"] { font-size: 19px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 .9375rem/1.45 "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ic { flex: none; display: block; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+
+/* ---------- the demo strip: chrome of the mock, not of the product ---------- */
+#strip { position: sticky; top: 0; z-index: 40; height: var(--strip); display: flex; align-items: center; gap: 4px; padding: 0 12px 0 18px; background: #17181b; color: #fff; font-size: 13px; }
+#strip > .demo { color: #a5a7ad; margin-right: 10px; }
+#strip .chs { display: flex; gap: 2px; }
+#strip .ch { height: 28px; padding: 0 11px; border-radius: 99px; color: #c3c5ca; white-space: nowrap; display: flex; align-items: center; gap: 6px; transition: background-color var(--d1) var(--ease-out); }
+#strip .ch[aria-current="true"] { background: #34363c; color: #fff; }
+#strip .ch:not([aria-current="true"]):hover { background: #26282d; }
+#strip .sp { flex: 1; }
+#strip .hint { height: 30px; padding: 0 13px; border-radius: 99px; background: #fff; color: #0c0d10; font-weight: 600; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+#strip .phones { display: flex; align-items: center; gap: 4px; margin-left: 12px; }
+#strip .phones button { border-radius: 99px; padding: 2px; opacity: .55; transition: opacity var(--d1) var(--ease-out); }
+#strip .phones button:hover { opacity: .9; }
+#strip .phones button[aria-current="true"] { opacity: 1; box-shadow: 0 0 0 2px #fff; }
+#strip .who { margin-right: 6px; color: #c3c5ca; white-space: nowrap; }
+#strip .m { display: none; }
+#strip :focus-visible { outline-color: #fff; }
+
+/* ---------- frame ---------- */
+#app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: calc(100dvh - var(--strip)); }
+#app.bare { grid-template-columns: minmax(0, 1fr); }
+#nav { position: sticky; top: var(--strip); height: calc(100dvh - var(--strip)); padding: 18px 12px 14px; background: var(--plate); display: flex; flex-direction: column; }
+.bare #nav, .bare #tabs { display: none; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 1.0625rem; letter-spacing: -.01em; padding: 2px 10px 18px; }
+.navlist { position: relative; display: flex; flex-direction: column; gap: 1px; }
+.navpill { position: absolute; left: 0; right: 0; top: 0; height: 38px; border-radius: 99px; background: var(--plate2); transition: transform var(--d2) var(--ease-out), opacity var(--d1) var(--ease-out); }
+.nav { position: relative; height: 38px; padding: 0 12px; border-radius: 99px; display: flex; align-items: center; gap: 11px; color: var(--soft); font-weight: 500; width: 100%; }
+.nav[aria-current="true"] { color: var(--ink); }
+.nav:not([aria-current="true"]):hover { color: var(--ink); }
+.nav .n { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font-size: .75rem; font-weight: 600; display: grid; place-items: center; }
+.navgap { height: 18px; }
+.paynav { margin: 0 0 14px; height: 40px; border-radius: 99px; background: light-dark(#fff, #2a2c30); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
+.paynav:hover { background: light-dark(#e9e9e7, #34363c); }
+#nav .me { margin-top: auto; }
+#main { padding: 40px 48px 72px; min-width: 0; max-width: 1240px; }
+.bare #main { padding: 28px 64px 72px; max-width: 1320px; width: 100%; margin: 0 auto; }
+#tabs { display: none; }
+.topbar { display: none; }
+
+/* ---------- words ---------- */
+h1 { font-size: clamp(1.875rem, 3.05vw, 2.75rem); line-height: 1.12; letter-spacing: -.028em; font-weight: 600; color: var(--faint); text-wrap: balance; }
+h1 b { color: var(--ink); font-weight: 600; }
+h2 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; }
+h3 { font-size: .9375rem; font-weight: 600; }
+.sub { color: var(--soft); }
+.fine { color: var(--faint); font-size: .8125rem; }
+.sec { margin-top: 36px; }
+.sec > h2, .hd { margin-bottom: 8px; }
+.hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* ---------- controls ---------- */
+.btn { height: 42px; padding: 0 20px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; transition: transform var(--d1) var(--ease-out), background-color var(--d1) var(--ease-out), opacity var(--d1) var(--ease-out); }
+.btn:hover:not(:disabled):not(.done) { background: color-mix(in oklab, var(--ink) 86%, var(--bg)); }
+.btn .go { transition: transform var(--d1) var(--ease-out); }
+.btn.q { background: var(--plate2); color: var(--ink); }
+.btn.q:hover:not(:disabled):not(.done) { background: color-mix(in oklab, var(--plate2) 88%, var(--ink)); }
+.btn.t { background: none; color: var(--soft); padding: 0 12px; }
+.btn.t:hover:not(:disabled):not(.done) { background: var(--plate); color: var(--ink); }
+.btn.s { height: 34px; padding: 0 15px; font-size: .875rem; }
+.btn:disabled { background: var(--plate2); color: var(--faint); }
+.btn.done, .btn.done:disabled { background: none; color: var(--green); padding: 0 8px; }
+button:active:not(:disabled) { transform: scale(.97); }
+.row:active:not(:disabled), .tile:active:not(:disabled), .nav:active, .cardrow:active { transform: scale(.99) !important; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; align-items: center; }
+.ib { width: 38px; height: 38px; border-radius: 99px; display: grid; place-items: center; color: var(--soft); }
+.ib:hover { background: var(--plate2); color: var(--ink); }
+.sw { flex: none; width: 44px; height: 26px; border-radius: 99px; background: var(--ghost); position: relative; transition: background-color var(--d2) var(--ease-out); }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 99px; background: light-dark(#fff, #f3f3f1); transition: transform var(--d2) var(--ease-out); }
+.sw[aria-checked="true"] { background: light-dark(#0c0d10, #6fc887); }
+.sw[aria-checked="true"]::after { transform: translateX(18px); background: light-dark(#fff, #121315); }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; background: var(--plate2); }
+.seg button { height: 32px; padding: 0 14px; border-radius: 99px; font-size: .875rem; font-weight: 500; color: var(--soft); display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; transition: background-color var(--d2) var(--ease-out), color var(--d2) var(--ease-out); }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--lift); color: var(--ink); }
+.seg button:not([aria-pressed="true"]):not([aria-selected="true"]):hover { color: var(--ink); }
+.step { display: inline-flex; align-items: center; gap: 4px; }
+.step b { min-width: 58px; text-align: center; font-weight: 600; }
+.step button { width: 34px; height: 34px; border-radius: 99px; background: var(--plate2); display: grid; place-items: center; }
+.step button:hover { background: color-mix(in oklab, var(--plate2) 88%, var(--ink)); }
+.field { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 99px; background: var(--plate); color: var(--faint); }
+.field:focus-within { box-shadow: 0 0 0 2px var(--ink); }
+.field input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; color: var(--ink); }
+.field input::placeholder { color: var(--faint); }
+.amount { display: flex; align-items: baseline; font-size: clamp(2.75rem, 5vw, 3.5rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+.amount input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; padding: 0 0 0 4px; font-weight: 600; }
+.amount input::placeholder { color: var(--ghost); }
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.shake { animation: shake 300ms var(--ease-out); }
+.err { color: var(--danger); font-size: .875rem; min-height: 1.4em; margin-bottom: 8px; }
+
+/* ---------- menus ---------- */
+details.menu { position: relative; }
+details.menu > summary { list-style: none; cursor: pointer; }
+details.menu > summary::-webkit-details-marker { display: none; }
+.pop { position: absolute; z-index: 30; right: 0; top: calc(100% + 6px); width: max-content; max-width: 300px; padding: 4px; border-radius: 12px; background: light-dark(#fff, #232528); box-shadow: var(--shadow); display: grid; gap: 1px; transform-origin: 100% 0; font-size: 13px; color: var(--ink); }
+.pop.l { right: auto; left: 0; transform-origin: 0 0; }
+.pop.up { top: auto; bottom: calc(100% + 6px); transform-origin: 0 100%; }
+details[open] > .pop { animation: pop var(--d2) var(--ease-out); }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+.mi { min-height: 32px; padding: 5px 14px 5px 9px; border-radius: 8px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 9px; width: 100%; white-space: nowrap; }
+.mi .ic { color: var(--soft); }
+.mi:hover, .mi:focus-visible { background: light-dark(#f1f1ef, #303237); outline: 0; }
+.mi:focus-visible { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.mi.del:hover, .mi.del:focus-visible, .mi.del:hover .ic, .mi.del:focus-visible .ic { color: var(--danger); background: var(--danger-fill); }
+.mi.del:hover .ic, .mi.del:focus-visible .ic { background: none; }
+.mi .ck { margin-left: auto; padding-left: 14px; color: var(--ink); }
+summary .chev { transition: transform var(--d2) var(--ease-out); }
+details[open] > summary .chev { transform: rotate(180deg); }
+
+/* ---------- pictures ---------- */
+.face { flex: none; display: block; border-radius: 50%; overflow: hidden; }
+.faces { display: inline-flex; flex: none; }
+.faces .face { box-shadow: 0 0 0 2px var(--bg); }
+.faces .face + .face { margin-left: -7px; }
+.plate .faces .face, #nav .faces .face { box-shadow: 0 0 0 2px var(--plate); }
+.logo { flex: none; display: grid; place-items: center; border-radius: 28%; color: #fff; }
+.logo svg { width: 66%; height: 66%; display: block; }
+.pic { flex: none; width: 40px; height: 40px; border-radius: 99px; display: grid; place-items: center; background: var(--plate2); color: var(--ink); }
+.plate .pic { background: var(--plate2); }
+
+/* ---------- rows ---------- */
+.rows { display: grid; margin: 0 -12px; }
+.row { width: 100%; min-height: 60px; padding: 8px 12px; border-radius: 14px; display: flex; align-items: center; gap: 13px; text-align: left; transition: background-color var(--d1) var(--ease-out), transform var(--d1) var(--ease-out); }
+button.row:hover, .row.on { background: var(--plate); }
+.plate button.row:hover { background: var(--plate2); }
+.row .tx { flex: 1; min-width: 0; }
+.row .tx b { display: block; font-weight: 550; }
+.row .tx span { color: var(--faint); font-size: .8125rem; display: block; }
+.row .rt { text-align: right; white-space: nowrap; font-weight: 550; flex: none; }
+.row .rt span { display: block; color: var(--faint); font-size: .8125rem; font-weight: 400; }
+.row > .chev { color: var(--faint); }
+.row.past { color: var(--faint); }
+.row.past .logo { opacity: .55; }
+.row.off { color: var(--faint); }
+.plate { background: var(--plate); border-radius: 22px; padding: 20px 22px; }
+.plate > .rows { margin: 0 -10px; }
+.plate > .rows .row { padding: 8px 10px; }
+.kv { display: grid; }
+.kv > div { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.kv > div + div { border-top: 1px solid var(--hair); }
+.kv .k { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; }
+.kv .k .ic { color: var(--soft); }
+.kv .v { text-align: right; font-weight: 550; }
+.more { color: var(--soft); font-weight: 500; height: 40px; padding: 0 12px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; margin-left: -12px; }
+.more:hover { background: var(--plate); color: var(--ink); }
+.ok { color: var(--green); }
+.fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--d3) var(--ease-out), opacity var(--d2) var(--ease-out); }
+.fold > div { overflow: hidden; visibility: hidden; transition: visibility var(--d3); }
+.fold.open { grid-template-rows: 1fr; opacity: 1; }
+.fold.open > div { visibility: visible; }
+.bar { height: 10px; border-radius: 99px; background: var(--plate2); display: flex; gap: 2px; overflow: hidden; }
+.plate .bar { background: var(--plate2); }
+.bar i { display: block; height: 100%; background: var(--ink); min-width: 3px; transition: flex-basis var(--d3) var(--ease-out); }
+.bar i:first-child { border-radius: 99px 0 0 99px; }
+.bar i:last-of-type { border-radius: 0 4px 4px 0; }
+
+/* ---------- layouts ---------- */
+.two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 0 56px; align-items: start; }
+.md { display: grid; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); gap: 0 56px; align-items: start; margin-top: 30px; }
+.md .dt { min-width: 0; }
+.dhead { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.dhead .t { flex: 1; min-width: 0; }
+.dhead .t b { font-size: 1.1875rem; font-weight: 600; letter-spacing: -.015em; display: block; line-height: 1.25; }
+.dhead .t span { color: var(--faint); font-size: .875rem; }
+.dhead .a { font-size: 1.1875rem; font-weight: 600; }
+.backb { display: none; }
+.subtabs { display: none; }
+
+/* home */
+.home { grid-template-areas: "ans side" "chart side" "next side"; }
+.home .ans { grid-area: ans; } .home .chartw { grid-area: chart; } .home .next { grid-area: next; } .home .side { grid-area: side; }
+.chart { position: relative; margin-top: 26px; height: 262px; }
+.chart svg { display: block; overflow: visible; }
+.chart text { font-size: 12px; fill: var(--faint); font-family: inherit; }
+.chart text.k { fill: var(--ink); font-weight: 600; font-size: 13px; }
+.chart .logo, .chart .face { position: absolute; transform: translate(-50%, -100%); }
+.tip { position: absolute; z-index: 5; pointer-events: none; padding: 8px 11px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font-size: 12.5px; line-height: 1.35; white-space: nowrap; transform: translate(-50%, -100%); }
+.tip b { display: block; }
+.needs { display: grid; gap: 2px; margin-bottom: 34px; }
+.need { background: var(--plate); padding: 14px 16px; border-radius: 22px; min-height: 72px; }
+.need + .need { margin-top: 6px; }
+button.need:hover { background: var(--plate2); }
+.need .tx b { font-weight: 600; }
+.need .tx span { color: var(--soft); font-size: .875rem; }
+
+/* cards */
+.pcard { position: relative; aspect-ratio: 1.586; border-radius: 6.2%/10%; overflow: hidden; color: #fff; container-type: inline-size; transition: filter var(--d3) var(--ease-out), opacity var(--d3) var(--ease-out); }
+.pcard .art { position: absolute; right: -3%; bottom: -24%; height: 128%; }
+.pcard .art.hh { right: 0; bottom: -20%; height: 122%; }
+.pcard .nm { position: absolute; left: 7%; bottom: 9%; font-size: 5.4cqw; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.pcard .nm span { display: block; font-weight: 400; opacity: .85; font-size: 4.4cqw; }
+.pcard .jar { position: absolute; left: 6.5%; top: 9%; width: 9%; }
+.pcard.frozen { filter: grayscale(1); opacity: .55; }
+.pcard.big { max-width: 400px; }
+.cardrow .pcard { width: 76px; flex: none; }
+.cardrow .pcard .nm { display: none; } .cardrow .pcard .jar { width: 13%; }
+
+/* bills */
+.ruler { display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); align-items: end; margin-top: 26px; padding-bottom: 26px; position: relative; }
+.ruler > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; position: relative; min-height: 34px; padding-bottom: 7px; border-bottom: 2px solid var(--hair); }
+.ruler > div.p { border-color: var(--ink); }
+.ruler .d { position: absolute; top: calc(100% + 7px); font-size: 12px; color: var(--faint); }
+.ruler .now .d { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.ruler .p button { opacity: .4; }
+.ruler button { border-radius: 8px; transition: transform var(--d1) var(--ease-out), opacity var(--d1) var(--ease-out); }
+.hist { display: flex; align-items: flex-end; gap: 4px; height: 92px; margin: 6px 0 6px; }
+.hist i { flex: 1; max-width: 26px; background: var(--ghost); border-radius: 4px 4px 0 0; min-height: 3px; }
+.hist i.l { background: var(--ink); }
+.answers { display: grid; gap: 10px; }
+.answers > div { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.answers q { quotes: none; font-weight: 550; animation: in var(--d2) var(--ease-out); }
+@keyframes in { from { opacity: 0; transform: translateY(4px); } }
+
+/* choices */
+.tiles { display: grid; gap: 8px; }
+.tile { display: flex; align-items: center; gap: 14px; padding: 12px 16px; min-height: 72px; border-radius: 18px; background: var(--plate); width: 100%; text-align: left; transition: background-color var(--d1) var(--ease-out), box-shadow var(--d2) var(--ease-out), transform var(--d1) var(--ease-out); }
+.tile:not([aria-checked="true"]):not([aria-pressed="true"]):hover { background: var(--plate2); }
+.tile[aria-checked="true"], .bankgrid .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); background: var(--bg); }
+.tile .tx { flex: 1; min-width: 0; } .tile .tx b { display: block; font-weight: 600; } .tile .tx span { color: var(--faint); font-size: .875rem; display: block; }
+.tile .rt { text-align: right; font-weight: 550; } .tile .rt span { display: block; font-weight: 400; color: var(--faint); font-size: .8125rem; }
+.dot { flex: none; width: 22px; height: 22px; border-radius: 99px; box-shadow: inset 0 0 0 2px var(--ghost); display: grid; place-items: center; color: transparent; }
+[aria-checked="true"] > .dot, [aria-pressed="true"] > .dot { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.dot .ic { transition: transform var(--d2) var(--ease-out), opacity var(--d2) var(--ease-out); transform: scale(.6); opacity: 0; }
+[aria-checked="true"] > .dot .ic, [aria-pressed="true"] > .dot .ic { transform: none; opacity: 1; }
+
+/* who sees what */
+.mx { width: 100%; border-collapse: collapse; margin-top: 22px; table-layout: fixed; }
+.mx th { font-weight: 550; }
+.mx thead th { padding: 0 0 12px; width: 13%; }
+.mx thead th:first-child { width: 35%; }
+.mx thead button { display: inline-grid; justify-items: center; gap: 6px; border-radius: 14px; padding: 6px 10px; }
+.mx thead button:hover { background: var(--plate); }
+.mx tbody th { text-align: left; }
+.mx tbody th > div { display: flex; align-items: center; gap: 13px; }
+.mx tbody tr > * { border-top: 1px solid var(--hair); height: 60px; padding: 0; }
+.mx td { text-align: center; }
+.mx details { display: inline-block; }
+.cell { width: 42px; height: 42px; border-radius: 99px; display: grid; place-items: center; margin: 0 auto; color: var(--ink); }
+summary.cell { background: var(--plate); }
+summary.cell.l0 { color: var(--faint); }
+summary.cell:hover, details[open] > summary.cell { background: var(--plate2); }
+.cell.l0 { color: var(--faint); }
+.cell.fix { color: var(--faint); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; color: var(--soft); font-size: .875rem; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.pickface { display: none; }
+
+/* loan */
+.cmp { width: 100%; border-collapse: collapse; margin-top: 18px; }
+.cmp th { text-align: right; font-weight: 500; color: var(--faint); font-size: .8125rem; padding: 0 0 10px 18px; }
+.cmp th:first-child { text-align: left; padding-left: 14px; } .cmp th.w { text-align: left; width: 29%; } .cmp .w { padding-left: 40px !important; }
+.cmp td { text-align: right; height: 72px; padding: 0 0 0 18px; border-top: 1px solid var(--hair); white-space: nowrap; }
+.cmp td:first-child { text-align: left; padding-left: 14px; } .cmp td.w { text-align: left; }
+.cmp tr.pick td { background: var(--plate); border-color: transparent; }
+.cmp tr.pick td:first-child { border-radius: 18px 0 0 18px; } .cmp tr.pick td:last-child { border-radius: 0 18px 18px 0; }
+.cmp tr.pick + tr td { border-color: transparent; }
+.cmp tbody tr[data-a] { cursor: pointer; } .cmp tbody tr[data-a]:not(.pick):hover td { background: color-mix(in oklab, var(--plate) 55%, var(--bg)); }
+.cmp td:last-child { padding-right: 18px; } .cmp th:last-child { padding-right: 18px; }
+.cmp .best { font-weight: 650; }
+.cmp .best .ic { display: inline-block; vertical-align: -2px; margin-right: 5px; color: var(--green); }
+.lender { display: flex; align-items: center; gap: 13px; text-align: left; }
+.lender b { display: block; font-weight: 600; } .lender span span { color: var(--faint); font-size: .8125rem; }
+.cost { display: grid; grid-template-columns: minmax(0, 1fr) 74px; align-items: center; gap: 12px; }
+.cost i { display: block; height: 10px; border-radius: 0 4px 4px 0; background: var(--ghost); transition: width var(--d3) var(--ease-out); }
+.pick .cost i { background: var(--ink); }
+.knobs { display: flex; flex-wrap: wrap; gap: 14px 34px; margin-top: 26px; align-items: center; }
+.knobs > div { display: flex; align-items: center; gap: 12px; color: var(--soft); }
+.dock { position: sticky; bottom: 16px; margin-top: 26px; padding: 12px 12px 12px 22px; border-radius: 99px; background: light-dark(#fff, #232528); box-shadow: var(--shadow); display: flex; align-items: center; gap: 14px; z-index: 8; }
+.dock .s { flex: 1; min-width: 0; font-weight: 550; } .dock .s span { color: var(--faint); font-weight: 400; margin-left: 8px; }
+.todo { display: grid; }
+.todo > li { display: flex; align-items: center; gap: 16px; min-height: 68px; }
+.todo > li + li { border-top: 1px solid var(--hair); }
+.todo .when { width: 92px; flex: none; color: var(--faint); }
+.todo .tx { flex: 1; font-weight: 550; min-width: 0; }
+
+/* children */
+.jars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.jars > div { text-align: center; }
+.jars > div > svg { width: 100%; max-width: 190px; display: block; margin: 0 auto 10px; }
+.jars .fill { transition: transform var(--d3) var(--ease-out); }
+.jars b { font-size: 1.1875rem; font-weight: 600; display: block; }
+.scoot { width: 100%; display: block; }
+
+/* the year */
+.port { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin-top: 34px; }
+.port > div .face { width: 100%; height: auto; aspect-ratio: 1; max-width: 132px; margin-bottom: 14px; }
+.port b { display: block; font-weight: 600; } .port span { color: var(--soft); font-size: .875rem; }
+.where { display: grid; gap: 14px; margin-top: 14px; }
+.where > div { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.where i { display: block; height: 10px; background: var(--ink); border-radius: 0 4px 4px 0; }
+
+/* set-up */
+.setup.first { align-items: center; min-height: calc(100dvh - 240px); padding: 0; }
+.setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: start; padding-top: 30px; }
+.setup h1 { margin: 10px 0 26px; }
+.build { background: var(--plate); border-radius: 28px; padding: 28px; }
+.build .sec { margin-top: 24px; }
+.table5 { display: flex; gap: 14px; flex-wrap: wrap; min-height: 92px; }
+.table5 > div { text-align: center; font-size: .875rem; font-weight: 550; animation: in var(--d2) var(--ease-out); }
+.table5 .face { margin-bottom: 6px; }
+.bankgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bankgrid .tile { flex-direction: column; justify-content: center; text-align: center; gap: 10px; min-height: 122px; padding: 14px 6px; }
+.bankgrid .tile .tx { flex: none; }
+.demo5 { display: grid; }
+.demo5 .row { min-height: 64px; transition: opacity var(--d2) var(--ease-out); }
+.demo5 .row.wait { opacity: .28; }
+.tag { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 99px; background: var(--plate2); color: var(--soft); font-size: .8125rem; font-weight: 500; }
+
+/* Vera: the same product, with room */
+.vbtn { min-height: 76px; border-radius: 24px; padding: 14px 22px; background: var(--plate); display: flex; align-items: center; gap: 18px; font-weight: 600; width: 100%; font-size: 1.0625rem; }
+.vbtn:hover { background: var(--plate2); }
+.vbtn .chev { margin-left: auto; color: var(--faint); }
+.hero { max-width: 760px; }
+.hero h1 { margin-bottom: 16px; }
+.hero .btn { height: 56px; padding: 0 28px; font-size: 1.0625rem; }
+.callst { display: inline-flex; gap: 12px; align-items: center; margin-right: 8px; font-weight: 550; }
+.held.mid { min-height: calc(100dvh - 240px); align-content: center; align-items: center; padding: 0; }
+.held { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 72px; align-items: start; padding-top: 26px; }
+
+/* ---------- working states ---------- */
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.working { background: linear-gradient(90deg, currentColor 0%, currentColor 40%, color-mix(in oklab, currentColor 30%, transparent) 50%, currentColor 60%, currentColor 100%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sheen 2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ghost); border-top-color: var(--ink); animation: spin .8s linear infinite; }
+.draw path { stroke-dasharray: 30; animation: draw 320ms var(--ease-out) backwards; }
+@keyframes draw { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+
+#toast { position: fixed; left: 50%; bottom: 24px; z-index: 50; translate: -50% 0; min-height: 46px; padding: 6px 8px 6px 20px; border-radius: 99px; background: #17181b; color: #fff; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); visibility: hidden; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out), visibility 150ms; white-space: nowrap; }
+:root[data-theme="dark"] #toast { background: #34363c; }
+#toast.on { opacity: 1; transform: none; visibility: visible; transition-duration: var(--d2); }
+#toast button { height: 34px; padding: 0 14px; border-radius: 99px; background: #ffffff24; font-weight: 600; }
+#toast .pad { width: 6px; }
+
+::view-transition-old(root) { animation: vt-out var(--d1) var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-in var(--d1) var(--ease-out) both; }
+::view-transition-group(drill) { animation-duration: var(--d3); animation-timing-function: var(--ease-out); }
+::view-transition-old(drill) { animation: none; }
+::view-transition-old(drill):only-child { animation: vt-out var(--d1) var(--ease-out) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) .go { transform: translateX(3px); }
+  .ruler button:hover { transform: translateY(-3px); opacity: 1; }
+}
+
+/* ---------- phone: its own layout ---------- */
+@media (max-width: 860px) {
+  html { scroll-padding: 64px 0 130px; }
+  body { font-size: 1rem; }
+  #strip { padding: 0 8px; gap: 6px; }
+  #strip > .demo, #strip .chs, #strip .phones, #strip .who { display: none; }
+  #strip .m { display: block; }
+  #strip .m summary { height: 32px; padding: 0 11px; border-radius: 99px; background: #2a2c31; display: flex; align-items: center; gap: 7px; font-weight: 500; white-space: nowrap; }
+  #strip .m summary .face { margin: 0 -3px 0 -5px; }
+  #strip .pop { color: var(--ink); }
+  #app, #app.bare { display: block; min-height: calc(100dvh - var(--strip)); }
+  #nav { display: none; }
+  #main, .bare #main { padding: 14px 20px calc(112px + env(safe-area-inset-bottom)); }
+  .bare #main { padding-bottom: 48px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin: 0 -8px 14px -2px; }
+  .topbar .brand { padding: 0; }
+  #tabs { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 7px 8px calc(9px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--hair); }
+  #tabs.t3 { grid-template-columns: repeat(3, 1fr); }
+  #tabs button { display: grid; justify-items: center; align-content: center; gap: 3px; height: 50px; font-size: 11.5px; font-weight: 550; color: var(--faint); position: relative; }
+  #tabs button[aria-current="true"] { color: var(--ink); }
+  #tabs .paytab span { width: 48px; height: 48px; border-radius: 99px; background: var(--plate2); color: var(--ink); display: grid; place-items: center; }
+  #tabs .n { position: absolute; top: 0; left: calc(50% + 5px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font-size: 11px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
+  h1 { font-size: 1.9375rem; }
+  .btn { height: 48px; padding: 0 22px; } .btn.s { height: 40px; }
+  .acts .btn:first-child { flex: 1 1 auto; }
+  .two, .setup, .held { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .two > aside, .two > .yw { margin-top: 32px; }
+  .home .side { display: contents; }
+  .home .ans { order: 0; } .home .needs { order: 1; margin: 22px 0 0; } .home .chartw { order: 2; } .home .fam { order: 3; margin-top: 30px; } .home .next { order: 4; }
+  .chart { height: 200px; }
+  .md { display: block; margin-top: 18px; }
+  .plandock { position: fixed; left: 20px; right: 20px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 15; } .two:has(.plandock) { padding-bottom: 64px; } .plandock .btn { box-shadow: 0 0 0 6px var(--bg); }
+  .md .ls .row.on { background: none; } .callst { flex: 1 0 100%; margin: 0 0 4px; }
+  .md .dt { display: none; } .md.has .dt { display: block; } .md.has .ls { display: none; }
+  .hasd > h1, .hasd > .subtabs, .hasd > .ruler, .hasd > .pagehd { display: none; }
+  .dhead .a { font-size: 1.375rem; }
+  .backb { display: inline-flex; align-items: center; gap: 4px; height: 40px; margin: -4px 0 12px -8px; padding: 0 14px 0 6px; border-radius: 99px; color: var(--soft); font-weight: 550; }
+  .subtabs { display: flex; margin-bottom: 20px; } .subtabs button { flex: 1; padding: 0 8px; height: 36px; }
+  .ruler { display: none; }
+  .pickface { display: flex; justify-content: space-between; margin: 20px 0 8px; }
+  .pickface button { padding: 5px; border-radius: 99px; } .pickface button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+  .mx { display: none; }
+  .setup, .setup.first { padding-top: 4px; min-height: 0; }
+  .setup .build { order: -1; min-height: 0; padding: 14px 16px; border-radius: 20px; margin-bottom: 18px; } .setup .build.big { order: 1; margin: 30px 0 0; padding: 20px; }
+  .build:not(.big) .hide-m { display: none; } .table5 { min-height: 0; gap: 10px; } .table5 .face { width: 46px; height: 46px; } .build:not(.big) .table5 > div { font-size: .8125rem; }
+  .setup h1 { margin: 6px 0 20px; } .setup .kv .k { flex: 1 0 auto; } .setup.first { align-items: stretch; }
+  .bankgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmp, .cmp tbody { display: block; } .cmp thead { display: none; }
+  .cmp tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 16px; border-radius: 18px; }
+  .cmp tr.pick { background: var(--plate); }
+  .cmp td, .cmp tr.pick td { border: 0; height: auto; padding: 0; background: none; } .cmp td:first-child, .cmp td:last-child { padding: 0; }
+  .cmp td.hm { display: none; } .cmp td.w { grid-column: 1 / -1; padding: 8px 0 0 !important; }
+  .cmp tr + tr { margin-top: 4px; }
+  .knobs { gap: 12px; } .knobs > div { width: 100%; justify-content: space-between; } .knobs .seg button { padding: 0 11px; }
+  .dock { bottom: calc(76px + env(safe-area-inset-bottom)); border-radius: 26px; padding: 12px 12px 12px 18px; } .bare .dock { bottom: 14px; } .dock .s span { display: block; margin: 0; font-size: .8125rem; }
+  .todo .when { width: 62px; font-size: .875rem; } .todo > li { gap: 10px; min-height: 72px; }
+  .jars { gap: 12px; } .jars .btn { padding: 0 12px; }
+  .port { grid-template-columns: 1fr; gap: 18px; } .port > div { display: grid; grid-template-columns: 72px 1fr; column-gap: 16px; align-items: center; } .port > div .face { grid-row: 1 / 3; margin: 0; } .port b { align-self: end; } .port span { align-self: start; }
+  .hero .acts .btn { width: 100%; padding: 0 16px; } .hero .todo .btn { height: 46px; padding: 0 18px; } .held, .held.mid { align-items: stretch; gap: 0; padding-top: 6px; min-height: 0; } .held > aside { margin-top: 30px; }
+  .pcard.big { max-width: none; }
+  #toast { bottom: calc(84px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); } .isbare #toast { bottom: 20px; }
+  .deskonly { display: none !important; }
+}
+@media (min-width: 861px) { .phoneonly { display: none !important; } }
+@media (max-width: 1180px) and (min-width: 861px) { #strip .who { display: none; } #strip .ch { padding: 0 8px; } #main { padding: 32px 28px 72px; } .two, .md { gap: 0 32px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+  .working { animation: none; background: none; -webkit-text-fill-color: currentColor; }
+  .draw path, .answers q, .table5 > div, details[open] > .pop, .shake { animation: none; }
+}
+</style>
+</head>
+<body>
+<div id="strip"></div>
+<div id="app"><nav id="nav" aria-label="Larder"></nav><main id="main"></main></div>
+<nav id="tabs" aria-label="Main"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ================= pictures ================= */
+const EASE = 'cubic-bezier(.23, 1, .32, 1)'; // mirrors --ease-out
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const IC = {
+  home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+  receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  eye: '<path d="M2 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 20 0 1 1 0 0 1 0 .7 10.8 10.8 0 0 1-20 0"/><circle cx="12" cy="12" r="3"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  bell: '<path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.500-1.400 6-2.700 7.300"/>',
+  euro: '<path d="M4 10h12M4 14h9"/><path d="M19 6a7.700 7.700 0 0 0-5.200-2A7.900 7.900 0 0 0 6 12c0 4.400 3.500 8 7.800 8 2 0 3.800-.8 5.200-2"/>',
+  plus: '<path d="M5 12h14M12 5v14"/>', minus: '<path d="M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+  right: '<path d="m9 18 6-6-6-6"/>', down: '<path d="m6 9 6 6 6-6"/>', left: '<path d="m15 18-6-6 6-6"/>', go: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  dots: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  phone: '<path d="M13.800 16.600a1 1 0 0 0 1.200-.3l.4-.5a2 2 0 0 1 1.600-.8h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.600l-.5.400a1 1 0 0 0-.3 1.200 14 14 0 0 0 6.400 6.400"/>',
+  snow: '<path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17"/><path d="m9 4 3 3 3-3M9 20l3-3 3 3"/>',
+  send: '<path d="M14.500 21.700a.5.5 0 0 0 .9 0l6.500-19a.5.5 0 0 0-.6-.6l-19 6.500a.5.5 0 0 0 0 .9l7.900 3.200a2 2 0 0 1 1.100 1.100z"/><path d="m21.900 2.100-11 11"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M6.300 17.700l-1.400 1.400M19.100 4.900l-1.400 1.400"/>',
+  moon: '<path d="M21 12.800A9 9 0 1 1 11.200 3a7 7 0 0 0 9.800 9.800"/>', auto: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  hand: '<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.500V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.9-6-2.300l-3.600-3.600a2 2 0 0 1 2.800-2.800L7 15"/>',
+  cal: '<path d="M8 2v4M16 2v4M3 10h18"/><rect width="18" height="18" x="3" y="4" rx="2"/>', search: '<path d="m21 21-4.300-4.300"/><circle cx="11" cy="11" r="8"/>',
+  shield: '<path d="M20 13c0 5-3.500 7.500-7.700 9a1 1 0 0 1-.7 0C7.500 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.200-2.700a1.200 1.200 0 0 1 1.500 0C14.500 3.800 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>', play: '<path d="M6 4.500v15a1 1 0 0 0 1.500.9l12-7.500a1 1 0 0 0 0-1.800l-12-7.500A1 1 0 0 0 6 4.500"/>',
+  trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  umbrella: '<path d="M12 13v7a2 2 0 0 0 4 0M12 2v2"/><path d="M21 13a1 1 0 0 0 1-1.200 10.300 10.300 0 0 0-20 0A1 1 0 0 0 3 13z"/>',
+  wave: '<path d="M2 6c.6.500 1.200 1 2.500 1C7 7 7 5 9.500 5s2.500 2 5 2 2.500-2 5-2c1.300 0 1.900.5 2.500 1M2 12c.6.500 1.200 1 2.500 1 2.500 0 2.500-2 5-2s2.500 2 5 2 2.500-2 5-2c1.300 0 1.900.5 2.500 1M2 18c.6.500 1.200 1 2.500 1 2.500 0 2.500-2 5-2s2.500 2 5 2 2.500-2 5-2c1.300 0 1.900.5 2.500 1"/>',
+  castle: '<path d="M22 20v-9H2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2M18 11V4H6v7"/><path d="M15 22v-4a3 3 0 0 0-6 0v4M22 11V9M2 11V9M6 4V2M18 4V2M10 4V2M14 4V2"/>',
+  basket: '<path d="m15 11-1 9M19 11l-4-7M2 11h20M3.500 11l1.600 7.400a2 2 0 0 0 2 1.600h9.800a2 2 0 0 0 2-1.600l1.700-7.400M4.500 15.500h15M5 11l4-7M9 11l1 9"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.500 8a2.500 2.500 0 0 1 0-5C11 3 12 8 12 8s1-5 4.500-5a2.500 2.500 0 0 1 0 5"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', doc: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 13h8M8 17h6"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.500 14.500 0 0 0 0 20 14.500 14.500 0 0 0 0-20M2 12h20"/>', cash: '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  baby: '<path d="M9 12h.01M15 12h.01M10 16c.5.300 1.200.500 2 .5s1.500-.2 2-.5"/><path d="M19 6.300a9 9 0 0 1 1.800 3.900 2 2 0 0 1 0 3.600 9 9 0 0 1-17.600 0 2 2 0 0 1 0-3.600A9 9 0 0 1 12 3c2 0 3.500 1.100 3.500 2.500S14.600 8 13.500 8c-.8 0-1.500-.4-1.500-1"/>',
+  heart: '<path d="M19 14c1.500-1.500 3-3.200 3-5.500A5.500 5.500 0 0 0 16.500 3c-1.800 0-3 .5-4.500 2-1.500-1.500-2.700-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4 3 5.500l7 7z"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-9 5.700a2 2 0 0 1-2 0L2 7"/>', msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  bike: '<path d="M5 17h9.500M17 17 14 5h-3"/><circle cx="4" cy="18" r="2.500"/><circle cx="18.500" cy="18" r="2.500"/>', helmet: '<path d="M3 16a9 9 0 0 1 18 0zM12 7v5M8 8.200 9 12M16 8.200 15 12M5 16l2 4"/>',
+  talk: '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+  fork: '<path d="M3 2v7a3 3 0 0 0 3 3 3 3 0 0 0 3-3V2M6 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2zm0 0v7"/>', link: '<path d="M10 13a5 5 0 0 0 7.500.5l3-3a5 5 0 0 0-7-7l-1.700 1.700"/><path d="M14 11a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7l1.700-1.700"/>',
+};
+const ic = (n, s = 18) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const jar = (s = 24, c = 'currentColor') => `<svg class="ic jar" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 3h9v2.500h-9zM6.500 7h11l1.500 2.500V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9.500z" fill="${c}"/></svg>`;
+
+/* portraits: one hue per person, three tones, no faces drawn in */
+const HUE = { ines: '#a8406a', marek: '#3767ab', mila: '#c2531c', oskar: '#008573', vera: '#6b57ae' };
+const mix = (a, p, b) => `color-mix(in oklab, ${a} ${p}%, ${b})`;
+const portrait = (id, tone) => {
+  const h = HUE[id], [m, dk, sk, sh, lt] = tone || [h, mix(h, 62, '#15101a'), mix(h, 11, '#fff'), mix(h, 24, '#fff'), mix(h, 46, '#fff')];
+  const body = `<path d="M9 66c0-12 9-17.500 23-17.500S55 54 55 66z" fill="${m}"/><path d="M27 38h10v10c0 3-2.200 5-5 5s-5-2-5-5z" fill="${sh}"/>`, head = `<ellipse cx="32" cy="30" rx="10.800" ry="12.600" fill="${sk}"/>`;
+  return {
+    ines: `<path d="M16 31C16 18 22 11 32.500 11S49 18.500 49 31c0 6 .8 10 2 13.500-4 1.500-32.500 1.800-38 0C14.800 41 16 37 16 31z" fill="${dk}"/>${body}${head}<path d="M20.500 31c-.6-11 4-16.500 12-16.500S44.300 20 43.600 31c-1.600-6-4.500-9.400-8.800-10.800C31 25 26 27 22.500 27.200z" fill="${dk}"/>`,
+    marek: `${body}<ellipse cx="21" cy="31" rx="2.200" ry="3" fill="${sh}"/><ellipse cx="43" cy="31" rx="2.200" ry="3" fill="${sh}"/>${head}<path d="M20.800 32c.2 9.500 4.200 13.500 11.200 13.500S43 41.500 43.200 32c-1.200 2.800-2.700 4-5 4-1.800-1.200-3.800-1.600-6.200-1.600s-4.400.4-6.200 1.600c-2.300 0-3.800-1.200-5-4z" fill="${dk}"/><path d="M20.300 29C18.600 18.500 23.500 13 32.500 13S46 18.500 43.700 29c-.8-3.700-2-5.800-4-7-5 .8-10.300.7-14.800-.8-2.600 1.500-3.900 4-4.600 7.800z" fill="${dk}"/>`,
+    mila: `<circle cx="32" cy="9.500" r="6.200" fill="${dk}"/>${body}${head}<path d="M20.300 32C19 19.500 23.800 13.800 32 13.800S45 19.500 43.700 32c-1-5-2.200-8.500-4.300-11-2.300-1.500-4.800-2.300-7.400-2.300s-5.100.8-7.400 2.300c-2.100 2.500-3.300 6-4.300 11z" fill="${dk}"/><circle cx="21" cy="35.500" r="1.500" fill="${m}"/><circle cx="43" cy="35.500" r="1.500" fill="${m}"/>`,
+    oskar: `<path d="M12 66c0-10.500 8-15.500 20-15.500S52 55.500 52 66z" fill="${m}"/><path d="M28 41h8v8.500c0 2.500-1.800 4-4 4s-4-1.500-4-4z" fill="${sh}"/><circle cx="20.800" cy="35" r="2.800" fill="${sh}"/><circle cx="43.200" cy="35" r="2.800" fill="${sh}"/><ellipse cx="32" cy="33.500" rx="11.200" ry="12" fill="${sk}"/><path d="M20 33c-1.500-6-1-11 2-13.500l-2.500-2.200c3-.4 5-.6 7-1.800l-.5-3c3 1 5 2 6.500 2.500 2-.8 3.500-2 6.500-2.200l-1 3c3.500 1 6 3 7 6l2-.3c-1 1.800-1.700 2.700-2 4.200.2 2.300 0 4.800-.9 7.300-.7-3-1.800-5-3.600-6.500-5.500 1.500-12 1.300-17-.3-2 1.600-2.900 3.800-3.500 6.800z" fill="${dk}"/>`,
+    vera: `<g fill="${lt}"><circle cx="21" cy="24" r="7.500"/><circle cx="43" cy="24" r="7.500"/><circle cx="19.500" cy="33" r="5.500"/><circle cx="44.500" cy="33" r="5.500"/><circle cx="32" cy="16" r="9"/><circle cx="25" cy="17" r="7"/><circle cx="39" cy="17" r="7"/></g>${body}${head}<path d="M20.800 29c0-7 3.500-11 11.200-11s11.200 4 11.200 11c-2.200-4-4.200-5.600-6.200-6-2 1.200-7.500 1.400-10 0-2 .6-4.400 2.300-6.200 6z" fill="${lt}"/><g fill="none" stroke="${dk}" stroke-width="1.500"><circle cx="27" cy="31.500" r="3.700"/><circle cx="37" cy="31.500" r="3.700"/><path d="M30.700 31h2.600"/></g>`,
+  }[id];
+};
+const face = (id, s = 40, extra = '') => `<svg class="face" ${extra} width="${s}" height="${s}" viewBox="0 0 64 64" role="img" aria-label="${P[id].n}"><rect width="64" height="64" fill="color-mix(in oklab, ${HUE[id]} 30%, #fff)"/>${portrait(id)}</svg>`;
+const faces = (ids, s = 24) => `<span class="faces">${ids.map((i) => face(i, s)).join('')}</span>`;
+
+/* invented companies, each with its own mark */
+const LG = {
+  nordhaven: ['#1d3b66', '<path d="M3 18 9.500 6l4 7.200L15.500 10 21 18h-4.500l-1.300-2-1.200 2z"/>'], kestrel: ['#b4501b', '<path d="M3 7c6-.5 9.500 1.500 11 5.500C15 8.500 17.500 6 22 5c-.5 8.500-4.500 13.500-11 13 .8-5.500-2-9-8-11z"/>'],
+  tally: ['#3a3b40', '<path d="M5 5h2.300v14H5zM9.200 5h2.300v14H9.200zM13.400 5h2.300v14h-2.300zM17.600 5h2.300v14h-2.300z"/><path d="m2 16.500 19-11 1.200 2-19 11z"/>'], ostra: ['#0b6b7a', '<path d="M12 4c5 0 9 4.500 9 10 0 3-2 5-9 5s-9-2-9-5C3 8.500 7 4 12 4zm0 3.200c-3.600 0-6 2.900-6 6.300 5-1.600 7.500-1.600 12 0 0-3.400-2.400-6.300-6-6.300z"/>'],
+  meridian: ['#7a2f56', '<path d="M12 3a9 9 0 1 0 0 18c-6-5-6-13 0-18z"/><path d="M14 4c5.500 4.800 5.500 11.200 0 16a8.500 8.500 0 0 0 0-16z"/>'],
+  voltera: ['#8f6400', '<path d="M13.800 2 5 13.500h6L9.800 22 19 10h-6z"/>'], fibra: ['#c23a5c', '<circle cx="6" cy="18" r="2.500"/><path d="M4 9.500a10.500 10.500 0 0 1 10.500 10.500h3A13.500 13.500 0 0 0 4 6.500zM4 4a16 16 0 0 1 16 16h1V3z"/>'],
+  haven: ['#2f6d52', '<path d="M12 3 4 6v6c0 4.500 3.200 7.500 8 9 4.800-1.500 8-4.500 8-9V6zm-1.200 12.500-3.300-3.300 1.600-1.600 1.700 1.700 4-4 1.600 1.600z"/>'], parrot: ['#23813f', '<path d="M6 21V10.500a6 6 0 0 1 12 0c0 3.500-2.500 6-6 6h-1.500V21z"/><circle cx="13" cy="9.500" r="1.500" fill="#23813f"/>'],
+  club: ['#cf5427', '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4.500 4 3-1.500 4.700h-5L8 10.500z" fill-rule="evenodd"/>'], garden: ['#5b7d2a', '<path d="M12 21v-7C7 14 4 11 4 5c5 0 8 2.500 8 7 0-3.500 2.500-6 8-6 0 5-2.500 8-7 8.300V21z"/>'],
+  lumo: ['#15161a', '<path d="M8 4.500v15L20 12z"/><path d="M4 4.500h2v15H4z"/>'], puzzle: ['#7440c2', '<path d="M4 8h4.200a2.600 2.600 0 1 1 5 0H18v4.300a2.600 2.600 0 1 1 0 5V21H4z"/>'], tonic: ['#d8436c', '<path d="M4 10h2.500v5H4zM8.200 6h2.500v13H8.200zM12.500 8.500H15v8h-2.500zM16.800 4h2.500v16h-2.500z"/>'],
+  clearwell: ['#2478b5', '<path d="M12 2.500c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10.500 8 7.500 12 2.500z"/>'], autora: ['#34404f', '<path d="m5.500 11 1.700-4.500h9.600l1.700 4.500 1.500 1.500V18h-3v-1.800H7V18H4v-5.500zM8 11h8l-.9-2.500H8.900z" fill-rule="evenodd"/>'],
+  iron: ['#b3262b', '<path d="M2 10h2v4H2zM5 7h3v10H5zM9 11h6v2H9zM16 7h3v10h-3zM20 10h2v4h-2z"/>'], fennel: ['#3b7a36', '<path d="M20 3C9 3 4 7.500 4 14c0 2 .5 3.500 1.200 4.700C7 14 10 11 14.500 9 11 12 8.500 15.500 7 20.500 16 22 20 15 20 3z"/>'],
+  crumb: ['#9a5f22', '<path d="M4 10a3.500 3.500 0 0 1 3.500-4h9a3.500 3.500 0 0 1 3.500 4c0 1.300-.6 2-1.500 2.500V19h-13v-6.500C4.600 12 4 11.300 4 10z"/>'], petrel: ['#0a5b96', '<path d="M2 13c5-1 7-4 8-8 2 3 3 5 3 7 2-1.500 5-2 9-1-5 1-7 3-8 7-2-3.500-6-5-12-5z"/>'],
+  cinema: ['#8a1c2c', '<path d="M3 7h18v3.500a1.500 1.500 0 0 0 0 3V17H3v-3.500a1.500 1.500 0 0 0 0-3zm6 2v6h1.500V9zm4.500 0v6H15V9z" fill-rule="evenodd"/>'], cross: ['#1f8a4c', '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'],
+  shoe: ['#b85c2a', '<path d="M3 7c2 1.500 4 1.500 5.500 0 2 4 5 6 9 6.500 2.500.300 3.500 1.500 3.500 4.500H3z"/>'], hinge: ['#55606b', '<path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M4 13h7v7H4zM13 4h7v7h-7z" opacity=".55"/>'],
+  piero: ['#a8322a', '<path d="M12 21 3 6.500C8.500 3 15.500 3 21 6.500z"/><circle cx="10" cy="9.500" r="1.500" fill="#a8322a"/><circle cx="14" cy="11.500" r="1.500" fill="#a8322a"/>'], book: ['#34569a', '<path d="M3 5c3-1 6-.8 8.300 1v14C9 18.300 6 18 3 19zM21 5c-3-1-6-.8-8.300 1v14c2.300-1.700 5.300-2 8.300-1z"/>'],
+  bubble: ['#b24b86', '<path d="M6 8h12l-1.500 13h-9zM11 3h2v4h-2z"/>'], thread: ['#1f2023', '<path d="M8 4c1 2 7 2 8 0l5 3-2 4-2-.8V20H7v-9.800L5 11 3 7z"/>'], arcade: ['#4c3bb5', '<path d="M7 7h10a5 5 0 0 1 4 8.500c-1 2-3.500 1.500-5-.5H8c-1.500 2-4 2.500-5 .5A5 5 0 0 1 7 7z"/>'],
+  pension: ['#4a5566', '<path d="M12 3 3 8v2h18V8zM5 11.500h2.500V18H5zM10.800 11.500h2.500V18h-2.500zM16.500 11.500H19V18h-2.500zM3 19.500h18V22H3z"/>'], rose: ['#b8325f', '<path d="M12 3c4 0 6 2.500 6 5.500S15.500 14 12 14s-6-2.500-6-5.500S8 3 12 3z"/><path d="M11 14h2v8h-2z"/>'], watch: ['#2b2c30', '<path d="M9 2h6l.8 4a7 7 0 0 1 0 12L15 22H9l-.8-4a7 7 0 0 1 0-12zm3 5.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z" fill-rule="evenodd"/>'],
+  record: ['#24252a', '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 6.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z" fill-rule="evenodd"/>'], hair: ['#8a4a6e', '<path d="M5 4h14v2.500H5zM5 8h2v11H5zM9 8h1.700v11H9zM13 8h1.700v11H13zM17 8h2v11h-2z"/>'],
+};
+const logo = (id, s = 40) => `<span class="logo" style="width:${s}px;height:${s}px;background:${LG[id][0]}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff">${LG[id][1]}</svg></span>`;
+const scooter = (h = 150) => `<svg class="scoot" height="${h}" viewBox="0 0 260 170" role="img" aria-label="E-scooter"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M184 30 206 128" stroke="var(--ink)" stroke-width="9"/><path d="M164 28h24" stroke="var(--ink)" stroke-width="8"/><path d="M160 28h10" stroke="var(--mila)" stroke-width="10"/><path d="M66 122h118l14-26" stroke="var(--ink)" stroke-width="12"/><path d="M84 116h84" stroke="var(--mila)" stroke-width="5"/><path d="M28 124a27 27 0 0 1 38-12" stroke="var(--ink)" stroke-width="6"/></g><g fill="var(--bg)" stroke="var(--ink)" stroke-width="9"><circle cx="50" cy="138" r="17"/><circle cx="208" cy="138" r="17"/></g><circle cx="50" cy="138" r="4" fill="var(--ink)"/><circle cx="208" cy="138" r="4" fill="var(--ink)"/><circle cx="189" cy="52" r="5" fill="var(--mila)"/></svg>`;
+const jarPic = (pct, c) => `<svg viewBox="0 0 120 150" aria-hidden="true"><defs><clipPath id="jc${Math.round(pct * 1000)}"><path d="M24 36h72l10 16v76a14 14 0 0 1-14 14H28a14 14 0 0 1-14-14V52z"/></clipPath></defs><path d="M24 36h72l10 16v76a14 14 0 0 1-14 14H28a14 14 0 0 1-14-14V52z" fill="var(--plate)"/><g clip-path="url(#jc${Math.round(pct * 1000)})"><rect class="fill" x="0" y="36" width="120" height="110" fill="${c}" style="transform:translateY(${(1 - pct) * 106}px)"/></g><path d="M24 36h72l10 16v76a14 14 0 0 1-14 14H28a14 14 0 0 1-14-14V52z" fill="none" stroke="var(--ink)" stroke-width="4"/><rect x="26" y="12" width="68" height="18" rx="5" fill="var(--ink)"/></svg>`;
+
+/* ================= the family and its money (all invented) ================= */
+const P = {
+  ines: { n: 'Ines', age: 43, role: 'parent' }, marek: { n: 'Marek', age: 45, role: 'parent' }, mila: { n: 'Mila', age: 15, role: 'child' }, oskar: { n: 'Oskar', age: 9, role: 'child' }, vera: { n: 'Vera', age: 78, role: 'gran' },
+};
+const ALL = Object.keys(P);
+const CH = [
+  { id: 'setup', t: 'Set-up', d: 1, m: 10, who: 'ines', page: 'start' }, { id: 'scooter', t: 'E-scooter', d: 7, m: 10, who: 'mila', page: 'home' }, { id: 'held', t: 'Held payment', d: 13, m: 10, who: 'vera', page: 'pay' },
+  { id: 'sub', t: 'Old subscription', d: 19, m: 10, who: 'ines', page: 'home' }, { id: 'loan', t: 'Home loan', d: 23, m: 10, who: 'ines', page: 'home' }, { id: 'buy', t: 'Scooter day', d: 28, m: 10, who: 'mila', page: 'goal' }, { id: 'year', t: 'The year', d: 28, m: 12, who: 'ines', page: 'year' },
+];
+const PAYDAY = 30, B0 = 4900, LOAN = { left: 214000, rate: 1.35, months: 216, bank: 'nordhaven' };
+const annuity = (p, r, n) => { const i = r / 1200; return p * i / (1 - (1 + i) ** -n); };
+const NOWPAY = annuity(LOAN.left, LOAN.rate, LOAN.months);
+const BILLS = [
+  { id: 'loan', logo: 'nordhaven', n: 'Home loan', day: 1, amt: NOWPAY, k: 'bill', who: ['ines', 'marek'] }, { id: 'voltera', logo: 'voltera', n: 'Voltera energy', day: 5, amt: 142, k: 'bill', who: ALL.slice(0, 4), h: [168, 171, 160, 148, 131, 118, 112, 109, 114, 126, 139, 142] },
+  { id: 'fibra', logo: 'fibra', n: 'Fibra internet', day: 8, amt: 39.9, k: 'bill', who: ALL.slice(0, 4) }, { id: 'haven', logo: 'haven', n: 'Haven insurance', day: 10, amt: 86.5, k: 'bill', who: ALL.slice(0, 4) },
+  { id: 'parrot', logo: 'parrot', n: 'Parrot Mobile', day: 12, amt: 54, k: 'bill', who: ALL }, { id: 'garden', logo: 'garden', n: 'Vera’s gardener', day: 14, amt: 40, k: 'bill', who: ['vera'] }, { id: 'club', logo: 'club', n: 'After-school club', day: 15, amt: 180, k: 'bill', who: ['oskar'] },
+  { id: 'lumo', logo: 'lumo', n: 'Lumo films', day: 17, amt: 13.99, k: 'sub', who: ALL.slice(0, 4) }, { id: 'puzzle', logo: 'puzzle', n: 'PuzzlePals', day: 21, amt: 12.99, k: 'sub', who: [] }, { id: 'tonic', logo: 'tonic', n: 'Tonic music', day: 22, amt: 17.99, k: 'sub', who: ['marek', 'mila', 'oskar'] },
+  { id: 'clearwell', logo: 'clearwell', n: 'Clearwell water', day: 25, amt: 31.2, k: 'bill', who: ALL.slice(0, 4) }, { id: 'autora', logo: 'autora', n: 'Autora car lease', day: 26, amt: 219, k: 'bill', who: ['ines', 'marek'] }, { id: 'iron', logo: 'iron', n: 'Ironhouse gym', day: 27, amt: 34.9, k: 'sub', who: ['marek'] },
+];
+const T = (d, l, n, who, amt, cat) => ({ d, l, n, who, amt, cat });
+const TX = {
+  household: [T(1, 'fennel', 'Fennel', 'ines', 64.2, 'Food'), T(2, 'crumb', 'Crumb Bakery', 'marek', 9.4, 'Food'), T(3, 'petrel', 'Petrel Fuel', 'marek', 58.1, 'Car'), T(3, 'fennel', 'Fennel', 'ines', 82.35, 'Food'), T(4, 'cinema', 'Old Mill Cinema', 'marek', 38, 'Fun'), T(5, 'cross', 'Cross Pharmacy', 'ines', 17.8, 'Health'), T(6, 'fennel', 'Fennel', 'marek', 41.15, 'Food'), T(7, 'crumb', 'Crumb Bakery', 'ines', 6.9, 'Food'),
+    T(8, 'shoe', 'Foxglove Shoes', 'ines', 54, 'Children'), T(9, 'fennel', 'Fennel', 'ines', 71.6, 'Food'), T(10, 'hinge', 'Hinge Hardware', 'marek', 46.25, 'Home'), T(11, 'piero', 'Da Piero', 'marek', 72.5, 'Eating out'), T(12, 'fennel', 'Fennel', 'marek', 38.9, 'Food'), T(13, 'crumb', 'Crumb Bakery', 'ines', 8.2, 'Food'), T(14, 'petrel', 'Petrel Fuel', 'ines', 49.7, 'Car'), T(15, 'fennel', 'Fennel', 'ines', 66.05, 'Food'), T(16, 'book', 'Paper Lane Books', 'ines', 24.9, 'Children'), T(17, 'fennel', 'Fennel', 'marek', 88.4, 'Food'), T(18, 'piero', 'Da Piero', 'ines', 31, 'Eating out'), T(19, 'crumb', 'Crumb Bakery', 'marek', 7.6, 'Food'),
+    T(20, 'fennel', 'Fennel', 'ines', 52.15, 'Food'), T(21, 'cross', 'Cross Pharmacy', 'marek', 12.3, 'Health'), T(22, 'fennel', 'Fennel', 'ines', 47.8, 'Food'), T(23, 'crumb', 'Crumb Bakery', 'ines', 6.4, 'Food'), T(24, 'fennel', 'Fennel', 'marek', 79.95, 'Food'), T(25, 'cinema', 'Old Mill Cinema', 'ines', 29, 'Fun'), T(26, 'petrel', 'Petrel Fuel', 'marek', 61.3, 'Car'), T(27, 'fennel', 'Fennel', 'ines', 44.1, 'Food'), T(28, 'crumb', 'Crumb Bakery', 'marek', 9.1, 'Food')],
+  ines: [T(1, 'crumb', 'Crumb Bakery', 'ines', 4.2, 'Food'), T(5, 'book', 'Paper Lane Books', 'ines', 18.5, 'Books'), T(8, 'watch', 'Tilde Watches', 'ines', 140, 'Presents'), T(12, 'piero', 'Da Piero', 'ines', 16.5, 'Eating out'), T(18, 'hair', 'Comb and Co', 'ines', 48, 'Me'), T(22, 'thread', 'Thread', 'ines', 39.9, 'Clothes')],
+  marek: [T(1, 'record', 'Second Side Records', 'marek', 27, 'Music'), T(6, 'piero', 'Da Piero', 'marek', 14.5, 'Eating out'), T(11, 'hinge', 'Hinge Hardware', 'marek', 32.8, 'Shed'), T(19, 'rose', 'Rose and Stem', 'marek', 35, 'Presents')],
+  mila: [T(2, 'crumb', 'Crumb Bakery', 'mila', 3.4, 'Food'), T(5, 'bubble', 'Bubble Bar', 'mila', 5.2, 'Friends'), T(8, 'thread', 'Thread', 'mila', 19.9, 'Clothes'), T(11, 'arcade', 'Arcade Nine', 'mila', 8, 'Friends'), T(16, 'crumb', 'Crumb Bakery', 'mila', 2.9, 'Food'), T(22, 'bubble', 'Bubble Bar', 'mila', 5.2, 'Friends')],
+  oskar: [T(1, 'book', 'Paper Lane Books', 'oskar', 2.5, 'Stickers'), T(10, 'crumb', 'Crumb Bakery', 'oskar', 1.8, 'Bun'), T(18, 'cinema', 'Old Mill Cinema', 'oskar', 3, 'Popcorn')],
+  savings: [],
+  vera: [T(1, 'pension', 'Pension', 'vera', -1640, ''), T(1, 'fennel', 'Fennel', 'vera', 31.2, ''), T(6, 'cross', 'Cross Pharmacy', 'vera', 12.6, ''), T(9, 'rose', 'Rose and Stem', 'vera', 14, ''), T(12, 'crumb', 'Crumb Bakery', 'vera', 4.8, ''), T(18, 'fennel', 'Fennel', 'vera', 27.35, '')],
+};
+const LV = [{ i: 'lock', t: 'Nothing' }, { i: 'bell', t: 'Only alarms' }, { i: 'euro', t: 'Only the total' }, { i: 'eye', t: 'Everything' }];
+const DO = [{ i: 'minus', t: 'No' }, { i: 'hand', t: 'Asks first' }, { i: 'check', t: 'Yes' }];
+const THINGS = [{ id: 'household', n: 'Household', own: ['ines', 'marek'], pic: () => logo('nordhaven', 32) }, { id: 'savings', n: 'Savings and goals', own: ['ines', 'marek'], pic: () => logo('nordhaven', 32) }, { id: 'loan', n: 'Home loan', own: ['ines', 'marek'], pic: () => `<span class="pic" style="width:32px;height:32px">${ic('key', 16)}</span>` },
+  ...ALL.map((p) => ({ id: p, n: `${P[p].n}’s money`, own: P[p].role === 'child' ? ['ines', 'marek'] : [p], pic: () => face(p, 32) }))];
+const DOES = [{ id: 'payh', n: 'Pay from Household', i: 'send' }, { id: 'big', n: 'Pay more than €1,000', i: 'euro' }, { id: 'stranger', n: 'Pay someone new', i: 'users' }, { id: 'online', n: 'Shop online', i: 'globe' }, { id: 'cash', n: 'Take out cash', i: 'cash' }, { id: 'goal', n: 'Start a goal', i: 'target' }];
+
+const fresh = () => ({
+  ch: 0, who: 'ines', page: 'start', arg: '', setup: { step: 0, people: ['ines'], banks: {}, share: { ines: 2, marek: 0 }, join: { marek: 'msg', mila: 'msg', oskar: 'card', vera: 'visit' }, demo: 9 },
+  sc: { st: 'idle', helmet: true, lock: true, job: true, half: true, week: 10, ans: 'half' }, hold: { st: 'idle', more: false, said: '', block: false, police: false, wait: true, change: false }, job: 'done', sub: { st: 'idle', n: 0, moved: false }, loan: { st: 'idle', years: 5, pay: 0, pick: '', papers: 0, cal: false, by: '' },
+  see: { household: { ines: 3, marek: 3, mila: 0, oskar: 0, vera: 0 }, savings: { ines: 3, marek: 3, mila: 2, oskar: 2, vera: 0 }, loan: { ines: 3, marek: 3, mila: 0, oskar: 0, vera: 0 }, ines: { ines: 3, marek: 2, mila: 0, oskar: 0, vera: 0 }, marek: { ines: 0, marek: 3, mila: 0, oskar: 0, vera: 0 }, mila: { ines: 2, marek: 2, mila: 3, oskar: 0, vera: 0 }, oskar: { ines: 3, marek: 3, mila: 0, oskar: 3, vera: 0 }, vera: { ines: 1, marek: 0, mila: 0, oskar: 0, vera: 3 } },
+  can: { payh: { ines: 2, marek: 2, mila: 0, oskar: 0, vera: 0 }, big: { ines: 1, marek: 1, mila: 0, oskar: 0, vera: 1 }, stranger: { ines: 2, marek: 2, mila: 1, oskar: 0, vera: 1 }, online: { ines: 2, marek: 2, mila: 2, oskar: 0, vera: 2 }, cash: { ines: 2, marek: 2, mila: 2, oskar: 1, vera: 2 }, goal: { ines: 2, marek: 2, mila: 2, oskar: 2, vera: 2 } },
+  rtab: 'see', rwho: 'mila', cards: { hi: { f: 0, lim: 800, on: 1, ab: 0 }, hm: { f: 0, lim: 800, on: 1, ab: 0 }, ines: { f: 0, lim: 500, on: 1, ab: 1 }, marek: { f: 0, lim: 500, on: 1, ab: 1 }, mila: { f: 0, lim: 50, on: 1, ab: 0 }, oskar: { f: 0, lim: 10, on: 0, ab: 0 } }, pocket: { mila: 15, oskar: 5 }, jars: { spend: 8.5, save: 23, give: 4 }, chores: { bike: 'done', cat: '', table: '' },
+  mon: { portugal: 200, rainy: 200 }, extra: { portugal: 0, rainy: 0 }, own: [], sent: [], hidden: {}, open: '', filt: 'all', q: '', bank: {}, pay: { amt: '', from: 'household', when: 'now', st: '' }, asked: {}, remind: {}, kids: false, all: false, year: false, num: false, addg: false,
+});
+let S = fresh();
+let theme = 'auto';
+
+/* ---------- every number on every screen comes from here ---------- */
+const eur = (n, d = 2) => (n < 0 ? '−' : '') + '€' + Math.abs(n).toLocaleString('en-IE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const eu = (n) => eur(n, Math.abs(n % 1) < .005 ? 0 : 2);
+const num = (n, d = 0) => `<span data-n="${n.toFixed(2)}" data-d="${d}">${eur(n, d)}</span>`;
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const ch = () => CH[S.ch], today = () => ch().d, isDec = () => ch().m === 12;
+const dstr = (d, m = ch().m) => `${d} ${MON[m - 1]}`, dsh = (d, m = ch().m) => `${d} ${MON[m - 1].slice(0, 3)}`;
+const wd = (d) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(2026, ch().m - 1, d).getDay()];
+const plus = (days) => { const x = new Date(2026, ch().m - 1, today() + days); return `${x.getDate()} ${MON[x.getMonth()]}${x.getFullYear() > 2026 ? ' ' + x.getFullYear() : ''}`; };
+const parent = () => P[S.who].role === 'parent', other = () => (S.who === 'ines' ? 'marek' : 'ines');
+const lvl = (thing, who = S.who) => S.see[thing][who];
+const subOff = () => S.sub.st === 'stopped';
+const bills = () => BILLS.filter((b) => !(b.id === 'puzzle' && subOff() && (isDec() || today() < b.day)) && !S.asked['off-' + b.id]);
+const sched = () => {
+  const l = bills().map((b) => ({ ...b }));
+  for (let d = 1; d <= 29; d++) if (wd(d) === 'Fri') l.push({ id: 'pocket' + d, face: ['mila', 'oskar'], n: 'Pocket money', day: d, amt: S.pocket.mila + S.pocket.oskar, k: 'auto' });
+  if (S.mon.rainy) l.push({ id: 'rainy', icon: 'umbrella', n: 'Rainy day', day: 2, amt: S.mon.rainy, k: 'auto' });
+  if (S.mon.portugal) l.push({ id: 'portugal', icon: 'wave', n: 'Portugal', day: 28, amt: S.mon.portugal, k: 'auto' });
+  return l.filter((x) => x.day < PAYDAY).sort((a, b) => a.day - b.day);
+};
+const scPart = () => { const p = plan(); return S.sc.ans === 'lend' ? p.total - 86 : S.sc.ans === 'half' ? p.total / 2 : 0; };
+const scGiven = () => (['yes', 'aside', 'bought'].includes(S.sc.st) && S.sc.ans !== 'no' ? scPart() : 0);
+const hhExtra = () => [...S.sent.filter((x) => x.from === 'household' && x.ch === S.ch), ...(scGiven() && !isDec() && today() >= 7 ? [{ d: 7, l: '', face: 'mila', n: S.sc.ans === 'lend' ? 'Lent to Mila' : 'Half of the e-scooter', who: 'ines', amt: scGiven(), cat: 'Children' }] : [])];
+const balAt = (d) => B0 - sched().filter((x) => x.day <= d).reduce((s, x) => s + x.amt, 0) - [...TX.household, ...hhExtra()].filter((x) => x.d <= Math.min(d, today())).reduce((s, x) => s + x.amt, 0);
+const comingUp = () => sched().filter((x) => x.day > today());
+const left = () => balAt(PAYDAY);
+const goalAmt = (id) => {
+  const dec = isDec(), base = id === 'portugal' ? 1400 : 8000, day = id === 'portugal' ? 28 : 2, times = (dec ? 2 : 0) + (today() >= day ? 1 : 0);
+  return base + times * S.mon[id] + S.extra[id] + (id === 'portugal' && S.sub.moved ? (dec ? 25.98 : 0) : 0);
+};
+const savings = () => goalAmt('portugal') + goalAmt('rainy') + S.own.filter((g) => g.by !== 'mila').reduce((s, g) => s + g.have, 0);
+const fridays = () => { let n = 0; for (let d = 1; d <= today(); d++) if (wd(d) === 'Fri') n++; return n; };
+const milaSpend = () => 58 + 5 * fridays() - TX.mila.filter((x) => x.d <= today()).reduce((s, x) => s + x.amt, 0);
+const milaSaved = () => (S.ch >= 5 ? 86 + 3 * plan().weekly : 86);
+const oskarAll = () => S.jars.spend + S.jars.save + S.jars.give;
+const balOf = (id) => {
+  const spent = (k) => [...TX[k], ...S.sent.filter((x) => x.from === k && x.ch === S.ch)].filter((x) => x.d <= today()).reduce((s, x) => s + x.amt, 0);
+  return { household: () => balAt(today()), savings, ines: () => 1420 - spent('ines'), marek: () => 980 - spent('marek'), mila: () => milaSpend() + (S.sc.st === 'bought' ? 0 : milaSaved()), oskar: oskarAll, vera: () => 4720 - spent('vera') }[id]?.() ?? ({ tally: 640, ostra: 212.4 }[id] || 0);
+};
+const together = () => ['household', 'savings', 'ines', 'marek', 'mila', 'oskar', ...Object.keys(S.bank).filter((b) => S.bank[b])].filter((a) => !S.see[a] || lvl(a) >= 2).reduce((s, a) => s + balOf(a), 0);
+const plan = () => {
+  const total = 240 + (S.sc.helmet ? 35 : 0) + (S.sc.lock ? 25 : 0), parents = S.sc.half ? total / 2 : 0, weekly = S.sc.week + (S.sc.job ? 12 : 0), need = Math.max(0, total - 86 - parents), weeks = weekly ? Math.ceil(need / weekly) : 0;
+  const x = new Date(2026, 9, 7 + weeks * 7); return { total, parents, weekly, need, weeks, date: `${x.getDate()} ${MON[x.getMonth()]}`, far: x.getFullYear() > 2026 };
+};
+const LEND = [{ id: 'meridian', n: 'Meridian', fee: 1650, wait: '5 weeks', papers: 6, r: { 5: 3.05, 10: 3.35, 15: 3.6 } }, { id: 'ostra', n: 'Ostra', fee: 900, wait: '3 weeks', papers: 4, r: { 5: 3.25, 10: 3.5, 15: 3.7 } }, { id: 'nordhaven', n: 'Nordhaven', fee: 0, wait: 'Today', papers: 0, r: { 5: 3.45, 10: 3.75, 15: 3.95 } }, { id: 'none', n: 'Do nothing', fee: 0, wait: '—', papers: 0, r: { 5: 5.2, 10: 5.2, 15: 5.2 } }];
+const offers = () => {
+  const m = S.loan.years * 12, p0 = LOAN.left - S.loan.pay;
+  const l = LEND.map((o) => { const rate = o.r[S.loan.years], pay = annuity(p0, rate, LOAN.months); let bal = p0, int = 0; for (let i = 0; i < m; i++) { const x = bal * rate / 1200; int += x; bal -= pay - x; } return { ...o, rate, pay, cost: int + o.fee, more: pay - NOWPAY }; });
+  const real = l.filter((o) => o.id !== 'none'); real.forEach((o) => { o.bRate = o.rate === Math.min(...real.map((x) => x.rate)); o.bPay = o.pay === Math.min(...real.map((x) => x.pay)); o.bCost = o.cost === Math.min(...real.map((x) => x.cost)); o.bFee = o.fee === 0; }); return l;
+};
+const best = () => offers().find((o) => o.bCost), picked = () => offers().find((o) => o.id === (S.loan.pick || best().id));
+
+/* ================= small parts ================= */
+const chev = () => `<span class="chev">${ic('right', 17)}</span>`;
+const row = (o) => `<${o.a ? 'button' : 'div'} class="row ${o.c || ''}" ${o.a ? `data-a="${o.a}"` : ''} ${o.k ? `data-k="${o.k}"` : ''} ${o.x || ''}>${o.pic || ''}<span class="tx"><b>${o.t}</b>${o.s ? `<span>${o.s}</span>` : ''}</span>${o.rt != null ? `<span class="rt">${o.rt}${o.rs ? `<span>${o.rs}</span>` : ''}</span>` : ''}${o.end || (o.a && o.end !== '' ? chev() : '')}</${o.a ? 'button' : 'div'}>`;
+const pic = (i, s = 40) => `<span class="pic" style="width:${s}px;height:${s}px">${ic(i, Math.round(s * .47))}</span>`;
+const sw = (on, a, label) => `<button class="sw" role="switch" aria-checked="${!!on}" aria-label="${label}" data-a="${a}"></button>`;
+const seg = (opts, cur, a, role = 'pressed') => `<div class="seg" ${role === 'selected' ? 'role="tablist"' : 'role="group"'}>${opts.map(([v, t, i]) => `<button ${role === 'selected' ? 'role="tab"' : ''} aria-${role}="${String(v) === String(cur)}" data-a="${a}|${v}">${i ? ic(i, 15) : ''}${t}</button>`).join('')}</div>`;
+const mi = (i, t, a, x = {}) => `<button class="mi ${x.del ? 'del' : ''}" role="menuitem" data-a="${a}">${x.pic || ic(i, 15)}${t}${x.on ? `<span class="ck">${ic('check', 15)}</span>` : ''}</button>`;
+const dots = (items, label = 'More') => `<details class="menu"><summary class="ib" aria-label="${label}" title="${label}">${ic('dots')}</summary><div class="pop" role="menu">${items}</div></details>`;
+const back = (t, a) => `<button class="backb" data-a="${a}">${ic('left', 18)}${t}</button>`;
+const tabsMoney = (c) => `<div class="subtabs seg" role="tablist">${[['accounts', 'Accounts'], ['cards', 'Cards']].map(([p, t]) => `<button role="tab" aria-selected="${p === c}" data-a="go|${p}">${t}</button>`).join('')}</div>`;
+const tabsPlans = (c) => `<div class="subtabs seg" role="tablist">${[['bills', 'Bills'], ['goals', 'Goals'], ['loan', 'Home loan']].map(([p, t]) => `<button role="tab" aria-selected="${p === c}" data-a="go|${p}">${t}</button>`).join('')}</div>`;
+const goBtn = (t, a, x = '') => `<button class="btn" data-a="${a}" ${x}>${t}<span class="go">${ic('go', 17)}</span></button>`;
+const tick = (s = 30) => `<span class="ok draw">${ic('check', s)}</span>`;
+const mark = (b) => (b.face ? faces(b.face, 26) : b.icon ? pic(b.icon) : logo(b.logo));
+const LEVEL = (l) => `<span class="nowrap" style="display:inline-flex;align-items:center;gap:7px">${ic(LV[l].i, 15)}${LV[l].t}</span>`;
+
+/* ---------- what needs a parent, in one list ---------- */
+const needs = () => {
+  const l = [], me = S.who; if (!parent()) return l;
+  if (me === 'ines' && ['held', 'called'].includes(S.hold.st)) l.push({ a: 'go|person|vera', pic: face('vera', 44), t: 'Vera’s €4,800 is paused', s: 'She was sending it to someone new', b: 'Help Vera' });
+  if (S.sc.st === 'asked') l.push({ a: 'go|request', pic: face('mila', 44), t: 'Mila wants an e‑scooter', s: `She asks you for ${eu(plan().parents)}`, b: 'Answer' });
+  if (S.big && S.big.by !== me) l.push({ a: 'bigyes', pic: face(S.big.by, 44), t: `${P[S.big.by].n} pays ${eu(S.big.amt)}`, s: `To ${esc(S.big.n)}, over €1,000`, b: 'Say yes' });
+  if (S.sub.st === 'found' || S.sub.st === 'asked') l.push({ a: 'go|bills|puzzle', pic: logo('puzzle', 44), t: 'Does anyone use PuzzlePals?', s: '€12.99 a month since August 2025', b: 'Look' });
+  if (S.ch >= 4 && S.loan.st === 'idle') l.push({ a: 'go|loan', pic: pic('key', 44), t: `Your loan rate ends in ${loanDays()} days`, s: `From ${eur(NOWPAY, 0)} to ${eur(annuity(LOAN.left, 5.2, LOAN.months), 0)} a month if you do nothing`, b: 'Look' });
+  if (S.ch >= 4 && S.loan.st === 'shared' && S.loan.by !== me) l.push({ a: 'go|loan|compare', pic: face(S.loan.by, 44), t: `${P[S.loan.by].n} picked ${picked().n}`, s: 'The loan needs you both', b: 'Look' });
+  if (S.job === 'done' && S.ch >= 1) l.push({ a: 'go|person|oskar', pic: face('oskar', 44), t: 'Oskar cleaned his bike', s: 'He earns €3', b: 'Check' });
+  if (S.ch === 6) l.push({ a: 'go|year', pic: pic('cal', 44), t: 'Your 2026 together', s: '', b: 'Open' });
+  return l;
+};
+const loanDays = () => Math.round((new Date(2027, 0, 21) - new Date(2026, ch().m - 1, today())) / 864e5);
+
+/* ================= parents ================= */
+const V = {};
+V.home = () => {
+  const n = needs(), o = other(), days = PAYDAY - today(), up = comingUp(), v = S.hold.st;
+  return `<div class="two home">
+  <h1 class="ans"><b>${num(left())}</b> to spend in the ${days} days to payday</h1>
+  <section class="chartw" aria-label="Household money this month"><div class="chart" data-chart="month"></div></section>
+  <aside class="side">
+    ${n.length ? `<section class="needs"><h2 class="hd">Needs you</h2>${n.map((x, i) => row({ a: x.a, c: 'need', k: 'n-' + x.t, pic: x.pic, t: x.t, s: x.s, end: i ? chev() : `<span class="btn s">${x.b}</span>` })).join('')}</section>` : ''}
+    <section class="fam"><h2>Family</h2><div class="rows">
+      ${row({ a: 'go|person|mila', pic: face('mila'), t: 'Mila', rt: eur(balOf('mila')) })}
+      ${row({ a: 'go|person|oskar', pic: face('oskar'), t: 'Oskar', rt: eur(balOf('oskar')) })}
+      ${row({ a: 'go|person|vera', pic: face('vera'), t: 'Vera', rt: ['held', 'called', 'said'].includes(v) && S.who === 'ines' ? 'Payment paused' : S.who === 'ines' ? '<span>All calm</span>' : `<span aria-label="Private">${ic('lock', 16)}</span>` })}
+      ${row({ a: 'go|rules', pic: face(o), t: `${P[o].n}’s own`, rt: lvl(o) >= 2 ? eur(balOf(o)) : `<span title="Private">${ic('lock', 16)}</span>` })}
+    </div></section>
+    <section class="deskonly" style="margin-top:30px"><h2>Goals</h2><div class="rows">${goals().slice(0, 3).map((x) => `<button class="row" data-k="h-${x.id}" data-a="go|goals|${x.id}">${x.kid ? face(x.kid) : pic(x.i)}<span class="tx"><b style="display:flex;justify-content:space-between;gap:10px;margin-bottom:7px">${x.n}<span style="color:var(--ink);font-size:.9375rem">${eur(x.have, 0)}</span></b>${gbar(x)}</span></button>`).join('')}</div></section>
+  </aside>
+  <section class="next sec"><h2>Next out</h2><div class="rows">${up.slice(0, 4).map((b) => row({ a: b.k === 'auto' ? (b.face ? 'go|person|mila' : `go|goals|${b.id}`) : b.id === 'loan' ? 'go|loan' : `go|bills|${b.id}`, k: 'u-' + b.id, pic: mark(b), t: b.n, rt: eur(b.amt), rs: `${wd(b.day)} ${dsh(b.day)}` })).join('')}</div>
+  <button class="more" data-a="go|bills">All bills ${ic('right', 16)}</button></section></div>`;
+};
+
+/* accounts */
+const accList = () => {
+  const me = S.who, o = other(), kids = ['mila', 'oskar'];
+  return [
+    ['Shared', [{ id: 'household', pic: logo('nordhaven'), t: 'Household' }, { id: 'savings', pic: logo('nordhaven'), t: 'Savings and goals' }]],
+    ['Yours', [{ id: me, pic: logo('kestrel'), t: 'Your own' }, ...['tally', 'ostra'].filter((b) => S.bank[b]).map((b) => ({ id: b, pic: logo(b), t: b === 'tally' ? 'Tally savings' : 'Ostra account' }))]],
+    ['Family', [...kids.map((k) => ({ id: k, pic: face(k), t: P[k].n })), { id: o, pic: face(o), t: `${P[o].n}’s own` }, { id: 'vera', pic: face('vera'), t: 'Vera' }]],
+  ];
+};
+V.accounts = () => {
+  const id = S.arg || 'household', o = other(), priv = lvl(o) < 2;
+  return `<div class="${S.arg ? 'hasd' : ''}">${tabsMoney('accounts')}
+  <h1><b>${num(together())}</b> together${priv ? `, without what ${P[o].n} keeps private` : ''}</h1>
+  <div class="md ${S.arg ? 'has' : ''}"><div class="ls">${accList().map(([g, l], i) => `<section ${i ? 'class="sec" style="margin-top:22px"' : ''}><h2 class="hd">${g}</h2><div class="rows">${l.map((a) => { const lv = S.see[a.id] ? lvl(a.id) : 3; return row({ a: `go|accounts|${a.id}`, k: 'a-' + a.id, c: id === a.id ? 'on' : '', pic: a.pic, t: a.t, rt: lv >= 2 ? eur(balOf(a.id)) : `<span title="${LV[lv].t}">${ic(LV[lv].i, 16)}</span>`, end: '' }); }).join('')}</div></section>`).join('')}
+  <button class="more" data-a="go|connect" style="margin-top:10px">${ic('plus', 17)} Connect a bank</button></div>
+  <div class="dt">${accDetail(id)}</div></div></div>`;
+};
+const accDetail = (id) => {
+  const a = accList().flatMap((x) => x[1]).find((x) => x.id === id), lv = S.see[id] ? lvl(id) : 3, kid = P[id]?.role === 'child', own = THINGS.find((t) => t.id === id)?.own || [S.who];
+  const who = S.see[id] ? ALL.filter((p) => S.see[id][p] > 0) : [S.who], pay = S.can.payh[S.who] === 2 && (id === 'household' || id === S.who);
+  const head = `${back('Accounts', 'go|accounts')}<div class="dhead">${a.pic.replace(/width="40" height="40"/, 'width="48" height="48"')}<div class="t"><b>${a.t}</b>${LG[{ household: 'nordhaven', savings: 'nordhaven' }[id]] ? '<span>Nordhaven, ends 4410</span>' : ''}</div>${lv >= 2 ? `<span class="a">${num(balOf(id), 2)}</span>` : ''}${own.includes(S.who) ? dots(`${mi('eye', 'Who sees this', 'go|rules')}${mi('doc', 'Statement', 'toast|Statement saved')}${id === 'tally' || id === 'ostra' ? mi('trash', 'Disconnect', `unbank|${id}`, { del: 1 }) : ''}`) : ''}</div>`;
+  if (lv < 2) return `${head}<div class="plate" style="max-width:560px"><h2>${id === 'vera' ? 'Vera shows you alarms, not her money' : `${P[id].n} keeps this private`}</h2><p class="sub" style="margin-top:6px">${id === 'vera' ? 'You hear at once if a payment looks wrong.' : 'You see that it exists. Nobody sees more unless ' + P[id].n + ' says so.'}</p><div class="acts"><button class="btn q s" data-a="ask|${id}" ${S.asked[id] ? 'disabled' : ''}>${S.asked[id] ? ic('check', 16) + `${P[id].n} was asked` : ic('talk', 16) + 'Ask to see the total'}</button></div></div>`;
+  const list = [...(TX[id] || []), ...(id === 'household' ? hhExtra() : S.sent.filter((x) => x.from === id && x.ch === S.ch))].filter((x) => x.d <= today());
+  if (id === 'household') sched().filter((b) => b.day <= today()).forEach((b) => list.push({ d: b.day, l: b.logo, faces: b.face, ico: b.icon, n: b.n, who: '', amt: b.amt, cat: b.k === 'auto' ? 'Every month' : 'Bill' }));
+  if (id === 'savings') return `${head}<div class="rows">${['portugal', 'rainy'].map((g) => row({ a: `go|goals|${g}`, pic: pic(GOAL[g].i), t: GOAL[g].n, rt: eur(goalAmt(g), 0) })).join('')}</div><div class="acts"><button class="btn q" data-a="go|goals">All goals</button></div>`;
+  if (lv === 2) return `${head}<div class="plate" style="max-width:560px"><h2>${kid ? `${P[id].n} keeps the shops private` : `${P[id].n} shows you the total`}</h2><p class="sub" style="margin-top:6px">${kid ? 'From 16 on, she decides everything here herself.' : 'What it was spent on stays private.'}</p>${kid ? `<div class="acts"><button class="btn q s" data-a="go|person|${id}">Open ${P[id].n}</button></div>` : ''}</div>`;
+  const f = S.filt, q = S.q.toLowerCase(), l = list.filter((x) => (f === 'all' || id !== 'household' || (f === 'bills' ? !x.who : x.who === f)) && (!q || (x.n + x.cat).toLowerCase().includes(q))).sort((x, y) => y.d - x.d);
+  const vis = S.all || q ? l : l.slice(0, 8);
+  return `${head}<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px"><label class="field" style="flex:1 1 200px;height:40px">${ic('search', 17)}<input type="search" placeholder="Shop or kind" aria-label="Search payments" data-i="q" value="${esc(S.q)}"></label>${id === 'household' ? seg([['all', 'All'], ['ines', 'Ines'], ['marek', 'Marek'], ['bills', 'Bills']], f, 'set|filt') : ''}${pay ? `<button class="btn s" style="height:40px" data-a="go|pay">${ic('send', 16)}Pay</button>` : ''}</div>
+  <div class="rows" data-list>${vis.map((x) => {
+    const k = `${id}-${x.d}-${x.n}-${x.amt}`, op = S.open === k;
+    return `<div data-k="${esc(k)}">${row({ a: `open|${esc(k)}`, x: `aria-expanded="${op}"`, pic: x.l ? logo(x.l) : x.faces ? faces(x.faces, 26) : x.ico ? pic(x.ico) : face(x.face || 'ines'), t: x.n + (S.hidden[k] ? ` <span class="tag" style="display:inline-flex;height:22px;margin-left:6px">Hidden from ${P[other()].n}</span>` : ''), s: x.d === today() ? 'Today' : `${wd(x.d)} ${dsh(x.d)}`, rt: x.amt < 0 ? `+${eur(-x.amt)}` : eur(x.amt), end: x.who && id === 'household' ? face(x.who, 24) : '<span style="width:24px"></span>' })}
+    <div class="fold ${op ? 'open' : ''}"><div><div class="kv" style="padding:0 12px 14px 65px"><div><span class="k">Kind</span><span class="v">${x.cat || '—'}</span></div>${x.who && id === S.who ? `<div><span class="k">Hide the shop until Christmas</span>${sw(S.hidden[k], `hide|${esc(k)}`, 'Hide the shop')}</div>` : ''}<div><span class="k">Something wrong?</span><button class="btn q s" data-a="toast|We are checking it with ${esc(x.n)}">Report</button></div></div></div></div></div>`;
+  }).join('') || '<p class="sub" style="padding:14px 12px">No payment matches.</p>'}</div>${l.length > vis.length ? `<button class="more" data-a="set|all|1">Show ${l.length - vis.length} more ${ic('down', 16)}</button>` : ''}`;
+};
+V.connect = () => `${back('Accounts', 'go|accounts')}<h1 style="margin-bottom:26px">Connect <b>another bank</b></h1><div class="bankgrid" style="max-width:760px">${['tally', 'ostra', 'meridian'].map((b) => bankTile(b, S.bank[b], `bank|${b}`)).join('')}</div><div class="acts"><button class="btn" data-a="go|accounts">Done</button></div>`;
+const BANKN = { nordhaven: 'Nordhaven', kestrel: 'Kestrel', tally: 'Tally', ostra: 'Ostra', meridian: 'Meridian', other: 'Another bank' }, FOUND = { nordhaven: 3, kestrel: 1, tally: 1, ostra: 1, meridian: 0 };
+const bankTile = (b, st, a) => `<button class="tile" aria-pressed="${!!st}" data-a="${a}" ${st === 'busy' ? 'aria-busy="true"' : ''}>${LG[b] ? logo(b, 44) : pic('plus', 44)}<span class="tx"><b>${BANKN[b]}</b><span>${st === 'busy' ? '<span class="working">Connecting</span>' : st ? (FOUND[b] ? `${FOUND[b]} account${FOUND[b] > 1 ? 's' : ''}` : 'Nothing there') : '&nbsp;'}</span></span></button>`;
+
+/* cards */
+const cardList = () => {
+  const me = S.who; if (me === 'mila') return [{ id: 'mila', own: 'mila', n: 'Your card', l: '7719' }];
+  return [{ id: me === 'ines' ? 'hi' : 'hm', own: me, hh: 1, n: 'Household', l: me === 'ines' ? '4410' : '4428' }, { id: me, own: me, n: 'Your own', l: me === 'ines' ? '8032' : '5561' }, { id: 'mila', own: 'mila', n: 'Mila', l: '7719' }, { id: 'oskar', own: 'oskar', n: 'Oskar', l: '2047' }];
+};
+const pcard = (c, big) => `<div class="pcard ${big ? 'big' : ''} ${S.cards[c.id].f ? 'frozen' : ''}" style="background:${c.hh ? '#24262c' : HUE[c.own]}" ${big ? 'data-main' : 'data-pic'}>${jar(24, '#fff')}${c.hh ? '<svg class="art hh" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h9v2.500h-9zM6.500 7h11l1.500 2.500V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9.500z" fill="#3a3d46"/></svg>' : `<svg class="art" viewBox="0 0 64 64" aria-hidden="true">${portrait(c.own, [mix(HUE[c.own], 74, '#15101a'), mix(HUE[c.own], 52, '#15101a'), mix(HUE[c.own], 52, '#fff'), mix(HUE[c.own], 68, '#fff'), mix(HUE[c.own], 74, '#fff')])}</svg>`}<div class="nm">${c.hh ? 'Household' : P[c.own].n}<span>${c.hh ? P[c.own].n : 'ends'} ${c.l}</span></div></div>`;
+V.cards = () => {
+  const l = cardList(), one = l.length === 1, id = S.arg || l[0].id, c = l.find((x) => x.id === id) || l[0], fz = l.filter((x) => S.cards[x.id].f).length;
+  const h1 = one ? (fz ? '<b>Your card is frozen</b>' : '<b>Your card</b> works') : fz ? `<b>${fz} of ${l.length} cards</b> ${fz > 1 ? 'are' : 'is'} frozen` : `<b>All ${l.length} cards</b> work`;
+  return `<div class="${S.arg && !one ? 'hasd' : ''}">${one ? '' : tabsMoney('cards')}<h1>${h1}</h1><div class="md ${S.arg || one ? 'has' : ''}" ${one ? 'style="grid-template-columns:minmax(0,1fr)"' : ''}>${one ? '' : `<div class="ls"><div class="rows">${l.map((x) => `<button class="row cardrow ${x.id === c.id ? 'on' : ''}" data-a="go|cards|${x.id}">${pcard(x)}<span class="tx"><b>${x.n}</b><span>ends ${x.l}</span></span>${S.cards[x.id].f ? `<span class="rt"><span>${ic('snow', 17)}</span></span>` : ''}</button>`).join('')}</div>
+  <p class="fine" style="margin-top:14px;display:flex;gap:8px;align-items:center">${ic('lock', 15)} ${P[other()].n} and Vera manage their own cards</p></div>`}<div class="dt">${one ? '' : back('Cards', 'go|cards')}${cardDetail(c, one)}</div></div></div>`;
+};
+const cardDetail = (c, one) => {
+  const k = S.cards[c.id], kid = P[c.own].role === 'child', step = kid ? (c.own === 'oskar' ? 5 : 10) : 100, may = !one;
+  return `<div class="two" style="grid-template-columns:minmax(260px,400px) minmax(240px,1fr);gap:0 44px"><div>${pcard(c, 1)}<div class="acts" style="margin-top:18px"><button class="btn ${k.f ? '' : 'q'}" data-a="freeze|${c.id}">${ic('snow', 17)}${k.f ? 'Unfreeze' : 'Freeze'}</button><button class="btn q" data-a="set|num|${S.num ? '' : 1}">${ic(S.num ? 'lock' : 'eye', 17)}${S.num ? 'Hide number' : 'Show number'}</button></div>
+  <div class="fold ${S.num ? 'open' : ''}"><div><p style="padding-top:14px;font-weight:600">5304 1187 26${c.l.slice(0, 2)} ${c.l}</p><p class="fine">Until 09/29, code ${c.l.slice(1)}</p></div></div></div>
+  <div class="kv"><div><span class="k">${ic('clock')}Each day</span>${may ? `<span class="step"><button data-a="lim|${c.id}|-${step}" aria-label="Less" ${k.lim <= step ? 'disabled' : ''}>${ic('minus', 16)}</button><b>${num(k.lim)}</b><button data-a="lim|${c.id}|${step}" aria-label="More">${ic('plus', 16)}</button></span>` : `<span class="v">${eur(k.lim, 0)}</span>`}</div>
+  <div><span class="k">${ic('globe')}Shops online</span>${may ? sw(k.on, `card|${c.id}|on`, 'Shops online') : `<span class="v">${k.on ? 'Yes' : 'No'}</span>`}</div><div><span class="k">${ic('send')}Abroad</span>${may ? sw(k.ab, `card|${c.id}|ab`, 'Abroad') : `<span class="v">${k.ab ? 'Yes' : 'No'}</span>`}</div>
+  ${kid ? `<div><span class="k">${ic('shield')}Alcohol, betting</span><span class="v" style="display:flex;gap:7px;align-items:center;color:var(--faint)">${ic('lock', 15)}Always off</span></div>` : ''}${may ? `<div><span class="k">${ic('card')}Lost it</span><button class="btn q s" data-a="toast|A new card arrives on ${plus(3)}">New card</button></div>` : `<div><span class="k">${ic('users')}Set by</span>${faces(['ines', 'marek'], 26)}</div>`}</div></div>${one ? '' : lastBy(c)}`;
+};
+const lastBy = (c) => { const l = TX[c.hh ? 'household' : c.own].filter((x) => x.d <= today() && (!c.hh || x.who === c.own)).reverse().slice(0, 4); return `<section class="sec"><h2>Paid with it</h2>${lvl(c.hh ? 'household' : c.own) < 3 ? `<p class="sub" style="display:flex;gap:9px;align-items:center;margin-top:10px">${ic('lock', 16)}${P[c.own].n} keeps the shops private</p>` : `<div class="rows">${l.map((x) => row({ pic: logo(x.l), t: x.n, s: `${wd(x.d)} ${dsh(x.d)}`, rt: eur(x.amt) })).join('')}</div>`}</section>`; };
+
+/* bills */
+const YR = ['N', 'D', 'J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O'];
+V.bills = () => {
+  const l = bills().filter((b) => b.k !== 'auto'), up = l.filter((b) => b.day > today()), due = up.reduce((s, b) => s + b.amt, 0), first = S.sub.st !== 'idle' && !subOff() && l.some((b) => b.id === 'puzzle') ? 'puzzle' : (up[0] || l[0]).id, id = BILLS.some((b) => b.id === S.arg) ? S.arg : first, by = {};
+  l.forEach((b) => (by[b.day] ||= []).push(b));
+  const g = (k) => l.filter((b) => b.k === k).map((b) => row({ a: `go|bills|${b.id}`, k: 'b-' + b.id, c: `${b.id === id ? 'on' : ''}`, pic: logo(b.logo), t: b.n, rt: eur(b.amt), rs: b.day <= today() ? `<span style="display:inline-flex;gap:4px;align-items:center">${ic('check', 13)}Paid</span>` : `${wd(b.day)} ${dsh(b.day)}`, end: '' })).join('');
+  return `<div class="${S.arg ? 'hasd' : ''}">${tabsPlans('bills')}<h1>${due ? `<b>${num(due)}</b> still to pay this month` : '<b>Everything is paid</b> this month'}</h1>
+  <div class="ruler" aria-hidden="true">${Array.from({ length: 31 }, (_, i) => i + 1).map((d) => `<div class="${d <= today() ? 'p' : ''} ${d === today() ? 'now' : ''}">${(by[d] || []).map((b) => `<button tabindex="-1" title="${esc(b.n)}, ${eur(b.amt)}" data-a="go|bills|${b.id}">${logo(b.logo, 28)}</button>`).join('')}${d === today() ? '<span class="d">Today</span>' : [1, 8, 15, 22, 29].includes(d) && Math.abs(d - today()) > 1 ? `<span class="d">${d}</span>` : ''}</div>`).join('')}</div>
+  <div class="md ${S.arg ? 'has' : ''}"><div class="ls"><h2 class="hd">Subscriptions</h2><div class="rows">${g('sub')}</div><h2 class="hd" style="margin-top:24px">Bills</h2><div class="rows">${g('bill')}</div></div><div class="dt">${back('Bills', 'go|bills')}${billDetail(id)}</div></div></div>`;
+};
+const ANSW = [['oskar', 'Not since winter'], ['mila', 'Never'], ['marek', 'I thought you did']];
+const billDetail = (id) => {
+  const b = BILLS.find((x) => x.id === id), pz = id === 'puzzle';
+  if (S.asked['off-' + id] || (pz && subOff())) return `<div class="dhead">${logo(b.logo, 48)}<div class="t"><b>${b.n}</b><span>Stopped today</span></div></div><div style="max-width:560px"><h2 style="font-size:1.1875rem;display:flex;align-items:center;gap:9px">${tick(24)}${eur(b.amt * 12)} a year stays with you</h2><p class="sub" style="margin-top:6px">We told ${b.n} and block any new payment.</p><div class="acts">${pz ? (S.sub.moved ? `<span class="btn done">${ic('check', 17)}Goes to Portugal every month</span>` : `<button class="btn" data-a="moved">${ic('wave', 17)}Put it into Portugal</button>`) : ''}<button class="btn q" data-a="go|bills">All bills</button></div></div>`;
+  const paid = pz ? [1, ...Array(isDec() ? 15 : 13).fill(12.99)] : b.h || Array(12).fill(b.amt), max = Math.max(...paid), tot = paid.reduce((s, x) => s + x, 0);
+  return `<div class="dhead">${logo(b.logo, 48)}<div class="t"><b>${b.n}</b><span>${eur(b.amt)} on day ${b.day} of the month</span></div>${dots(`${mi('bell', 'Tell me 3 days before', `remind|${id}`, { on: S.remind[id] })}${b.k === 'sub' ? mi('trash', 'Stop it', `stop|${id}`, { del: 1 }) : mi('doc', 'Save contract', 'toast|Contract saved')}`)}</div>
+  <div style="max-width:620px"><p><b style="font-weight:600">${eur(tot)}</b> <span class="sub">${pz ? 'since August 2025, after a €1 trial' : 'in 12 months'}</span></p><div class="hist" role="img" aria-label="${paid.length} payments">${paid.map((x, i) => `<i class="${i === paid.length - 1 ? 'l' : ''}" style="height:${Math.max(4, x / max * 100)}%" title="${eur(x)}"></i>`).join('')}</div>
+  ${pz ? `<div class="sec" style="margin-top:24px"><h2 class="hd">Who uses it</h2>${S.sub.st === 'idle' || S.sub.st === 'found' ? `<p class="sub">Nobody has said so.</p><div class="acts" style="margin-top:14px"><button class="btn" data-a="asksub">${faces(['oskar', 'mila', other()], 22)}Ask the family</button><button class="btn t" data-a="keep">We use it</button></div>` : S.sub.st === 'kept' ? `<p class="sub">You said it is in use.</p><div class="acts"><button class="btn q" data-a="stop|puzzle">Stop it</button></div>` : `<div class="answers">${ANSW.map(([p, t], i) => [p === 'marek' ? other() : p, t, i]).map(([p, t, i]) => `<div>${face(p, 36)}${S.sub.n > i ? `<q>${t}</q>` : `<span class="working sub">Asking ${P[p].n}</span>`}</div>`).join('')}</div>${S.sub.n > 2 ? `<div class="acts"><button class="btn" data-a="stop|puzzle">Stop it, save ${eur(155.88)} a year</button><button class="btn t" data-a="keep">Keep it</button></div>` : ''}`}</div>`
+    : `<div class="kv" style="margin-top:14px"><div><span class="k">${ic('users')}For</span>${faces(b.who, 28)}</div><div><span class="k">${ic('wallet')}Paid from</span><span class="v">Household</span></div><div><span class="k">${ic('bell')}Tell me 3 days before</span>${sw(S.remind[id], `remind|${id}`, 'Tell me 3 days before')}</div></div>${b.id === 'loan' ? '<div class="acts"><button class="btn q" data-a="go|loan">Open home loan</button></div>' : ''}`}</div>`;
+};
+
+/* goals */
+const GOAL = { portugal: { n: 'Portugal', i: 'wave', of: 3200, w: { ines: .46, marek: .42, mila: .035, oskar: .015, vera: .07 } }, rainy: { n: 'Rainy day', i: 'umbrella', of: 12000, w: { ines: .5, marek: .5 } } };
+const PUTIN = { portugal: [['28 Sep', '', 200, 'From Household'], ['20 Sep', 'vera', 20, 'For ice cream'], ['5 Sep', 'mila', 10, 'Surf lesson!']], rainy: [['2 Sep', '', 200, 'From Household'], ['2 Aug', '', 200, 'From Household'], ['11 Apr', '', -650, 'New washing machine']] };
+const goals = () => {
+  const p = plan(), scP = scGiven(), l = ['portugal', 'rainy'].map((id) => { const have = goalAmt(id), g = GOAL[id], m = S.mon[id]; return { id, n: g.n, i: g.i, have, of: g.of, mon: m, parts: Object.entries(g.w).map(([w, x]) => [w, x * have]), who: Object.keys(g.w) }; });
+  if (S.sc.st !== 'idle') l.push({ id: 'scooter', n: 'Mila’s e-scooter', i: 'bike', have: S.sc.st === 'bought' ? p.total : Math.min(p.total, milaSaved() + scP), of: p.total, parts: [['mila', milaSaved()], ...(scP ? [['ines', scP]] : [])], who: ['mila'], kid: 'mila' });
+  l.push({ id: 'castle', n: 'Oskar’s castle', i: 'castle', have: S.jars.save, of: 79, parts: [['oskar', S.jars.save]], who: ['oskar'], kid: 'oskar' });
+  S.own.forEach((g) => l.push({ id: g.id, n: g.n, i: 'target', have: g.have, of: g.of, mon: g.mon, parts: [[S.who, g.have]], who: [S.who], own: 1 })); return l;
+};
+const ready = (g) => { if (g.have >= g.of) return 'Ready'; if (!g.mon) return ''; const k = Math.ceil((g.of - g.have) / g.mon), x = new Date(2026, ch().m - 1 + k, 1); return `${MON[x.getMonth()]} ${x.getFullYear()}`; };
+const gbar = (g) => `<div class="bar">${g.have ? `<i style="flex:0 0 ${Math.min(100, g.have / g.of * 100)}%"></i>` : ''}</div>`;
+V.goals = () => {
+  const l = goals(), id = S.arg || 'portugal', g = l.find((x) => x.id === id) || l[0];
+  return `<div class="${S.arg ? 'hasd' : ''}">${tabsPlans('goals')}<h1><b>${num(savings())}</b> set aside</h1><div class="md ${S.arg ? 'has' : ''}"><div class="ls"><div class="rows">${l.map((x) => `<button class="row ${x.id === g.id ? 'on' : ''}" data-k="g-${x.id}" data-a="go|goals|${x.id}">${x.kid ? face(x.kid) : pic(x.i)}<span class="tx"><b style="display:flex;justify-content:space-between;gap:10px;margin-bottom:7px">${esc(x.n)}<span style="color:var(--ink);font-size:.9375rem">${eur(x.have, 0)}</span></b>${gbar(x)}</span></button>`).join('')}</div>
+  ${S.addg ? `<form class="plate" data-f="newgoal" style="margin-top:12px;display:grid;gap:10px"><label class="field" style="background:var(--bg)">${ic('target')}<input name="n" placeholder="New sofa" aria-label="Goal" autofocus></label><label class="field" style="background:var(--bg)">${ic('euro')}<input name="of" inputmode="numeric" placeholder="900" aria-label="Amount in euro"></label><p class="err" hidden></p><div style="display:flex;gap:8px"><button class="btn s">Start saving</button><button type="button" class="btn t s" data-a="set|addg|">Cancel</button></div></form>` : `<button class="more" data-a="set|addg|1" style="margin-top:8px">${ic('plus', 17)} New goal</button>`}</div>
+  <div class="dt">${back('Goals', 'go|goals')}${goalDetail(g)}</div></div></div>`;
+};
+const goalDetail = (g) => `<div class="dhead">${g.kid ? face(g.kid, 48) : pic(g.i, 48)}<div class="t"><b>${esc(g.n)}</b><span>${ready(g) && ready(g) !== 'Ready' ? `Ready in ${ready(g)}` : ready(g) || `${eur(g.of, 0)} in all`}</span></div>${g.own ? dots(mi('trash', 'Delete', `delgoal|${g.id}`, { del: 1 })) : ''}</div>
+  <div style="max-width:620px">${g.id === 'scooter' ? `<div class="plate" style="margin-bottom:20px">${scooter(170)}</div>` : ''}<p style="margin-bottom:10px"><b style="font-weight:600">${num(g.have)}</b> <span class="sub">of ${eur(g.of, 0)}</span></p>
+  <div class="bar" style="height:16px">${g.parts.filter((x) => x[1] > 0).map(([w, a]) => `<i style="flex:0 0 ${a / g.of * 100}%;background:var(--${w})" title="${P[w].n} ${eur(a, 0)}"></i>`).join('')}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:16px">${g.parts.filter((x) => x[1] > 0).map(([w, a]) => `<span style="display:inline-flex;align-items:center;gap:9px">${face(w, 28)}<span>${g.id === 'scooter' && w === 'ines' ? 'Household' : P[w].n} <b style="font-weight:600">${eur(a, 0)}</b></span></span>`).join('')}</div>
+  ${g.mon != null ? `<div class="kv" style="margin-top:22px"><div><span class="k">${ic('repeat')}Each month</span><span class="step"><button data-a="mon|${g.id}|-50" aria-label="Less" ${g.mon <= 0 ? 'disabled' : ''}>${ic('minus', 16)}</button><b>${num(g.mon)}</b><button data-a="mon|${g.id}|50" aria-label="More">${ic('plus', 16)}</button></span></div><div><span class="k">${ic('wallet')}Left to spend this month</span><span class="v">${num(left())}</span></div></div><div class="acts"><button class="btn" data-a="addto|${g.id}">${ic('plus', 17)}Add €50 now</button></div>${PUTIN[g.id] ? `<section class="sec"><h2>Lately</h2><div class="rows">${PUTIN[g.id].map(([d, w, a, t]) => row({ pic: w ? face(w) : logo('nordhaven'), t: w ? `${P[w].n}, “${t}”` : t, s: d, rt: a > 0 ? `+${eur(a, 0)}` : eur(-a, 0) })).join('')}</div></section>` : ''}` : g.kid ? `<div class="acts"><button class="btn q" data-a="go|person|${g.kid}">Open ${P[g.kid].n}</button></div>` : ''}</div>`;
+
+/* home loan */
+V.loan = () => (S.arg === 'compare' && S.loan.st !== 'agreed' ? loanCompare() : S.loan.st === 'agreed' ? loanDone() : loanNow());
+const loanNow = () => { const d = loanDays(), worst = annuity(LOAN.left, 5.2, LOAN.months); return `${tabsPlans('loan')}<div class="two"><div><h1><b>Your rate ends in ${d} days.</b> If you do nothing, you pay ${eur(worst - NOWPAY, 0)} more a month</h1><div class="chart" data-chart="loan"></div><div class="acts" style="margin-top:30px">${goBtn('See what you could do', 'go|loan|compare')}</div></div>
+  <aside><h2 class="hd">Your loan today</h2><div class="kv"><div><span class="k">${logo('nordhaven', 28)}Nordhaven</span><span class="v">1.35%</span></div><div><span class="k">Still to pay back</span><span class="v">${eur(LOAN.left, 0)}</span></div><div><span class="k">Each month</span><span class="v">${eur(NOWPAY, 0)}</span></div><div><span class="k">Rate ends</span><span class="v">21 January</span></div><div><span class="k">Paid off</span><span class="v">October 2044</span></div><div><span class="k">Decided by</span>${faces(['ines', 'marek'], 28)}</div></div></aside></div>`; };
+const loanCompare = () => {
+  const l = offers(), p = picked(), max = Math.max(...l.map((o) => o.cost)), sh = S.loan.st === 'shared', mine = sh && S.loan.by === S.who, ck = ic('check', 14), o = other();
+  return `<button class="backb" style="display:inline-flex;margin:-8px 0 10px -8px;align-items:center;gap:4px;height:38px;padding:0 14px 0 6px;border-radius:99px;color:var(--soft);font-weight:550" data-a="go|loan">${ic('left', 18)}Home loan</button>
+  <h1><b>${num(p.pay)}</b> a month with ${p.n}, ${eur(p.more, 0)} more than now</h1>
+  <div class="knobs"><div>Fix the rate for ${seg([[5, '5 years'], [10, '10'], [15, '15']], S.loan.years, 'loan|years')}</div><div>Pay in from savings ${seg([[0, '€0'], [4000, '€4,000'], [8000, '€8,000']], S.loan.pay, 'loan|pay')}</div></div>
+  <table class="cmp"><thead><tr><th>Bank</th><th>Rate</th><th>A month</th><th>Switching</th><th>Papers</th><th>Takes</th><th class="w">Cost over ${S.loan.years} years</th></tr></thead><tbody>
+  ${l.map((x) => { const none = x.id === 'none', on = x.id === p.id; return `<tr class="${on ? 'pick' : ''}" ${none ? '' : `data-a="loan|pick|${x.id}" tabindex="0" role="radio" aria-checked="${on}"`}><td><span class="lender">${none ? pic('clock') : logo(x.id)}<span><b>${x.n}</b><span>${none ? 'Rate can rise' : sh && S.loan.pick === x.id ? `${P[S.loan.by].n}’s pick` : x.id === 'nordhaven' ? 'Your bank now' : 'New bank'}</span></span></span></td>
+  <td class="hm ${x.bRate ? 'best' : ''}">${x.bRate ? ck : ''}${x.rate.toFixed(2)}%</td><td class="${x.bPay ? 'best' : ''}">${x.bPay ? ck : ''}${eur(x.pay, 0)}<span class="fine phoneonly" style="font-weight:400"> a month</span></td><td class="hm ${x.bFee && !none ? 'best' : ''}">${x.bFee && !none ? ck : ''}${x.fee ? eur(x.fee, 0) : '—'}</td><td class="hm">${x.papers || '—'}</td><td class="hm">${x.wait}</td>
+  <td class="w"><span class="cost"><span><i style="width:${x.cost / max * 100}%"></i></span><span class="${x.bCost ? 'best' : ''}">${x.bCost ? ck : ''}${eur(x.cost, 0)}</span></span></td></tr>`; }).join('')}</tbody></table>
+  <p class="fine" style="margin-top:14px">Interest and switching over ${S.loan.years} years. Example rates.</p>
+  <div class="dock">${sh && !mine ? face(S.loan.by, 36) : ''}<div class="s">${p.n}, ${S.loan.years} years<span>${sh ? (mine ? `Waiting for ${P[o].n}` : `${P[S.loan.by].n} agrees`) : 'The loan needs you both'}</span></div>${sh ? (mine ? `<button class="btn q" data-a="loanback">Take it back</button>` : `<button class="btn" data-a="loanyes">${ic('check', 17)}Agree</button>`) : `<button class="btn" data-a="loanshare">${face(o, 24)}Show ${P[o].n}</button>`}</div>`;
+};
+const loanDone = () => { const p = picked(), w = LEND.find((x) => x.id === p.id), stay = p.id === 'nordhaven', worst = offers().find((o) => o.id === 'none'), need = Math.max(0, w.papers - 4);
+  return `${tabsPlans('loan')}<div class="two"><div><h1>You both chose <b>${p.n}, ${num(p.pay)} a month</b></h1><div class="chart" data-chart="loan"></div></div><aside><h2 class="hd" style="display:flex;justify-content:flex-start;gap:8px">${tick(20)}${eur(worst.cost - p.cost, 0)} less over ${S.loan.years} years</h2><ol class="todo" style="margin-top:6px">
+  <li><span class="when">Today</span><span class="tx">${stay ? 'Sign the new rate' : `Rate held at ${p.rate.toFixed(2)}%`}</span><span class="btn done s">${ic('check', 17)}Done</span></li>
+  ${w.papers ? `<li><span class="when">By 2 Nov</span><span class="tx">${need ? `Add ${need} papers` : 'Papers'}<span class="fine" style="display:block;font-weight:400">${need ? 'We had the other 4' : 'We had all 4'}</span></span>${!need || S.loan.papers ? `<span class="btn done s">${ic('check', 17)}Sent</span>` : `<button class="btn s" data-a="loan|papers|1">${ic('doc', 16)}Add</button>`}</li><li><span class="when">27 Nov</span><span class="tx">Sign together</span>${S.loan.cal ? `<span class="btn done s">${ic('check', 17)}In both</span>` : `<button class="btn q s" data-a="loan|cal|1">${ic('cal', 16)}Calendar</button>`}</li>` : ''}
+  <li><span class="when">21 Jan</span><span class="tx">New rate starts</span><span class="sub">${eur(p.pay, 0)}</span></li></ol>${S.ch < 5 ? '<div class="acts"><button class="btn t s" data-a="loanopen" style="margin-left:-12px">Change our mind</button></div>' : ''}</aside></div>`; };
+
+/* people */
+V.family = () => `<h1 class="pagehd"><b>Family</b></h1><div class="tiles" style="margin-top:22px;max-width:760px">${['mila', 'oskar', 'vera'].map((p) => `<button class="tile" data-a="go|person|${p}">${face(p, 56, 'data-pic')}<span class="tx"><b>${P[p].n}</b><span>${p === 'vera' ? (['held', 'called', 'said'].includes(S.hold.st) ? 'Payment paused' : 'All calm') : p === 'mila' && S.sc.st === 'asked' ? 'Wants an e-scooter' : p === 'oskar' && S.job === 'done' && S.ch ? 'One job to check' : `${P[p].age} years old`}</span></span><span class="rt">${p === 'vera' ? '' : eur(balOf(p))}</span>${chev()}</button>`).join('')}<button class="tile" data-a="go|rules" style="margin-top:14px">${pic('eye', 56)}<span class="tx"><b>Who sees what</b></span>${faces(ALL, 24)}${chev()}</button></div>`;
+const phead = (id, h) => `<div style="display:flex;align-items:center;gap:20px;margin-bottom:28px">${face(id, 84, 'data-main')}<h1>${h}</h1></div>`;
+V.person = () => {
+  const id = S.arg, bk = back('Family', 'go|family');
+  if (id === 'vera') return bk + personVera();
+  if (id === 'mila') {
+    const g = goals().find((x) => x.id === 'scooter'), k = S.cards.mila, wk = TX.mila.filter((x) => x.d <= today() && x.d > today() - 7).reduce((s, x) => s + x.amt, 0);
+    return `${bk}${phead('mila', `Mila has <b>${num(milaSpend(), 2)}</b> to spend`)}<div class="two"><div>${S.sc.st === 'asked' ? row({ a: 'go|request', c: 'need', pic: pic('bike', 44), t: 'She wants an e‑scooter', s: `She asks you for ${eu(plan().parents)}`, end: '<span class="btn s">Answer</span>' }) + '<div style="height:24px"></div>' : ''}
+    ${g ? `<div class="plate"><div style="display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:24px;align-items:center">${scooter(100)}<div><h2>E-scooter</h2><p class="sub" style="margin:2px 0 12px">${eur(g.have, 0)} of ${eur(g.of, 0)}</p><div class="bar">${g.parts.map(([w, a]) => `<i style="flex:0 0 ${Math.min(100, a / g.of * 100)}%;background:var(--${w})"></i>`).join('')}</div></div></div></div>` : ''}
+    <section class="${g ? 'sec' : ''}"><h2 class="hd">Money lessons, with real money</h2><div class="kv"><div><span class="k">${ic('repeat')}Pocket money, Fridays</span><span class="step"><button data-a="pocket|mila|-1" aria-label="Less">${ic('minus', 16)}</button><b>${num(S.pocket.mila)}</b><button data-a="pocket|mila|1" aria-label="More">${ic('plus', 16)}</button></span></div><div><span class="k">${ic('baby')}Looks after Oskar, Fridays</span><span class="v">€12</span></div><div><span class="k">${ic('target')}Puts aside each week</span><span class="v">€10</span></div></div></section></div>
+    <aside><h2 class="hd">Her card</h2><div class="kv"><div><span class="k">Spent this week</span><span class="v">${wk ? eur(wk) : '—'}</span></div><div><span class="k">Where</span><span class="v" style="display:flex;gap:7px;align-items:center;color:var(--faint)" title="Mila keeps the shops private">${ic('lock', 15)}Her business</span></div><div><span class="k">Each day, at most</span><span class="v">${eur(k.lim, 0)}</span></div><div><span class="k">Frozen</span>${sw(k.f, 'freeze|mila', 'Freeze Mila’s card')}</div></div><div class="acts"><button class="btn q" data-a="payto|mila">${ic('send', 17)}Send money</button><button class="btn t" data-a="go|cards|mila">Card</button></div></aside></div>`;
+  }
+  if (id === 'oskar') return `${bk}${phead('oskar', `Oskar has <b>${num(oskarAll(), 2)}</b> in three jars`)}<div class="two"><div>${S.job === 'done' && S.ch ? row({ c: 'need', pic: pic('bike', 44), t: 'He cleaned his bike', s: 'He earns €3', end: `<button class="btn s" data-a="jobok">Well done, pay €3</button>` }) + '<div style="height:28px"></div>' : ''}${jarsRow(0)}</div>
+    <aside><h2 class="hd">Jobs</h2><div class="kv">${CHORE.map((c) => `<div><span class="k">${ic(c.i)}${c.n}</span><span class="v">${c.id === 'bike' && S.job === 'paid' ? `<span class="ok" style="display:flex;gap:6px;align-items:center">${ic('check', 16)}Paid</span>` : eur(c.e)}</span></div>`).join('')}<div><span class="k">${ic('repeat')}Pocket money, Fridays</span><span class="step"><button data-a="pocket|oskar|-1" aria-label="Less">${ic('minus', 16)}</button><b>${num(S.pocket.oskar)}</b><button data-a="pocket|oskar|1" aria-label="More">${ic('plus', 16)}</button></span></div><div><span class="k">${ic('card')}Card, at most €10 a day</span>${sw(!S.cards.oskar.f, 'freeze|oskar', 'Oskar’s card')}</div></div></aside></div>`;
+  return V.family();
+};
+const CHORE = [{ id: 'bike', n: 'Clean the bike', e: 3, i: 'bike' }, { id: 'table', n: 'Set the table', e: .5, i: 'fork' }, { id: 'cat', n: 'Feed the cat', e: .5, i: 'heart' }];
+const jarsRow = (me) => { const j = S.jars; return `<div class="jars">${[['spend', 'Spend', 20, 'basket'], ['save', 'Castle', 79, 'castle'], ['give', 'Give', 10, 'gift']].map(([k, n, of]) => `<div>${jarPic(Math.min(1, j[k] / of), 'var(--oskar)')}<b>${num(j[k], 2)}</b><span class="sub">${n}${k === 'save' ? ', €79' : ''}</span>${me && k !== 'spend' ? `<div style="margin-top:10px"><button class="btn q s" data-a="coin|${k}" ${j.spend < 1 ? 'disabled' : ''}>${ic('plus', 16)}€1</button></div>` : ''}</div>`).join('')}</div>`; };
+const personVera = () => {
+  const h = S.hold.st, me = S.who;
+  if (me !== 'ines') return `${phead('vera', '<b>Vera</b> shares nothing with you yet')}<div class="acts"><button class="btn" data-a="ask|vera" ${S.asked.vera ? 'disabled' : ''}>${S.asked.vera ? 'Vera was asked' : 'Offer your help'}</button></div>`;
+  if (['held', 'called', 'said'].includes(h)) return `${phead('vera', h === 'said' ? `<b>Vera decides now,</b> on her phone` : '<b>Vera’s €4,800 is safe.</b> We paused it before it left')}<div class="two"><div><div class="kv" style="max-width:560px"><div><span class="k">${ic('euro')}Amount</span><span class="v">€4,800</span></div><div><span class="k">${ic('users')}To</span><span class="v">Martin Keller, first time</span></div><div><span class="k">${ic('msg')}She wrote</span><span class="v">“Safe account”</span></div><div><span class="k">${ic('clock')}Waits until</span><span class="v">${wd(today() + 1)}, 14:10</span></div></div>
+    <div class="acts">${h === 'held' ? `<button class="btn" data-a="callvera">${ic('phone', 17)}Call Vera</button>` : h === 'called' ? `<span class="callst">${ic('phone')}<span class="working">Talking to Vera</span></span><button class="btn" data-a="said|trick">It is a trick</button><button class="btn q" data-a="said|fine">It is fine</button>` : `<span class="btn done">${ic('check', 17)}You told her: ${S.hold.said === 'trick' ? 'it is a trick' : 'it is fine'}</span>`}</div></div>
+    <aside><div class="plate"><h2 class="hd">What helps</h2><div class="kv"><div><span class="k">${ic('phone')}Ask who called her</span></div><div><span class="k">${ic('heart')}No blame, they trick everyone</span></div><div><span class="k">${ic('hand')}Let her press Stop</span></div></div></div></aside></div>`;
+  return `${phead('vera', '<b>All calm with Vera</b>')}<div class="two"><div><h2 class="hd">What Vera shows you</h2><div class="kv"><div><span class="k">${ic('bell')}When a payment looks wrong</span><span class="v ok">${ic('check')}</span></div>${[['total', 'euro', 'How much she has'], ['shops', 'eye', 'What she buys'], ['bills', 'receipt', 'If a bill is late']].map(([k, i, t]) => `<div><span class="k">${ic(i)}${t}</span>${S.asked['v' + k] ? '<span class="v" style="color:var(--faint)">Vera was asked</span>' : `<button class="btn q s" data-a="ask|v${k}">${ic('lock', 15)}Ask her</button>`}</div>`).join('')}</div></div>
+    <aside>${h === 'stopped' ? `<div class="plate" style="margin-bottom:26px"><h2 style="display:flex;gap:9px;align-items:center">${tick(20)}€4,800 stayed with her</h2><p class="sub" style="margin-top:4px">Vera stopped the payment herself, on 13 October.</p></div>` : ''}<h2 class="hd">You help with</h2><div class="rows">${row({ a: 'go|bills|garden', pic: logo('garden'), t: 'Her gardener', rt: '€40' })}${row({ a: 'go|bills|parrot', pic: logo('parrot'), t: 'Her phone', rt: 'In your plan' })}</div><div class="acts"><button class="btn q" data-a="toast|Calling Vera">${ic('phone', 17)}Call</button><button class="btn q" data-a="payto|vera">${ic('send', 17)}Send money</button></div></aside></div>`;
+};
+
+/* Mila asked for something */
+const scWith = (mode) => { const p = plan(), par = mode === 'half' ? p.total / 2 : mode === 'lend' ? p.total - 86 : 0, wk = Math.ceil(Math.max(0, p.total - 86 - par) / (p.weekly || 1)), f = (w) => { const x = new Date(2026, 9, 7 + w * 7); return `${x.getDate()} ${MON[x.getMonth()]}`; }; return { par, date: f(wk), back: f(Math.ceil(par / (p.weekly || 1))) }; };
+V.request = () => {
+  const p = plan(), a = S.sc.ans, h = scWith('half'), l = scWith('lend'), n = scWith('no'), w = scWith(a);
+  if (S.sc.st !== 'asked' && S.sc.st !== 'idle') return `${back('Home', 'go|home')}<div class="two"><div><h1 style="display:flex;gap:14px;align-items:center">${tick(38)}<span><b>Mila knows.</b> ${a === 'no' ? 'She saves on alone' : a === 'lend' ? `She pays you back by ${l.back}` : `The scooter is hers on ${h.date}`}</span></h1><div class="plate" style="margin-top:28px">${scooter(200)}</div></div><aside><h2 class="hd">What happens next</h2><div class="kv"><div><span class="k">${ic('repeat')}She puts in each week</span><span class="v">${eur(p.weekly, 0)}</span></div><div><span class="k">${ic('shield')}The seller is paid after she tried it</span></div><div><span class="k">${ic('wallet')}You have left to spend</span><span class="v">${num(left())}</span></div></div><div class="acts"><button class="btn q" data-a="go|home">Home</button></div></aside></div>`;
+  return `${back('Home', 'go|home')}<div class="two"><div><h1><b>Mila wants an e‑scooter.</b> ${eur(p.total, 0)}, and she has €86</h1>
+  <div class="tiles" role="radiogroup" aria-label="Your answer" style="margin-top:26px">${[['half', 'Pay half', `Hers on ${h.date}`, eur(h.par, 0), S.sc.half ? 'What she asked' : ''], ['lend', 'Lend her the rest', `Hers now, paid back by ${l.back}`, eur(l.par, 0), ''], ['no', 'Not now', `Alone she needs until ${n.date}`, '—', '']].map(([v, t, s, e, x]) => `<button class="tile" role="radio" aria-checked="${a === v}" data-a="sc|ans|${v}"><span class="dot">${ic('check', 14)}</span><span class="tx"><b>${t}</b><span>${s}</span></span><span class="rt">${e}${x ? `<span>${x}</span>` : ''}</span></button>`).join('')}</div>
+  <div class="acts"><button class="btn" data-a="answer">${a === 'half' ? `Say yes, pay ${eur(h.par, 0)}` : a === 'lend' ? `Lend ${eur(l.par, 0)}` : 'Tell her not now'}</button>${S.wr ? '' : `<button class="btn t" data-a="set|wr|1">${ic('msg', 17)}Write to her</button>`}</div>${S.wr ? `<form data-f="write" style="margin-top:14px;display:flex;gap:8px;max-width:520px"><label class="field" style="flex:1">${face('mila', 26)}<input name="m" placeholder="Write to Mila" aria-label="Message to Mila"></label><button class="btn q">Send</button></form>` : ''}</div>
+  <aside><div class="plate">${scooter(150)}<div style="display:flex;gap:12px;margin-top:18px;align-items:flex-start">${face('mila', 36)}<p style="font-weight:550">It’s Jonas’s old one. New brakes, I tried it. I’ll look after Oskar on Fridays.</p></div></div><div class="kv" style="margin-top:14px"><div><span class="k">${ic('bike')}Scooter, used</span><span class="v">€240</span></div>${S.sc.helmet ? `<div><span class="k">${ic('helmet')}Helmet</span><span class="v">€35</span></div>` : ''}${S.sc.lock ? `<div><span class="k">${ic('lock')}Lock</span><span class="v">€25</span></div>` : ''}<div><span class="k">${ic('wallet')}You would have left</span><span class="v">${num(left() - w.par)}</span></div></div></aside></div>`;
+};
+
+/* who sees and does what */
+const cellMenu = (thing, p, l, kind) => { const set = kind === 'see' ? LV : DO, own = kind === 'see' ? THINGS.find((t) => t.id === thing).own : P[p].role === 'gran' ? ['vera'] : ['ines', 'marek'], self = kind === 'see' && (own.includes(p) || p === thing), can = own.includes(S.who) && !self && !(kind === 'can' && p === S.who);
+  const inner = ic(l ? set[l].i : 'minus', l ? 19 : 15); if (!can) return `<span class="cell fix l${kind === 'can' ? (l ? 3 : 0) : l}" title="${P[p].n}: ${set[l].t}${self ? '' : `. ${own.map((o) => P[o].n).join(' and ')} decide${own.length > 1 ? '' : 's'}`}">${inner}<span class="vh">${set[l].t}</span></span>`;
+  return `<details class="menu"><summary class="cell l${kind === 'can' ? (l ? 3 : 0) : l}" title="${P[p].n}: ${set[l].t}">${inner}<span class="vh">${P[p].n}: ${set[l].t}</span></summary><div class="pop" role="menu">${set.map((x, i) => mi(x.i, x.t, `level|${kind}|${thing}|${p}|${i}`, { on: i === l })).join('')}</div></details>`; };
+V.rules = () => {
+  const see = S.rtab === 'see', set = see ? LV : DO, things = see ? THINGS : DOES, src = see ? S.see : S.can, w = S.rwho, name = (t) => (t.id === S.who ? 'Your own money' : t.n);
+  return `<div class="hd" style="flex-wrap:wrap;gap:16px"><h1><b>${see ? 'Who sees what' : 'Who can do what'}</b></h1>${seg([['see', 'Sees', 'eye'], ['can', 'Can do', 'hand']], S.rtab, 'set|rtab', 'selected')}</div>
+  <table class="mx"><thead><tr><th></th>${ALL.map((p) => `<th scope="col"><button data-a="as|${p}|home" title="See Larder as ${P[p].n}">${face(p, 44)}<span>${p === S.who ? 'You' : P[p].n}</span></button></th>`).join('')}</tr></thead><tbody>${things.map((t) => `<tr><th scope="row"><div>${see ? t.pic() : pic(t.i, 32)}${name(t)}</div></th>${ALL.map((p) => `<td>${cellMenu(t.id, p, src[t.id][p], S.rtab)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <div class="phoneonly"><div class="pickface" role="group" aria-label="Person">${ALL.map((p) => `<button aria-pressed="${p === w}" aria-label="${P[p].n}" data-a="set|rwho|${p}">${face(p, 48)}</button>`).join('')}</div><h2 style="margin:14px 0 4px">${w === S.who ? 'You' : P[w].n}</h2><div class="kv">${things.map((t) => `<div><span class="k">${see ? t.pic() : pic(t.i, 32)}${name(t)}</span><span class="sub" style="font-size:.875rem">${set[src[t.id][w]].t}</span>${cellMenu(t.id, w, src[t.id][w], S.rtab)}</div>`).join('')}</div></div>
+  <div class="legend deskonly">${set.map((x, i) => `<span>${ic(i ? x.i : 'minus', 17)}${x.t}</span>`).join('')}</div><p class="fine" style="margin-top:18px">Whoever owns the money decides. From 16 on, Mila decides about hers.</p>`;
+};
+
+/* pay */
+const PAYEES = [{ id: 'marek', n: 'Marek', f: 1 }, { id: 'ines', n: 'Ines', f: 1 }, { id: 'mila', n: 'Mila', f: 1 }, { id: 'oskar', n: 'Oskar', f: 1 }, { id: 'vera', n: 'Vera', f: 1 }, { id: 'club', n: 'After-school club', l: 'club', s: '12 Oct' }, { id: 'hinge', n: 'Hinge Hardware', l: 'hinge', s: '2 Oct' }, { id: 'garden', n: 'Vera’s gardener', l: 'garden', s: '14 Sep' }];
+const payee = () => { const id = S.arg; return PAYEES.find((x) => x.id === id) || (id ? { id, n: id, nw: 1 } : null); };
+V.pay = () => {
+  const q = S.q.trim().toLowerCase(), l = PAYEES.filter((x) => x.id !== S.who && (!q || x.n.toLowerCase().includes(q))), to = payee() || (matchMedia('(min-width:861px)').matches ? PAYEES.find((x) => x.id === 'mila') : null), p = S.pay, amt = parseFloat(String(p.amt).replace(',', '.')) || 0;
+  const pics = (x, s) => (x.f ? face(x.id, s) : x.l ? logo(x.l, s) : pic('users', s)), fromN = p.from === 'household' ? 'Household' : 'Your own', ov = amt > 1000 && p.from === 'household' && S.can.big[S.who] === 1, nm = to && (to.f ? to.n : esc(to.n));
+  const form = !to ? '' : p.st ? `<div style="max-width:520px"><h1 style="display:flex;gap:14px;align-items:center">${p.st === 'sent' ? tick(38) : ic('clock', 34)}<span><b>${eur(p.last)}</b> ${p.st === 'sent' ? (p.when === 'now' ? `is with ${nm}` : `goes to ${nm} on ${dstr(PAYDAY)}`) : `waits for ${P[other()].n}, because it is over €1,000`}</span></h1><div class="acts"><button class="btn q" data-a="payagain">Pay someone else</button><button class="btn t" data-a="go|accounts|${p.from === 'household' ? 'household' : S.who}">See account</button></div></div>`
+    : `<form data-f="pay" style="max-width:520px"><div class="dhead">${pics(to, 48)}<div class="t"><b>${nm}</b>${to.nw ? '<span>First time you pay them</span>' : ''}</div></div><label class="amount"><span aria-hidden="true">€</span><input data-i="amt" inputmode="decimal" placeholder="0" aria-label="Amount in euro" value="${esc(p.amt)}"></label><div style="display:flex;gap:8px;margin:14px 0 18px">${[10, 20, 50].map((x) => `<button type="button" class="btn q s" data-a="amt|${x}">€${x}</button>`).join('')}</div>
+    <div class="kv"><div><span class="k">${ic('wallet')}From</span>${seg([['household', 'Household'], ['own', 'Your own']], p.from, 'payset|from')}</div><div><span class="k">${ic('cal')}When</span>${seg([['now', 'Now'], ['payday', 'Payday']], p.when, 'payset|when')}</div></div><p class="err" role="alert"></p><button class="btn" style="min-width:200px">${amt ? (ov ? `Ask ${P[other()].n}, then send` : `Send ${eur(amt)}`) : 'Send'}</button></form>`;
+  return `<div class="${S.arg ? 'hasd' : ''}"><h1 class="pagehd"><b>Pay</b></h1><div class="md ${S.arg ? 'has' : ''}" style="margin-top:22px"><div class="ls"><label class="field">${ic('search', 17)}<input type="search" data-i="q" placeholder="Name or account number" aria-label="Who do you pay" value="${esc(S.q)}"></label><div class="rows" data-list style="margin-top:12px">${l.map((x) => row({ a: `payto|${x.id}`, k: 'p-' + x.id, c: to && to.id === x.id ? 'on' : '', pic: pics(x, 40), t: x.n, s: x.s ? `Last on ${x.s}` : '', end: '' })).join('')}${q && !l.some((x) => x.n.toLowerCase() === q) ? row({ a: `payto|${esc(S.q.trim())}`, pic: pic('plus'), t: `Pay “${esc(S.q.trim())}”`, s: 'Someone new', end: '' }) : ''}</div></div><div class="dt">${back('Pay', 'go|pay')}${form}</div></div></div>`;
+};
+
+/* the year */
+const YEARLINE = () => { const e = isDec() ? savings() : 10600; return [7000, 7400, 7800, 7350, 7800, 8250, 8700, 8000, 8900, 9600, 10000, e]; };
+const CATS = [['Home', 17280], ['Food', 9840], ['Children', 4310], ['Car', 4120], ['Eating out', 1960], ['Holiday', 1830], ['Health', 640]];
+const YJAN = 6600;
+V.year = () => {
+  const kid = !parent() || S.kids, y = YEARLINE(), up = y.filter((v, i) => v > (i ? y[i - 1] : YJAN)).length, max = CATS[0][1], p = picked(), worst = offers().find((o) => o.id === 'none'), half = S.sc.ans === 'lend' ? 'all' : 'half';
+  const won = { ines: subOff() ? ['Found the forgotten one', `${eur(155.88)} a year back`] : ['Runs the bills', 'None was late'], marek: S.loan.st === 'agreed' ? [`Moved the loan with Ines`, kid ? 'A better rate from January' : `${eur(worst.cost - p.cost, 0)} less over ${S.loan.years} years`] : ['Cooked 41 Fridays', '€0 on delivery'],
+    mila: S.sc.st === 'bought' || S.sc.st === 'yes' ? [`Paid ${half} of her e-scooter`, '11 Fridays with Oskar'] : ['Saved €10 a week', 'All year'], oskar: ['Saved 34 weeks for a castle', `${eur(S.jars.save + 26, 0)} of €79`], vera: S.hold.st === 'stopped' ? ['Stopped a fraud herself', '€4,800 stayed with her'] : ['Planted 60 tulips', 'With the gardener'] };
+  return `<div class="hd" style="align-items:flex-start;gap:24px;flex-wrap:wrap"><h1 style="flex:1 1 420px">${kid ? `<b>2026:</b> we put money aside in <b>${up} of 12 months</b>` : `<b>2026:</b> you end the year <b>${num(y[11] - YJAN)} ahead</b>`}</h1>${parent() ? seg([['', 'Us two', 'lock'], ['1', 'With the children', 'users']], S.kids ? '1' : '', 'set|kids') : ''}</div>
+  <div class="port">${ALL.map((id) => `<div>${face(id, 132)}<b>${won[id][0]}</b><span>${won[id][1]}</span></div>`).join('')}</div>
+  <div class="two" style="margin-top:44px"><section><h2>${kid ? 'What we have set aside' : 'Set aside'}</h2><div class="chart" data-chart="year" style="margin-top:10px;height:230px"></div></section><section class="yw"><h2>Where it went</h2><div class="where">${CATS.map(([n, v]) => `<div><span>${n}</span><span><i style="width:${v / max * 100}%"></i></span><span>${kid ? '' : eur(v, 0)}</span></div>`).join('')}</div></section></div>
+  <section class="sec" style="margin-top:44px"><h2>Next year</h2><ol class="todo">${S.loan.st === 'agreed' && !kid ? `<li><span class="when">21 Jan</span><span class="tx">The new home loan starts, ${eur(p.pay, 0)} a month</span><button class="btn q s" data-a="go|loan">Open</button></li>` : ''}<li><span class="when">March</span><span class="tx">Mila turns 16 and decides who sees her money</span>${parent() ? '<button class="btn q s" data-a="go|rules">Open</button>' : ''}</li><li><span class="when">July</span><span class="tx">Portugal${kid ? '' : `, ${eur(GOAL.portugal.of - goalAmt('portugal'), 0)} to go`}</span>${parent() ? '<button class="btn q s" data-a="go|goals|portugal">Open</button>' : ''}</li></ol>${parent() ? `<div class="acts"><button class="btn" data-a="sendyear" ${S.year ? 'disabled' : ''}>${S.year ? ic('check', 17) + 'On everyone’s phone' : ic('send', 17) + 'Send it to the family'}</button></div>` : ''}</section>`;
+};
+
+/* ================= start and set-up ================= */
+const DEMO = [['receipt', 'Bills are put aside', () => 1949], ['wave', 'Portugal', () => 200], ['mila', 'Mila’s pocket money', () => 15], ['oskar', 'Oskar’s jars', () => 5], ['garden', 'Vera’s gardener', () => 40]];
+V.start = () => { const n = S.setup.demo, tot = 4900, gone = DEMO.slice(0, n).reduce((s, x) => s + x[2](), 0);
+  return `<div class="setup first"><div><h1 style="font-size:clamp(2.25rem,4.4vw,3.75rem)">One bank for <b>three generations</b></h1><p class="sub" style="font-size:1.0625rem;margin-bottom:28px;max-width:420px">Share what you share. Keep private what is private.</p>${goBtn('Set up your family', 'go|setup')}</div>
+  <div class="build big"><div class="hd"><span class="tag">Example</span><button class="btn t s" data-a="demo">${ic('repeat', 16)}Again</button></div><h2 style="font-size:1.375rem;margin:8px 0 12px">“It’s payday.”</h2><div class="demo5">${DEMO.map(([i, t, v], k) => `<div class="row ${k < n ? '' : 'wait'}" style="padding-left:0;padding-right:0">${P[i] ? face(i) : LG[i] ? logo(i) : pic(i)}<span class="tx"><b>${t}</b></span><span class="rt">${k < n ? eur(v(), 0) : ''}</span></div>`).join('')}</div><div class="hd" style="border-top:1px solid var(--hair);padding-top:16px;margin-top:8px"><h2>Left to spend</h2><b style="font-size:1.375rem;font-weight:600">${num(tot - gone)}</b></div></div></div>`; };
+const ADD = [['marek', 'A partner'], ['mila', 'A teenager'], ['oskar', 'A child'], ['vera', 'A parent']];
+V.setup = () => {
+  const s = S.setup, st = s.step, kids = s.people, has = (p) => kids.includes(p), nb = Object.values(s.banks).filter((x) => x === 'ok').length, o = 'marek';
+  const nav = (t, off) => `<div class="acts" style="margin-top:28px"><button class="btn" data-a="next" ${off ? 'disabled' : ''}>${t}<span class="go">${ic('go', 17)}</span></button><button class="btn t" data-a="next">Skip</button>${st ? `<button class="btn t" data-a="prev">Back</button>` : ''}</div>`;
+  const q = [
+    () => `<h1><b>Who is in your family?</b></h1><div class="tiles">${ADD.map(([p, t]) => `<button class="tile" aria-pressed="${has(p)}" data-a="member|${p}">${face(p, 44)}<span class="tx"><b>${has(p) ? P[p].n : t}</b>${has(p) ? `<span>${P[p].age} years old</span>` : ''}</span><span class="dot">${ic('check', 14)}</span></button>`).join('')}</div>${nav('Next')}`,
+    () => `<h1><b>Which banks do you use now?</b></h1><div class="bankgrid">${['nordhaven', 'kestrel', 'tally', 'ostra', 'meridian', 'other'].map((b) => bankTile(b, s.banks[b], `sbank|${b}`)).join('')}</div>${nav('Next', Object.values(s.banks).includes('busy'))}`,
+    () => `<h1>What can <b>${P[o].n}</b> see?</h1><div class="kv">${[['Household', 'nordhaven', 3], ['Savings', 'nordhaven', 3]].map(([n, l]) => `<div style="min-height:66px"><span class="k">${logo(l, 36)}<b style="font-weight:600">${n}</b></span><span class="sub">You own it together</span></div>`).join('')}<div style="min-height:66px;flex-wrap:wrap;padding:12px 0"><span class="k">${logo('kestrel', 36)}<b style="font-weight:600">Your own</b></span>${seg([[3, 'Everything', 'eye'], [2, 'The total', 'euro'], [0, 'Nothing', 'lock']], S.see.ines.marek, 'share')}</div></div>${nav('Next')}`,
+    () => `<h1><b>How should they join?</b></h1><div class="kv">${kids.filter((p) => p !== 'ines').map((p) => `<div style="min-height:72px;flex-wrap:wrap;padding:10px 0"><span class="k">${face(p, 44)}<b style="font-weight:600">${P[p].n}</b></span>${seg(p === 'vera' ? [['visit', 'At her table', 'heart'], ['mail', 'By letter', 'mail']] : p === 'oskar' ? [['card', 'Card by post', 'card'], ['both', 'Card and app', 'phone']] : [['msg', 'Message', 'msg'], ['mail', 'By letter', 'mail']], s.join[p], `join|${p}`)}</div>`).join('') || '<div class="sub">Only you for now.</div>'}</div>${nav(kids.length > 1 ? `Send ${kids.length - 1} invitation${kids.length > 2 ? 's' : ''}` : 'Open Larder')}`,
+  ];
+  const lv = S.see.ines.marek;
+  return `<div class="setup"><div><span class="sub">${st + 1} of 4</span>${q[st]()}</div><div class="build" aria-live="polite"><h2 class="hd hide-m">Your family</h2><div class="table5">${kids.map((p) => `<div data-k="s-${p}">${face(p, 72)}${P[p].n}</div>`).join('')}</div>
+  ${nb ? `<section class="sec hide-m"><h2 class="hd">Money</h2><div class="rows">${s.banks.nordhaven === 'ok' ? row({ pic: logo('nordhaven'), t: 'Household', rt: eur(balAt(1)) }) + row({ pic: logo('nordhaven'), t: 'Savings', rt: eur(9400) }) + row({ pic: logo('nordhaven'), t: 'Home loan', rt: eur(-LOAN.left, 0) }) : ''}${s.banks.kestrel === 'ok' ? row({ pic: logo('kestrel'), t: 'Your own', s: st >= 2 && has('marek') ? `Marek sees ${lv === 3 ? 'everything' : lv === 2 ? 'the total' : 'that it exists'}` : '', rt: eur(balOf('ines')) }) : ''}</div></section>${s.banks.nordhaven === 'ok' ? `<section class="sec hide-m"><h2 class="hd">13 bills found</h2><div style="display:flex;flex-wrap:wrap;gap:7px">${BILLS.map((b) => logo(b.logo, 32)).join('')}</div></section>` : ''}` : ''}</div></div>`;
+};
+
+/* ================= Mila ================= */
+const M = {};
+const txRows = (l) => l.map((x) => row({ pic: x.l ? logo(x.l) : pic('euro'), t: x.n, s: x.d === today() ? 'Today' : `${wd(x.d)} ${dsh(x.d)}`, rt: x.amt < 0 ? `+${eur(-x.amt)}` : eur(x.amt) })).join('');
+M.home = () => { const st = S.sc.st, p = plan(), g = goals().find((x) => x.id === 'scooter');
+  return `<div class="two"><div><h1><b>${num(milaSpend(), 2)}</b> to spend</h1><p class="sub" style="margin-top:8px">${eur(5, 0)} more on Friday, and ${eur(S.sc.week, 0)} goes to your savings</p>
+  <div style="margin-top:28px">${st === 'idle' ? `<div class="plate"><h2>You have €86 saved</h2><form data-f="wish" style="margin-top:14px"><label class="field" style="background:var(--bg)">${ic('link', 17)}<input name="w" aria-label="What do you want to buy" placeholder="What do you want to buy?" value="market.example/e-scooter-used"></label><p class="fine" style="margin:10px 0 0 4px;display:flex;gap:6px;align-items:center"><span class="ok">${ic('check', 15)}</span>E-scooter, used, €240</p><div class="acts" style="margin-top:14px"><button class="btn">Make a plan</button></div></form></div>`
+    : `<button class="tile" style="padding:20px;gap:22px" data-a="go|goal"><span style="width:130px;flex:none">${scooter(86)}</span><span class="tx"><b>${st === 'bought' ? 'Your e-scooter' : st === 'asked' ? 'Mum and Dad are looking at it' : st === 'aside' ? '€240 waits for Jonas' : S.sc.ans === 'no' ? 'You save on your own' : S.sc.ans === 'lend' ? 'They lend you the rest' : 'They pay half'}</b><span style="margin:2px 0 10px">${eur(g.have, 0)} of ${eur(g.of, 0)}</span>${gbar(g)}</span>${chev()}</button>`}</div>
+  <section class="sec"><h2>The family saves for</h2><div class="rows"><div class="row">${pic('wave')}<span class="tx"><b style="display:flex;justify-content:space-between;margin-bottom:7px">Portugal<span style="color:var(--ink);font-size:.9375rem">${eur(goalAmt('portugal'), 0)}</span></b><div class="bar"><i style="flex:0 0 ${goalAmt('portugal') / 32}%"></i></div></span></div></div></section>
+  ${S.year ? `<div style="margin-top:10px">${row({ a: 'go|year', c: 'need', pic: pic('cal', 44), t: 'Our 2026' })}</div>` : ''}</div>
+  <aside><h2>Last payments</h2><div class="rows">${txRows(TX.mila.filter((x) => x.d <= today()).reverse().slice(0, 5))}</div><p class="fine" style="display:flex;gap:8px;align-items:center;margin-top:12px">${ic('eye', 16)}Mum and Dad see the total, not the shops</p></aside></div>`; };
+M.goal = () => {
+  const s = S.sc, p = plan(), st = s.st, scP = scGiven(), have = Math.min(p.total, milaSaved() + scP), toGo = Math.max(0, p.total - have);
+  const tog = (k, i, t, e, sub) => `<button class="tile" aria-pressed="${!!s[k]}" data-a="sc|${k}|${s[k] ? '' : 1}">${ic(i, 22)}<span class="tx"><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</span><span class="rt">${e}</span><span class="dot">${ic('check', 14)}</span></button>`;
+  if (st === 'idle' || st === 'plan') return `<div class="two"><div><h1>Your e-scooter, <b>yours on ${p.date}${p.far ? ' 2027' : ''}</b></h1>
+   <section class="sec" style="margin-top:26px"><h2 class="hd">What it takes</h2><div class="tiles"><div class="tile" style="cursor:default">${ic('bike', 22)}<span class="tx"><b>E-scooter, used</b></span><span class="rt">€240</span><span style="width:22px;color:var(--faint)" title="Needed">${ic('lock', 16)}</span></div>${tog('helmet', 'helmet', 'Helmet', '€35')}${tog('lock', 'lock', 'Lock', '€25')}</div></section>
+   <section class="sec" style="margin-top:26px"><h2 class="hd">How you get there</h2><div class="tiles"><div class="tile" style="cursor:default">${ic('repeat', 22)}<span class="tx"><b>From pocket money</b><span>Each week</span></span><span class="step"><button data-a="week|-1" aria-label="Less" ${s.week < 2 ? 'disabled' : ''}>${ic('minus', 16)}</button><b>${num(s.week)}</b><button data-a="week|1" aria-label="More" ${s.week >= S.pocket.mila ? 'disabled' : ''}>${ic('plus', 16)}</button></span></div>${tog('job', 'baby', 'Look after Oskar', '€12', 'Each Friday')}${tog('half', 'users', 'Ask Mum and Dad for half', eur(p.total / 2, 0))}</div></section></div>
+   <aside><div class="plate">${scooter(170)}<div class="bar" style="height:16px;margin-top:20px"><i style="flex:0 0 ${86 / p.total * 100}%;background:var(--mila)"></i>${p.parents ? `<i style="flex:0 0 ${p.parents / p.total * 100}%;background:var(--ines)"></i>` : ''}</div><div class="kv" style="margin-top:10px"><div><span class="k">You have</span><span class="v">€86</span></div>${p.parents ? `<div><span class="k">Mum and Dad</span><span class="v">${eur(p.parents, 0)}</span></div>` : ''}<div><span class="k">Still to save</span><span class="v">${num(p.need)}</span></div><div><span class="k">In all</span><span class="v">${num(p.total)}</span></div></div></div><div class="acts plandock" style="margin-top:16px"><button class="btn" style="flex:1" data-a="askparents">${s.half ? `${faces(['ines', 'marek'], 24)}Ask Mum and Dad` : 'Start saving'}</button></div></aside></div>`;
+  const h = { asked: '<b>Mum and Dad have it.</b> You will hear from them', yes: s.ans === 'no' ? `<b>You can do it alone,</b> by ${scWith('no').date}` : toGo > 0 ? `<b>They said yes.</b> ${eur(toGo, 0)} to go` : '<b>You have it all.</b> Go and try it', aside: '<b>Try it first.</b> Jonas sees the €240, but can’t take it yet', bought: '<b>It’s yours.</b> Ride safely' }[st];
+  return `<div class="two"><div><h1 style="display:flex;gap:14px;align-items:center">${st === 'bought' ? tick(38) : ''}<span>${h}</span></h1><div class="plate" style="margin-top:26px">${scooter(210)}</div></div><aside><h2 class="hd">Who pays what</h2><div class="bar" style="height:16px"><i style="flex:0 0 ${Math.min(100, milaSaved() / p.total * 100)}%;background:var(--mila)"></i>${scP ? `<i style="flex:0 0 ${scP / p.total * 100}%;background:var(--ines)"></i>` : ''}</div>
+  <div class="kv" style="margin-top:10px"><div><span class="k">${face('mila', 28)}You</span><span class="v">${eur(st === 'bought' ? p.total - scP : milaSaved(), 0)}</span></div>${scP ? `<div><span class="k">${faces(['ines', 'marek'], 28)}${s.ans === 'lend' ? 'Lent to you' : 'Mum and Dad'}</span><span class="v">${eur(scP, 0)}</span></div>` : ''}<div><span class="k">In all</span><span class="v">${eur(p.total, 0)}</span></div>${st === 'bought' ? `<div><span class="k">${ic('helmet')}Helmet and lock</span><span class="v">${eur(p.total - 240, 0)} left for them</span></div>` : ''}</div>
+  <div class="acts">${st === 'yes' ? `<button class="btn" data-a="sc|st|aside" ${toGo > 0 ? 'disabled' : ''}>${ic(toGo > 0 ? 'lock' : 'shield', 17)}${toGo > 0 ? `Pay Jonas on ${scWith(s.ans).date}` : 'Show Jonas the €240'}</button>` : st === 'aside' ? `<button class="btn" data-a="scbuy">I tried it, pay €240</button><button class="btn t" data-a="sc|st|yes">Don’t buy it</button>` : st === 'asked' ? '<button class="btn q" data-a="sc|st|plan">Change the plan</button>' : '<button class="btn q" data-a="go|home">Home</button>'}</div></aside></div>`;
+};
+
+/* ================= Oskar ================= */
+const O = {};
+O.home = () => { const wk = Math.ceil((79 - S.jars.save) / 5); return `<div class="two"><div><h1>${wk > 0 ? `Your castle in <b>${wk} weeks</b>` : '<b>You can buy your castle!</b>'}</h1><div style="margin-top:34px">${jarsRow(1)}</div></div><aside><h2 class="hd">Jobs</h2><div class="tiles">${CHORE.map((c) => { const s = c.id === 'bike' ? S.job : S.chores[c.id]; return `<button class="tile" aria-pressed="${!!s}" data-a="chore|${c.id}" ${s === 'paid' ? 'disabled' : ''}>${ic(c.i, 24)}<span class="tx"><b>${c.n}</b>${s ? `<span>${s === 'paid' ? 'Paid' : 'Mum or Dad will look'}</span>` : ''}</span><span class="rt">${eur(c.e)}</span><span class="dot">${ic('check', 14)}</span></button>`; }).join('')}</div>${S.year ? `<div style="margin-top:14px">${row({ a: 'go|year', c: 'need', pic: pic('cal', 44), t: 'Our 2026' })}</div>` : ''}</aside></div>`; };
+
+/* ================= Vera ================= */
+const G = {};
+G.home = () => { const h = S.hold.st, w = S.hold.change; return `<div class="two"><div><h1><b>${num(balOf('vera'), 2)}</b> in your account</h1>
+  ${h === 'held' || h === 'called' || h === 'said' ? `<div style="margin-top:24px">${row({ a: 'go|held', c: 'need', pic: pic('pause', 44), t: 'Your €4,800 is paused', end: '<span class="btn s">Open</span>' })}</div>` : ''}
+  <div class="tiles" style="margin-top:28px"><button class="vbtn" data-a="go|pay">${ic('send', 26)}Pay someone${chev()}</button><button class="vbtn" data-a="toast|Calling Ines">${ic('phone', 26)}<span style="flex:1">Call Ines</span>${face('ines', 40)}</button>${S.year ? `<button class="vbtn" data-a="go|year">${ic('cal', 26)}Our 2026${chev()}</button>` : ''}</div>
+  <section class="sec"><h2 class="hd">Ines helps you</h2><div class="plate"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${face('ines', 44)}<span style="flex:1 1 180px;font-weight:550">${['Ines sees nothing', 'Ines hears if something looks wrong', 'Ines sees how much you have', 'Ines sees everything'][S.see.vera.ines]}</span><button class="btn q s" aria-expanded="${!!w}" data-a="hold|change|${w ? '' : 1}">${w ? 'Close' : 'Change'}</button></div>
+  <div class="fold ${w ? 'open' : ''}"><div><div class="tiles" role="radiogroup" style="padding-top:16px">${LV.map((x, i) => `<button class="tile" role="radio" aria-checked="${S.see.vera.ines === i}" style="background:var(--bg)" data-a="level|see|vera|ines|${i}">${ic(x.i, 22)}<span class="tx"><b>${x.t}</b></span><span class="dot">${ic('check', 14)}</span></button>`).join('')}</div></div></div></div></section></div>
+  <aside><h2>Last payments</h2><div class="rows">${txRows(TX.vera.filter((x) => x.d <= today()).reverse())}</div></aside></div>`; };
+G.pay = () => { const h = S.hold.st; if (['held', 'called', 'said'].includes(h)) return G.held(); const s = h === 'stopped';
+  return `<div class="held"><form data-f="verapay"><h1><b>Pay someone</b></h1><div class="kv" style="margin-top:22px">${[['To', 'to', s ? '' : 'Martin Keller', 'Name'], ['Account', 'ac', s ? '' : 'NH42 7730 0091 5528', 'Account number'], ['For', 'fo', s ? '' : 'Safe account', 'What is it for?']].map(([l, n, v, ph]) => `<label style="display:grid;gap:6px;padding:10px 0"><span class="sub">${l}</span><span class="field"><input name="${n}" value="${v}" placeholder="${ph}"></span></label>`).join('')}</div>
+  <label style="display:grid;gap:6px;padding:10px 0"><span class="sub">Amount</span><span class="amount"><span aria-hidden="true">€</span><input name="amt" inputmode="decimal" value="${s ? '' : '4,800'}" placeholder="0" aria-label="Amount in euro"></span></label><p class="err" role="alert"></p><div class="acts" style="margin-top:8px"><button class="btn" style="height:56px;padding:0 34px">Send</button><button type="button" class="btn t" data-a="go|home">Cancel</button></div></form>
+  <aside><h2 class="hd">People you know</h2><div class="rows">${row({ a: 'verafill|Ines', pic: face('ines', 46), t: 'Ines', end: '' })}${row({ a: 'verafill|Mila', pic: face('mila', 46), t: 'Mila', end: '' })}${row({ a: 'verafill|Oskar', pic: face('oskar', 46), t: 'Oskar', end: '' })}${row({ a: 'verafill|Rose and Stem', pic: logo('rose', 46), t: 'Rose and Stem', end: '' })}</div></aside></div>`; };
+G.held = () => {
+  const h = S.hold; if (h.st === 'idle') return G.pay();
+  if (h.st === 'stopped') return `<div class="held"><div class="hero"><h1 style="display:flex;gap:18px;align-items:center">${tick(44)}<span><b>€4,800 stayed with you.</b> You stopped it</span></h1><p class="sub" style="font-size:1.0625rem;margin-bottom:26px">These callers trick careful people every day.</p><ol class="todo"><li><span class="tx">This caller</span>${h.block ? `<span class="btn done">${ic('check', 20)}Blocked</span>` : '<button class="btn" data-a="hold|block|1">Block the caller</button>'}</li><li><span class="tx">The police</span>${h.police ? `<span class="btn done">${ic('check', 20)}Report sent</span>` : '<button class="btn q" data-a="hold|police|1">Send the report</button>'}</li><li><span class="tx">Large payments to someone new wait a day</span>${sw(h.wait, `hold|wait|${h.wait ? '' : 1}`, 'Wait a day')}</li></ol></div><aside><button class="vbtn" data-a="go|home">${ic('home', 26)}Home${chev()}</button><button class="vbtn" style="margin-top:10px" data-a="toast|Calling Ines">${ic('phone', 26)}<span style="flex:1">Call Ines</span>${face('ines', 40)}</button></aside></div>`;
+  if (h.st === 'tomorrow') return `<div class="held mid"><div class="hero"><h1><b>It waits until ${wd(today() + 1)}, 14:10.</b> Then we ask you again</h1><div class="acts"><button class="btn" data-a="stopvera">Stop the payment</button><button class="btn q" data-a="go|home">Home</button></div></div></div>`;
+  const said = h.st === 'said', call = h.st === 'called';
+  return `<div class="held mid"><div class="hero"><h1>${said && h.said === 'trick' ? '<b>Ines thinks it is a trick.</b> Your €4,800 is still here' : said ? '<b>Ines says it is fine.</b> Is it your own idea?' : '<b>Your €4,800 is still here.</b> We paused it'}</h1>
+  <p style="font-size:1.1875rem;margin-bottom:26px;max-width:34em">${said ? 'You decide.' : 'A bank never asks you to move money to keep it safe. If someone is on the phone now, hang up.'}</p>
+  ${said ? `<div class="acts"><button class="btn" data-a="stopvera">Stop the payment</button><button class="btn t" data-a="sendlater">Ask me again tomorrow</button></div>` : call ? `<div style="display:flex;align-items:center;gap:16px;font-weight:600;font-size:1.0625rem;min-height:56px">${face('ines', 56)}<span class="working">Calling Ines</span></div>` : `<div class="acts"><button class="btn" data-a="callines">${ic('phone', 22)}Hang up and call Ines</button></div>`}
+  ${said ? '' : `<button class="more" style="margin-top:18px" aria-expanded="${h.more}" data-a="hold|more|${h.more ? '' : 1}">Other choices ${ic('down', 18)}</button><div class="fold ${h.more ? 'open' : ''}"><div><div class="tiles" style="padding-top:8px;max-width:480px"><button class="tile" data-a="stopvera">${ic('x', 24)}<span class="tx"><b>Stop the payment</b></span></button><button class="tile" data-a="sendlater">${ic('clock', 24)}<span class="tx"><b>It is fine, ask me tomorrow</b></span></button></div></div></div>`}</div>
+  <aside><div class="plate"><div class="kv"><div><span class="k">To</span><span class="v">Martin Keller</span></div><div><span class="k">Paid before</span><span class="v">Never</span></div><div><span class="k">You usually pay</span><span class="v">Under €60</span></div><div><span class="k">Waits until</span><span class="v">${wd(today() + 1)}, 14:10</span></div></div></div></aside></div>`;
+};
+
+const VIEWS = { ines: V, marek: V, mila: { ...M, cards: V.cards, year: V.year }, oskar: { ...O, year: V.year }, vera: { ...G, year: V.year } };
+
+/* ================= frame ================= */
+const NAVS = { p: [['home', 'Home', 'home'], ['accounts', 'Accounts', 'wallet'], ['cards', 'Cards', 'card'], ['bills', 'Bills', 'receipt'], ['goals', 'Goals', 'target'], ['loan', 'Home loan', 'key']], mila: [['home', 'Money', 'wallet'], ['goal', 'E-scooter', 'bike'], ['cards', 'Card', 'card']] };
+const meMenu = (cls = '', s = 34) => `<details class="menu me"><summary class="${cls}" aria-label="${P[S.who].n}, menu">${face(S.who, s)}${cls ? `<span>${P[S.who].n}</span>` : ''}</summary><div class="pop ${cls ? 'up' : ''}" role="menu">${mi('auto', 'Like my device', 'theme|auto', { on: theme === 'auto' })}${mi('sun', 'Light', 'theme|light', { on: theme === 'light' })}${mi('moon', 'Dark', 'theme|dark', { on: theme === 'dark' })}${parent() ? mi('eye', 'Who sees what', 'go|rules') : ''}</div></details>`;
+const isBare = () => ['start', 'setup'].includes(S.page) || ['oskar', 'vera'].includes(S.who);
+const navOf = () => { const p = S.page; return p === 'connect' ? 'accounts' : p === 'request' ? 'home' : p === 'person' ? 'person-' + S.arg : p; };
+const navHTML = () => {
+  if (!parent() && S.who !== 'mila') return ''; const cur = navOf(), n = needs().length, item = (id, t, icn, a, x = '') => `<button class="nav" data-nav="${id}" aria-current="${id === cur}" data-a="${a}">${icn}${t}${x}</button>`;
+  return `<div class="brand">${jar(22)}Larder</div>${parent() ? `<button class="paynav" data-a="go|pay">${ic('send', 17)}Pay</button>` : ''}<div class="navlist"><span class="navpill" data-own></span>${NAVS[parent() ? 'p' : 'mila'].filter((x) => x[0] !== 'goal' || S.sc.st !== 'idle' || S.page === 'goal').map(([id, t, i]) => item(id, t, ic(i), `go|${id}`, id === 'home' && n ? `<span class="n" aria-label="${n} need you">${n}</span>` : '')).join('')}${S.ch === 6 && (parent() || S.year) ? item('year', '2026', ic('cal'), 'go|year') : ''}${parent() ? `<div class="navgap"></div>${['mila', 'oskar', 'vera'].map((p) => item('person-' + p, P[p].n, face(p, 24, 'style="margin:0 -3px"'), `go|person|${p}`)).join('')}${item('rules', 'Who sees what', ic('eye'), 'go|rules')}` : ''}</div>${meMenu('nav', 28)}`;
+};
+const tabsHTML = () => {
+  const p = S.page, n = needs().length;
+  if (S.who === 'mila') return NAVS.mila.map(([id, t, i]) => `<button aria-current="${p === id}" data-a="go|${id}">${ic(i, 22)}${id === 'goal' ? 'Goal' : t}</button>`).join('');
+  if (!parent()) return '';
+  const on = { home: ['home', 'request'], accounts: ['accounts', 'cards', 'connect'], pay: ['pay'], family: ['family', 'person', 'rules'], plans: ['bills', 'goals', 'loan', 'year'] };
+  const b = (k, t, i, a, x = '') => `<button aria-current="${on[k].includes(p)}" data-a="${a}">${ic(i, 22)}${t}${x}</button>`;
+  return b('home', 'Home', 'home', 'go|home', n ? `<span class="n">${n}</span>` : '') + b('accounts', 'Money', 'wallet', 'go|accounts') + `<button class="paytab" aria-label="Pay" aria-current="${p === 'pay'}" data-a="go|pay"><span>${ic('send', 21)}</span></button>` + b('family', 'Family', 'users', 'go|family') + b('plans', 'Plans', 'cal', 'go|bills');
+};
+/* what to click next in the story: only the demo strip knows it */
+const hint = () => {
+  const ph = (w, p, a = '') => ({ t: `Go on as ${P[w].n}`, f: w, a: `as|${w}|${p}|${a}` }), nx = () => (S.ch < 6 ? { t: CH[S.ch + 1].t, a: `ch|${S.ch + 1}` } : null), h = S.hold.st, s = S.sc.st, me = S.who;
+  switch (ch().id) {
+    case 'setup': return ['start', 'setup'].includes(S.page) ? null : nx();
+    case 'scooter': return s === 'idle' || s === 'plan' ? (me === 'mila' ? null : ph('mila', 'goal')) : s === 'asked' ? (me === 'ines' || me === 'marek' ? null : ph('ines', 'home')) : me !== 'mila' ? ph('mila', 'goal') : nx();
+    case 'held': return h === 'idle' ? (me === 'vera' ? null : ph('vera', 'pay')) : h === 'held' ? (me === 'vera' ? null : me === 'ines' ? null : ph('vera', 'held')) : h === 'called' ? (me === 'ines' ? null : ph('ines', 'person', 'vera')) : h === 'said' ? (me === 'vera' ? null : ph('vera', 'held')) : nx();
+    case 'sub': return ['found', 'asked'].includes(S.sub.st) ? (parent() ? null : ph('ines', 'home')) : nx();
+    case 'loan': return S.loan.st === 'idle' ? (parent() ? null : ph('ines', 'home')) : S.loan.st === 'shared' ? (me !== S.loan.by && parent() ? null : ph(S.loan.by === 'ines' ? 'marek' : 'ines', 'loan', 'compare')) : nx();
+    case 'buy': return s === 'bought' ? nx() : me === 'mila' ? null : ph('mila', 'goal');
+    default: return S.year && me === 'ines' ? ph('vera', 'year') : null;
+  }
+};
+const stripHTML = () => { const h = hint(), H = h ? `<button class="hint" data-a="${h.a}">${h.f ? face(h.f, 20) : ''}${h.t}${ic('go', 15)}</button>` : '';
+  return `<span class="demo">Demo</span><div class="chs">${CH.map((c, i) => `<button class="ch" aria-current="${i === S.ch}" data-a="ch|${i}" title="${c.d} ${MON[c.m - 1]}">${i < S.ch ? ic('check', 13) : ''}${c.t}</button>`).join('')}</div>
+  <details class="menu m"><summary>${ch().t}<span class="chev">${ic('down', 14)}</span></summary><div class="pop l" role="menu">${CH.map((c, i) => mi(i < S.ch ? 'check' : 'cal', `${c.t}, ${c.d} ${MON[c.m - 1].slice(0, 3)}`, `ch|${i}`, { on: i === S.ch })).join('')}</div></details>
+  <span class="sp"></span>${H}<div class="phones" role="group" aria-label="See it as"><span class="who">${wd(today())} ${dsh(today())}, as ${P[S.who].n}</span>${ALL.map((p) => `<button aria-current="${p === S.who}" title="See it as ${P[p].n}" data-a="as|${p}|home">${face(p, 26)}</button>`).join('')}</div>
+  <details class="menu m"><summary aria-label="See it as">${face(S.who, 22)}<span class="chev">${ic('down', 14)}</span></summary><div class="pop" role="menu">${ALL.map((p) => mi('', `As ${P[p].n}`, `as|${p}|home`, { pic: face(p, 20), on: p === S.who })).join('')}</div></details>`; };
+
+/* ================= charts ================= */
+const tipAt = (el, x, y, html) => { let t = $('.tip', el); if (!html) { t?.remove(); return; } if (!t) { t = document.createElement('div'); t.className = 'tip'; el.append(t); } t.innerHTML = html; const w = t.offsetWidth / 2; t.style.left = Math.max(w, Math.min(el.clientWidth - w, x)) + 'px'; t.style.top = Math.max(48, y - 12) + 'px'; };
+const hover = (el, pts, h) => { el.onpointermove = (e) => { const x = e.clientX - el.getBoundingClientRect().left, p = pts.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)); const l = $('.hair', el); if (l) { l.setAttribute('x1', p.x); l.setAttribute('x2', p.x); l.style.opacity = 1; } tipAt(el, p.x, p.y, p.html); }; el.onpointerleave = () => { tipAt(el); const l = $('.hair', el); if (l) l.style.opacity = 0; }; void h; };
+const CHARTS = {
+  // the month: what is there, what goes out, what is left on payday. Its last point is the number in the heading.
+  month(el) {
+    const W = el.clientWidth, H = el.clientHeight, sm = W < 520, r = 10, L = sm ? 4 : 50, b = 26, top = 30, t = today(), days = Array.from({ length: PAYDAY + 1 }, (_, i) => (i ? balAt(i) : B0)), max = B0 * 1.02;
+    const x = (d) => L + (d / PAYDAY) * (W - L - r), y = (v) => top + (1 - Math.max(0, v) / max) * (H - top - b), step = (from, to) => { let p = `M${x(from)} ${y(days[from])}`; for (let d = from + 1; d <= to; d++) p += `H${x(d)}V${y(days[d])}`; return p; };
+    const grid = [0, 2000, 4000].map((v) => `<path d="M${L} ${y(v)}H${W - r}" stroke="var(--hair)"/>${v && !sm ? `<text x="0" y="${y(v) + 4}">${eur(v, 0)}</text>` : ''}`).join(''), end = days[PAYDAY], near = x(PAYDAY) - x(t) < (sm ? 145 : 200), back = Math.max(0, t - Math.ceil(84 / (x(2) - x(1))));
+    const marks = comingUp().filter((s) => s.logo && s.amt > 30).sort((p, q) => q.amt - p.amt), used = []; let tags = '';
+    marks.forEach((s) => { const px = x(s.day); if (used.some((u) => Math.abs(u - px) < 28) || px > W - (y(end) > H - b - 34 ? 90 : 20) || px < x(t) + 24) return; used.push(px); tags += `<span style="position:absolute;left:${px}px;top:${y(days[s.day - 1]) - 8}px" title="${esc(s.n)}">${logo(s.logo, 22).replace('style="', 'style="position:absolute;')}</span>`; });
+    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Household has ${eur(days[t], 0)} today and ${eur(end, 0)} left on payday">${grid}<path d="${step(0, t)}" fill="none" stroke="var(--ink)" stroke-width="2.500" stroke-linejoin="round"/><path d="${step(t, PAYDAY)}" fill="none" stroke="var(--faint)" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/><line class="hair" y1="${top}" y2="${H - b}" stroke="var(--ghost)" style="opacity:0"/>
+      <circle cx="${x(t)}" cy="${y(days[t])}" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><circle cx="${x(PAYDAY)}" cy="${y(end)}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>
+      <text class="k" x="${near ? x(t) + 4 : x(t) - 5}" y="${near ? y(days[back]) - 10 : y(days[t]) + 24}" text-anchor="${near ? 'end' : 'start'}">${eur(days[t], 0)} today</text><text class="k" x="${x(PAYDAY)}" y="${y(end) > H - b - 34 ? y(days[PAYDAY - Math.ceil(76 / (x(2) - x(1)))]) - 10 : y(end) + 24}" text-anchor="end">${eur(end, 0)} left</text>
+      <text x="${L}" y="${H - 4}">1</text><text x="${x(15)}" y="${H - 4}" text-anchor="middle">15</text><text x="${W - r}" y="${H - 4}" text-anchor="end">Payday, ${dsh(PAYDAY)}</text></svg>${tags}`;
+    const out = (d) => [...sched().filter((s) => s.day === d), ...(d <= t ? [...TX.household, ...hhExtra()].filter((s) => s.d === d) : [])].slice(0, 3).map((s) => `${esc(s.n)} ${eur(s.amt)}`).join('<br>');
+    hover(el, days.map((v, d) => ({ x: x(d), y: y(v), html: `<b>${dsh(d || 1)}, ${eur(v, 0)}</b>${d ? out(d) : ''}` })).slice(1));
+  },
+  // the loan: one line until January, then what each choice costs a month
+  loan(el) {
+    const W = el.clientWidth, H = el.clientHeight, sm = W < 520, lab = sm ? 134 : 168, l = offers(), done = S.loan.st === 'agreed', p = picked(), show = done ? l.filter((o) => o.id === p.id || o.id === 'none') : l;
+    const x = (yr) => 6 + (yr - 2024) / 6 * (W - lab - 6), vals = [...show.map((o) => o.pay), NOWPAY], lo = Math.min(...vals) - 90, hi = Math.max(...vals) + 40, y = (v) => 26 + (1 - (v - lo) / (hi - lo)) * (H - 56), cut = 2027.06;
+    const ys = show.map((o) => ({ o, y: y(o.pay) })).sort((a, b) => a.y - b.y); let prev = -99; ys.forEach((q) => { q.l = Math.max(q.y, prev + (sm ? 20 : 24)); prev = q.l; });
+    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Monthly payment before and after 21 January 2027"><path d="M${x(cut)} 10V${H - 24}" stroke="var(--hair)" stroke-width="1.500"/><text x="${x(cut)}" y="${H - 6}" text-anchor="middle">21 Jan 2027</text><text x="6" y="${H - 6}">2024</text><text x="${x(2030)}" y="${H - 6}" text-anchor="end">2030</text>
+      ${ys.map(({ o, y: py, l: ly }) => { const n = o.id === 'none', on = done ? !n : o.bCost, c = on ? 'var(--ink)' : 'var(--faint)'; return `<path d="M${x(cut)} ${y(NOWPAY)}V${py}H${x(2030)}" fill="none" stroke="${c}" stroke-width="2" ${n ? 'stroke-dasharray="3 5"' : ''} stroke-linecap="round" stroke-linejoin="round"/><path d="M${x(2030) + 4} ${py}L${x(2030) + 12} ${ly}" stroke="var(--ghost)"/><text x="${x(2030) + 17}" y="${ly + 4}" class="${on || n ? 'k' : ''}">${o.n} ${eur(o.pay, 0)}</text>`; }).join('')}
+      <path d="M6 ${y(NOWPAY)}H${x(cut)}" stroke="var(--ink)" stroke-width="2.500" fill="none"/><circle cx="${x(cut)}" cy="${y(NOWPAY)}" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text class="k" x="6" y="${y(NOWPAY) - 12}">${eur(NOWPAY, 0)} now</text></svg>`;
+    if (!sm) hover(el, ys.map(({ o, y: py }) => ({ x: x(2028.5), y: py, html: '' })).slice(0, 0).concat([{ x: x(2025.5), y: y(NOWPAY), html: `<b>${eur(NOWPAY, 0)} a month</b>1.35% until 21 January` }, { x: x(2028.6), y: Math.min(...ys.map((q) => q.y)), html: ys.map(({ o }) => `${o.n} ${o.rate.toFixed(2)}%, ${eur(o.pay, 0)}`).join('<br>') }]));
+  },
+  year(el) {
+    const W = el.clientWidth, H = el.clientHeight, sm = W < 520, v = YEARLINE(), kid = !parent() || S.kids, lo = 5500, hi = Math.max(...v) + 700, x = (i) => 6 + i / 11 * (W - 26), y = (n) => 20 + (1 - (n - lo) / (hi - lo)) * (H - 48), d = v.map((n, i) => `${i ? 'L' : 'M'}${x(i)} ${y(n)}`).join('');
+    const note = (i, t, a = 'middle') => `<circle cx="${x(i)}" cy="${y(v[i])}" r="4.500" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${x(i)}" y="${y(v[i]) + 21}" text-anchor="${a}">${t}</text>`;
+    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Money set aside, month by month"><path d="M6 ${H - 24}H${W - 20}" stroke="var(--hair)"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><line class="hair" y1="14" y2="${H - 24}" stroke="var(--ghost)" style="opacity:0"/>${note(3, sm ? 'Washer' : 'New washing machine')}${note(7, sm ? 'Lake' : 'Two weeks at the lake')}<circle cx="${x(11)}" cy="${y(v[11])}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>${kid ? '' : `<text class="k" x="${x(11)}" y="${y(v[11]) - 14}" text-anchor="end">${eur(v[11], 0)}</text><text class="k" x="6" y="${y(v[0]) + (sm ? 22 : -14)}">${eur(v[0], 0)}</text>`}${[0, 3, 6, 9, 11].map((i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 11 ? 'end' : i ? 'middle' : 'start'}">${MON[i].slice(0, 3)}</text>`).join('')}</svg>`;
+    if (!kid) hover(el, v.map((n, i) => ({ x: x(i), y: y(n), html: `<b>${eur(n, 0)}</b>${MON[i]}` })));
+  },
+};
+const drawCharts = () => $$('[data-chart]').forEach((el) => CHARTS[el.dataset.chart](el));
+
+/* ================= drawing the page ================= */
+// Keeps the elements that stay, so a switch slides, a bar grows and the focus is not lost.
+function morph(a, b) {
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+  for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) { if (name === 'data-n') count(a, +a.dataset.n, +value, +b.dataset.d); a.setAttribute(name, value); }
+  if (a.tagName === 'INPUT') { const v = b.getAttribute('value') || ''; if (a.dataset.i && document.activeElement !== a && a.value !== v) a.value = v; return; }
+  if (b.dataset?.n != null || b.dataset?.chart || b.hasAttribute('data-own')) return;
+  const keyed = new Map([...a.children].filter((c) => c.dataset?.k).map((c) => [c.dataset.k, c])); let cur = a.firstChild;
+  for (const n of [...b.childNodes]) {
+    const key = n.dataset?.k; let m = key ? keyed.get(key) : cur && !cur.dataset?.k && cur.nodeType === n.nodeType && cur.nodeName === n.nodeName ? cur : null;
+    if (!m) { a.insertBefore(n, cur); continue; }
+    if (m === cur) cur = cur.nextSibling; else a.insertBefore(m, cur);
+    if (n.nodeType === 1) morph(m, n); else if (m.data !== n.data) m.data = n.data;
+  }
+  while (cur) { const x = cur.nextSibling; cur.remove(); cur = x; }
+}
+function count(el, from, to, d) {
+  cancelAnimationFrame(el._r); clearTimeout(el._t); const end = () => { el.textContent = eur(to, d); };
+  if (REDUCED || document.hidden) return end(); const t0 = performance.now(), run = (t) => { const p = Math.min(1, (t - t0) / 320), e = 1 - (1 - p) ** 3; el.textContent = eur(from + (to - from) * e, d); if (p < 1) el._r = requestAnimationFrame(run); }; el._r = requestAnimationFrame(run); el._t = setTimeout(end, 400);
+}
+// FLIP: rows that stay slide to their new place
+function flip(root, change) {
+  const was = new Map($$('[data-k]', root).map((e) => [e.dataset.k, e.getBoundingClientRect().top])); change();
+  const rows = $$('[data-k]', root); if (REDUCED || !was.size || rows.length > 40) return;
+  rows.forEach((e) => { const y = was.get(e.dataset.k), dy = y == null ? 0 : y - e.getBoundingClientRect().top;
+    if (y == null) e.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: EASE }); else if (Math.abs(dy) > 1) e.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 280, easing: EASE }); });
+}
+const tpl = (html, tag = 'div', id) => { const e = document.createElement(tag); if (id) e.id = id; e.innerHTML = html; return e; };
+const paint = (sel, html) => { const a = $(sel), b = a.cloneNode(false); b.innerHTML = html; morph(a, b); };
+function frame() {
+  const de = document.documentElement; de.dataset.who = S.who; de.classList.toggle('isbare', isBare()); de.style.colorScheme = theme === 'auto' ? '' : theme;
+  de.dataset.theme = theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme;
+  $('#app').classList.toggle('bare', isBare()); $('#tabs').hidden = isBare(); $('#tabs').classList.toggle('t3', S.who === 'mila'); $('#tabs').style.display = isBare() ? 'none' : '';
+  paint('#strip', stripHTML()); paint('#nav', isBare() ? '' : navHTML()); paint('#tabs', isBare() ? '' : tabsHTML());
+  const on = $('.nav[aria-current="true"]'), pill = $('.navpill'); if (pill) { pill.style.opacity = on ? 1 : 0; if (on) pill.style.transform = `translateY(${on.offsetTop}px)`; }
+  const n = needs().length; document.title = (n ? `(${n}) ` : '') + 'Larder';
+}
+function pageHTML() {
+  const v = VIEWS[S.who][S.page] || VIEWS[S.who].home, start = S.page === 'start' || S.page === 'setup';
+  return `<div class="topbar ${isBare() && !start ? 'always' : ''}" ${isBare() && !start ? 'style="display:flex;margin-bottom:26px;justify-content:space-between;align-items:center"' : start ? 'style="display:flex;margin-bottom:0;justify-content:space-between;align-items:center"' : ''}><button class="brand" style="padding:0" data-a="go|home" ${start ? 'disabled' : ''}>${jar(22)}Larder</button>${meMenu('', S.who === 'vera' ? 44 : 34)}</div>${v()}`;
+}
+function render(swap) {
+  if (swap) { $('#main').innerHTML = pageHTML(); scrollTo(0, 0); } else flip($('#main'), () => paint('#main', pageHTML()));
+  frame(); drawCharts();
+}
+let from = null; // the picture that was clicked, so it can grow into the next page's picture
+function move(change, push = true) {
+  if (!$('#toast')._undo) $('#toast').classList.remove('on');
+  const go = () => { change(); S.open = S.q = S.wr = ''; S.all = false; render(true); if (push) history.pushState({ who: S.who, page: S.page, arg: S.arg, ch: S.ch }, '', `#${S.who}/${S.page}${S.arg ? '/' + encodeURIComponent(S.arg) : ''}`); const m = from && $('[data-main]'); if (m) m.style.viewTransitionName = 'drill'; };
+  const img = from && $('.face, .pcard', from); from = img || null;
+  if (!document.startViewTransition || REDUCED) go(); else { $$('[style*="view-transition-name"]').forEach((e) => { e.style.viewTransitionName = ''; }); if (img) img.style.viewTransitionName = 'drill'; const t = document.startViewTransition(go); t.ready.catch(() => 0); t.updateCallbackDone.catch(() => 0); t.finished.catch(() => 0).then(() => { const m = $('[data-main]'); if (m) m.style.viewTransitionName = ''; }); }
+}
+let toastT;
+const toast = (msg, undo) => { const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button data-a="undo">Undo</button>' : '<span class="pad"></span>'}`; t._undo = undo; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), undo ? 5000 : 2600); };
+// every step that can come back does: the state before it is kept until the toast is gone
+const undoable = (msg, fn) => { const was = structuredClone(S); fn(); render(); toast(msg, () => { const { who, page, arg } = S; S = Object.assign(was, { who, page, arg }); render(); }); };
+const shake = (el, msg) => { const e = $('.err', el); if (e) { e.hidden = false; e.textContent = msg; } const t = $('.amount, .field', el) || el; t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); $('input', t)?.focus(); };
+
+/* ================= the story ================= */
+function chapter(i) {
+  const keep = S, jump = i !== S.ch + 1; S = fresh(); S.ch = i; const late = i > 0;
+  if (!jump) Object.assign(S, { sc: keep.sc, hold: keep.hold, sub: keep.sub, loan: keep.loan, see: keep.see, can: keep.can, cards: keep.cards, pocket: keep.pocket, jars: keep.jars, chores: keep.chores, job: keep.job, mon: keep.mon, extra: keep.extra, own: keep.own, bank: keep.bank, hidden: keep.hidden, asked: keep.asked, remind: keep.remind });
+  if (late) { S.setup.people = [...ALL]; S.setup.done = 1; }
+  if (i > 1 && !['yes', 'aside', 'bought'].includes(S.sc.st)) S.sc.st = 'yes';
+  if (i > 2) S.hold.st = 'stopped';
+  if (i === 3) S.sub.st = 'found'; if (i > 3 && !['kept', 'stopped'].includes(S.sub.st)) { S.sub.st = 'stopped'; S.sub.moved = true; }
+  if (i > 4 && S.loan.st !== 'agreed') { S.loan.pick ||= 'meridian'; S.loan.by ||= 'ines'; S.loan.st = 'agreed'; }
+  if (i > 5 && S.sc.ans !== 'no') { S.sc.st = 'bought'; S.loan.papers = 1; S.loan.cal = true; }
+  if (i > 2) S.job = 'paid';
+  S.who = ch().who; S.page = ch().page; S.arg = '';
+}
+const after = (ms, fn) => { const s = S; setTimeout(() => { if (S === s) { fn(); render(); } }, REDUCED ? 60 : ms); };
+let demoT; const playDemo = () => { clearInterval(demoT); S.setup.demo = 0; render(); demoT = setInterval(() => { if (S.page !== 'start' || S.setup.demo >= DEMO.length) return clearInterval(demoT); S.setup.demo++; render(); }, 480); };
+
+const A = {
+  go: (p, a = '') => move(() => { S.page = p; S.arg = a; if (p === 'pay') S.pay = { amt: '', from: 'household', when: 'now', st: '' }; if (p !== 'cards') S.num = false; }),
+  as: (w, p, a = '') => { $('#toast')._undo = null; move(() => { S.who = w; S.page = p; S.arg = a; S.filt = 'all'; }); },
+  ch: (i) => { $('#toast')._undo = null; move(() => chapter(+i)); },
+  theme: (t) => { theme = t; render(); }, undo: () => { const t = $('#toast'); t._undo?.(); t.classList.remove('on'); }, toast: (m) => toast(m),
+  set: (k, v = '') => { S[k] = v; render(); if (v) $(k === 'addg' ? '[name=n]' : '[name=m]')?.focus(); }, open: (k) => { S.open = S.open === k ? '' : k; render(); }, hide: (k) => { S.hidden[k] = !S.hidden[k]; render(); },
+  ask: (w) => undoable(`${w.startsWith('v') ? 'Vera' : P[w]?.n || ''} was asked`, () => { S.asked[w] = 1; }),
+  freeze: (c) => undoable(S.cards[c].f ? 'Card works again' : 'Card frozen', () => { S.cards[c].f = S.cards[c].f ? 0 : 1; }), card: (c, k) => { S.cards[c][k] = S.cards[c][k] ? 0 : 1; render(); }, lim: (c, d) => { S.cards[c].lim = Math.max(5, S.cards[c].lim + +d); render(); },
+  remind: (b) => { S.remind[b] = !S.remind[b]; render(); }, pocket: (k, d) => { S.pocket[k] = Math.max(0, S.pocket[k] + +d); render(); }, mon: (g, d) => { const o = S.own.find((x) => x.id === g); if (o) o.mon = Math.max(0, o.mon + +d); else S.mon[g] = Math.max(0, S.mon[g] + +d); render(); },
+  addto: (g) => undoable('€50 set aside', () => { const o = S.own.find((x) => x.id === g); if (o) o.have += 50; else S.extra[g] += 50; S.sent.push({ from: 'household', ch: S.ch, d: today(), l: 'nordhaven', n: `To ${o ? o.n : GOAL[g].n}`, who: S.who, amt: 50, cat: 'Set aside' }); }),
+  delgoal: (g) => { S.arg = ''; undoable('Goal deleted', () => { S.own = S.own.filter((x) => x.id !== g); }); },
+  level: (kind, t, p, i) => { (kind === 'see' ? S.see : S.can)[t][p] = +i; render(); },
+  bank: (b) => { if (S.bank[b] === 'busy') return; if (S.bank[b]) { delete S.bank[b]; return render(); } S.bank[b] = 'busy'; render(); after(900, () => { S.bank[b] = 'ok'; }); }, unbank: (b) => { S.arg = ''; undoable(`${BANKN[b]} disconnected`, () => { delete S.bank[b]; }); },
+  // set-up
+  demo: playDemo, member: (p) => { const l = S.setup.people; S.setup.people = l.includes(p) ? l.filter((x) => x !== p) : ALL.filter((x) => l.includes(x) || x === p); render(); }, share: (v) => { S.see.ines.marek = +v; render(); }, join: (p, v) => { S.setup.join[p] = v; render(); },
+  sbank: (b) => { const s = S.setup.banks; if (b === 'other') return toast('Type its name here in the real app'); if (s[b] === 'busy') return; if (s[b]) { delete s[b]; return render(); } s[b] = 'busy'; render(); after(800, () => { s[b] = 'ok'; }); },
+  next: () => { const s = S.setup; if (s.step < 3) return move(() => { s.step++; }, false); move(() => { const n = s.people.length - 1; s.done = 1; S.page = 'home'; if (n) setTimeout(() => toast(`${n} invitation${n > 1 ? 's' : ''} sent`), 300); }); }, prev: () => move(() => { S.setup.step--; }, false),
+  // the e-scooter
+  sc: (k, v = '') => { S.sc[k] = k === 'ans' || k === 'st' ? v : !!v; render(); if (k === 'st') scrollTo(0, 0); }, week: (d) => { S.sc.week = Math.max(1, Math.min(S.pocket.mila, S.sc.week + +d)); render(); }, askparents: () => { S.sc.st = S.sc.half ? 'asked' : 'yes'; if (!S.sc.half) S.sc.ans = 'no'; S.sc.ans = S.sc.half ? 'half' : 'no'; render(); scrollTo(0, 0); },
+  answer: () => { undoable(S.sc.ans === 'no' ? 'Mila was told' : 'Mila was told, the money is hers', () => { S.sc.st = 'yes'; }); scrollTo(0, 0); }, scbuy: () => { S.sc.st = 'bought'; render(); scrollTo(0, 0); },
+  jobok: () => undoable('€3 went into Oskar’s jar', () => { S.job = 'paid'; S.jars.spend += 3; }), chore: (c) => { if (c === 'bike') S.job = S.job ? '' : 'done'; else S.chores[c] = S.chores[c] ? '' : 'done'; render(); }, coin: (k) => { if (S.jars.spend < 1) return; S.jars.spend -= 1; S.jars[k] += 1; render(); },
+  // the held payment
+  hold: (k, v = '') => { S.hold[k] = v; render(); }, callines: () => { S.hold.st = 'called'; render(); }, callvera: () => { S.hold.st = 'called'; render(); }, said: (w) => { S.hold.said = w; S.hold.st = 'said'; render(); }, stopvera: () => { S.page = 'held'; S.hold.st = 'stopped'; render(); scrollTo(0, 0); }, sendlater: () => { S.page = 'held'; S.hold.st = 'tomorrow'; render(); },
+  verafill: (n) => { $('[name=to]').value = n; $('[name=ac]').value = 'Known'; $('[name=fo]').value = ''; $('[name=amt]').value = ''; $('[name=amt]').focus(); },
+  // the subscription
+  asksub: () => { S.sub.st = 'asked'; S.sub.n = 0; render(); [700, 1300, 2000].forEach((t, i) => after(t, () => { S.sub.n = i + 1; })); }, keep: () => undoable('PuzzlePals stays', () => { S.sub.st = 'kept'; }), moved: () => undoable('€12.99 a month goes to Portugal', () => { S.sub.moved = true; }),
+  stop: (b) => { S.arg = b; undoable(`${BILLS.find((x) => x.id === b).n} stopped`, () => { if (b === 'puzzle') S.sub.st = 'stopped'; else S.asked['off-' + b] = 1; }); },
+  // the loan
+  loan: (k, v) => { S.loan[k] = k === 'pick' ? v : +v; if (S.loan.st === 'shared' && ['pick', 'years', 'pay'].includes(k) && S.loan.by !== S.who) { S.loan.by = S.who; toast(`Now ${P[other()].n} has to agree`); } render(); }, loanshare: () => { S.loan.pick ||= best().id; S.loan.by = S.who; S.loan.st = 'shared'; render(); toast(`${P[other()].n} can see your pick`); }, loanback: () => { S.loan.st = 'idle'; render(); }, loanyes: () => { S.loan.st = 'agreed'; render(); scrollTo(0, 0); }, loanopen: () => { S.loan.st = 'idle'; S.arg = 'compare'; render(); scrollTo(0, 0); },
+  // paying
+  payto: (id) => { if (S.page === 'pay' && S.arg === id) return; move(() => { S.page = 'pay'; S.arg = id; S.pay = { ...S.pay, st: '' }; }); }, amt: (v) => { S.pay.amt = v; const i = $('[data-i=amt]'); if (i) i.value = v; render(); }, payset: (k, v) => { S.pay[k] = v; render(); }, payagain: () => A.go('pay'), bigyes: () => undoable(`${eu(S.big.amt)} sent`, () => { S.sent.push({ ...S.big, d: today(), ch: S.ch }); S.big = null; }),
+  sendyear: () => { undoable('The year is on everyone’s phone', () => { S.year = true; }); },
+};
+const F = {
+  wish: (f) => { if (!f.w.value.trim()) return shake(f, ''); S.sc.st = 'plan'; A.go('goal'); },
+  write: (f) => { if (!f.m.value.trim()) return shake(f, ''); S.wr = ''; render(); toast('Mila has your message'); },
+  newgoal: (f) => { const n = f.n.value.trim(), of = parseFloat(f.of.value); if (!n) return shake(f, 'What are you saving for?'); if (!(of > 0)) { shake(f, 'How much does it cost?'); return f.of.focus(); } const id = 'g' + Date.now(); S.own.push({ id, n, of, have: 0, mon: 50 }); S.addg = false; S.arg = id; render(); },
+  pay: (f) => { const p = S.pay, to = payee() || PAYEES.find((x) => x.id === 'mila'), amt = parseFloat(String(p.amt).replace(',', '.')); if (!(amt > 0)) return shake(f, 'How much?'); const acc = p.from === 'household' ? 'household' : S.who; if (amt > balOf(acc)) return shake(f, `There is ${eur(balOf(acc))} in this account`); const t = { from: acc, l: to.l || '', face: to.f ? to.id : '', n: to.n, who: S.who, amt, cat: 'Payment' };
+    if (amt > 1000 && acc === 'household' && S.can.big[S.who] === 1) { S.big = { ...t, by: S.who }; p.st = 'wait'; p.last = amt; return render(); } undoable(p.when === 'now' ? `${eur(amt)} sent` : 'Payment planned', () => { p.last = amt; p.st = 'sent'; if (p.when === 'now') { S.sent.push({ ...t, ch: S.ch, d: today() }); if (to.id === 'mila') S.sent.push({ from: 'mila', ch: S.ch, d: today(), n: `From ${P[S.who].n}`, amt: -amt }); } }); },
+  verapay: (f) => { const amt = parseFloat(f.amt.value.replace(/[^\d.]/g, '')); if (!(amt > 0)) return shake(f, 'How much?'); if (!f.to.value.trim()) return shake(f, 'Who gets it?'); if (amt > balOf('vera')) return shake(f, `You have ${eur(balOf('vera'))}`); if (amt > 1000 || f.ac.value !== 'Known') { if (S.hold.st !== 'stopped') { S.hold.st = 'held'; return A.go('held'); } return toast('New people wait a day now'); } const n = f.to.value.trim(); undoable(`${eur(amt)} sent to ${n}`, () => { S.sent.push({ from: 'vera', ch: S.ch, d: today(), l: n.startsWith('Rose') ? 'rose' : '', n, amt }); S.page = 'home'; }); scrollTo(0, 0); },
+};
+
+/* ================= listening ================= */
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [n, ...a] = b.dataset.a.split('|'); from = n === 'go' ? b : null; A[n](...a); });
+document.addEventListener('submit', (e) => { e.preventDefault(); F[e.target.dataset.f]?.(e.target.elements.namedItem ? Object.assign(e.target, {}) : e.target); });
+document.addEventListener('input', (e) => { const k = e.target.dataset.i; if (k === 'q') { S.q = e.target.value; render(); } if (k === 'amt') { S.pay.amt = e.target.value; render(); } });
+document.addEventListener('pointerdown', (e) => $$('details.menu[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $$('details.menu[open]').forEach((d) => { d.open = false; if (d.contains(document.activeElement)) $('summary', d).focus(); });
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-a]')) { e.preventDefault(); e.target.click(); }
+});
+addEventListener('popstate', (e) => { const s = e.state; if (s) move(() => { if (s.ch !== S.ch) { chapter(s.ch); } Object.assign(S, { who: s.who, page: s.page, arg: s.arg }); }, false); });
+let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => render()); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+
+/* a link like #ines/bills opens that page; without one the story starts */
+const boot = () => { const [w, p, a] = decodeURIComponent(location.hash.slice(1)).split('/'); if (P[w] && VIEWS[w][p]) { if (!['start', 'setup'].includes(p)) chapter(p === 'year' ? 6 : 1); Object.assign(S, { who: w, page: p, arg: a || '' }); } render(true); history.replaceState({ who: S.who, page: S.page, arg: S.arg, ch: S.ch }, ''); if (S.page === 'start') setTimeout(playDemo, 500); };
+boot();
+
+/* for screens.json and the checks */
+window.demo = {
+  wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+  async at(i, who, page, arg = '') { A.ch(i); await this.wait(150); if (who) A.as(who, page, arg); await this.wait(450); }, async act(...a) { for (const x of a) { const [n, ...r] = x.split('|'); from = null; A[n](...r); await this.wait(120); } await this.wait(450); }, theme: (t) => A.theme(t), get s() { return S; },
+};
+</script>
+</body>
+</html>

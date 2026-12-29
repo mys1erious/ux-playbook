@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fernleaf Tea</title>
+<style>
+:root{color-scheme:light;--ink:#08090c;--soft:#4b4d52;--faint:#6c6d72;--bg:#fff;--plate:#f5f6f5;--hair:#e3e4e2;--bar:#c9cbc7;--green:#1f7a39;--green-tint:#e0f2e4;
+--ease-out:cubic-bezier(.23,1,.32,1);--d1:120ms;--d2:200ms;--shadow:0 1px 2px rgba(8,9,12,.06),0 8px 28px rgba(8,9,12,.1)}
+:root[data-theme=dark]{color-scheme:dark;--ink:#f1f2ef;--soft:#c3c5c0;--faint:#979994;--bg:#101110;--plate:#1a1c1a;--hair:#2c2e2c;--bar:#484b46;--green:#6fd08a;--green-tint:#173322;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.45)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;padding-bottom:80px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--d1) var(--ease-out),background-color var(--d1) var(--ease-out)}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+header{display:flex;align-items:center;gap:12px;height:64px}
+header b{font-size:15px;display:flex;gap:8px;align-items:center}
+header .tag{margin-left:auto;font-size:12px;color:var(--faint);border:1px solid var(--hair);border-radius:99px;padding:2px 10px}
+.icon{width:36px;height:36px;border-radius:99px;display:grid;place-items:center}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"sales todo" "teas todo";grid-template-rows:auto 1fr;column-gap:56px;row-gap:40px;padding-top:12px}
+#sales{grid-area:sales}#todo{grid-area:todo;display:flex;flex-direction:column;gap:16px}#teas{grid-area:teas}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:52px;line-height:1.05;letter-spacing:-.025em;font-weight:650}
+h2{font-size:17px;font-weight:650}
+.sub{color:var(--faint);font-size:14px;display:flex;gap:4px 20px;flex-wrap:wrap;margin-top:8px}
+.sub span{display:inline-flex;align-items:center;gap:5px}.sub strong{color:var(--ink);font-weight:600}
+.seg{display:flex;background:var(--plate);border-radius:99px;padding:3px;position:relative}
+.seg button{width:84px;height:32px;border-radius:99px;font-size:13px;font-weight:500;color:var(--soft);position:relative}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg i{position:absolute;left:3px;top:3px;width:84px;height:32px;border-radius:99px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.14);transition:transform var(--d2) var(--ease-out)}
+.read{height:20px;margin:28px 0 8px;font-size:13px;color:var(--faint);display:flex;justify-content:space-between;gap:12px}
+.read strong{color:var(--ink)}
+#chart{display:flex;align-items:flex-end;gap:4px;height:200px;border-bottom:1px solid var(--hair);touch-action:pan-y}
+#chart div{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center}
+#chart span{width:100%;max-width:44px;background:var(--bar);border-radius:4px 4px 0 0;transform-origin:bottom}
+#chart div.on span{background:var(--ink)}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:6px}
+.plate{background:var(--plate);border-radius:20px;padding:20px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;margin-bottom:4px}
+.ph h2{display:flex;align-items:center;gap:8px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--hair)}
+.row:first-child{border-top:0}
+.row .t{min-width:0;flex:1}
+.row .t p{font-weight:550;font-size:14px}
+.row .t small{display:block;color:var(--faint);font-size:13px}
+.pill{height:32px;padding:0 14px;border-radius:99px;background:var(--bg);border:1px solid var(--hair);font-size:13px;font-weight:550;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.pill.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.done{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--green);background:var(--green-tint);border-radius:99px;padding:5px 12px;white-space:nowrap}
+.empty{display:flex;gap:8px;align-items:center;color:var(--soft);padding:8px 0;font-size:14px}
+.cup{width:40px;height:40px;flex:none}
+.cup circle:first-child{fill:var(--bg);stroke:var(--hair);stroke-width:1.5}
+#list{margin-top:8px}
+.tea{border-top:1px solid var(--hair)}
+.tea>button{display:grid;grid-template-columns:40px minmax(0,190px) 1fr 76px 16px;gap:14px;align-items:center;width:100%;padding:10px 0;text-align:left}
+.tea>button:active{transform:scale(.99)}
+.tea .n{font-weight:550;font-size:14px}.tea .n small{display:block;color:var(--faint);font-weight:400;font-size:13px}
+.meter{height:6px;border-radius:9px;background:var(--plate)}.meter i{display:block;height:100%;border-radius:9px;background:var(--ink)}
+.amt{text-align:right;font-weight:600;font-size:14px}
+.chev{transition:transform var(--d2) var(--ease-out);color:var(--faint)}
+[aria-expanded=true] .chev{transform:rotate(90deg)}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:4px 0 16px 54px;font-size:13px}
+dt{color:var(--faint)}dd{font-weight:600;font-size:14px}
+.more{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:16px;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 20px;font-size:14px;box-shadow:var(--shadow);white-space:nowrap}
+#toast[hidden]{display:none}
+#toast button{height:32px;padding:0 14px;border-radius:99px;border:1px solid var(--faint);font-weight:600}
+@media (hover:hover){.pill:hover{background:var(--plate)}.pill.main:hover{background:var(--soft)}.icon:hover{background:var(--plate)}.tea>button:hover .chev{color:var(--ink)}.tea>button:hover .n{text-decoration:underline;text-underline-offset:3px}}
+@media (max-width:900px){
+ .wrap{padding:0 16px}
+ main{grid-template-columns:minmax(0,1fr);grid-template-areas:"sales" "todo" "teas";grid-template-rows:none;row-gap:32px}
+ h1{font-size:44px}
+ .top .seg{order:-1;width:100%}.seg button,.seg i{width:calc((100% - 0px)/3)}.seg i{width:calc((100% - 6px)/3)}
+ #chart{height:140px;gap:2px}.read{margin-top:20px}
+ .tea>button{grid-template-columns:40px minmax(0,1fr) auto 16px}
+ .tea .meter{grid-column:2/4;grid-row:2;margin-top:-6px}.tea .cup{grid-row:1/3}.tea .chev{grid-column:4;grid-row:1}
+ dl{grid-template-columns:repeat(2,1fr)}
+ .plate{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <b><svg class="i" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.500 5 17 4.500 19 2c1 2 2 4.200 2 8 0 5.500-4.800 10-10 10Z"/><path d="M2 21c0-3 1.900-5.400 5.100-6C9.500 14.500 12 13 13 12"/></svg>Fernleaf Tea</b>
+ <span class="tag">Example data</span>
+ <button class="icon" id="theme"></button>
+</header>
+<main>
+ <section id="sales" aria-label="Sales">
+  <div class="top">
+   <div><h1 id="total"></h1><div class="sub" id="facts"></div></div>
+   <div class="seg" role="group" aria-label="Period"><i></i><button data-p="7">7 days</button><button data-p="30">30 days</button><button data-p="365">This year</button></div>
+  </div>
+  <div class="read" id="read" aria-live="polite"></div>
+  <div id="chart" tabindex="0" role="img"></div>
+  <div class="axis" id="axis"></div>
+ </section>
+ <aside id="todo" aria-label="Needs you"></aside>
+ <section id="teas"><h2>Best sellers</h2><div id="list"></div></section>
+</main>
+</div>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script>
+const $=s=>document.querySelector(s);
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches, EASE='cubic-bezier(.23,1,.32,1)';
+const I=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON={check:'<path d="M20 6 9 17l-5-5"/>',up:'<path d="M7 17 17 7M7 7h10v10"/>',down:'<path d="m7 7 10 10M17 7v10H7"/>',chev:'<path d="m9 18 6-6-6-6"/>',
+ box:'<path d="M21 8 12 3 3 8v8l9 5 9-5ZM3 8l9 5 9-5M12 13v8"/>',low:'<path d="m21.700 18-8-14a2 2 0 0 0-3.400 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.700-3M12 9v4M12 17h.01"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500 19 19M5 19l1.500-1.500M17.500 6.500 19 5"/>',moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'};
+/* name, kind, price, liquor colour, packs a day, packs in stock */
+const TEAS=[
+ ['Winter Spice','Black blend',11,'#8c3b20',5.2,19],['Morning Assam','Black',9,'#a8501c',4.6,120],
+ ['Jasmine Pearls','Green',14,'#d3c25a',2.6,9],['Meadow Sencha','Green',12,'#93a83c',2.4,71],
+ ['Bergamot Grey','Black',10,'#b8651f',2.7,88],['Orchard Rooibos','Herbal',8,'#c2402a',2.2,64],
+ ['Silver Needle','White',18,'#e3cd84',0.8,5],['Pinewood Smoke','Black',13,'#6e3418',0.7,33]
+].map(([name,kind,price,colour,rate,stock],i)=>({i,name,kind,price,colour,rate,stock}));
+const cup=t=>`<svg class="cup" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><circle cx="20" cy="20" r="13" fill="${t.colour}"/><path d="M11.500 18a9 9 0 0 1 7-7" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+/* two years of daily sales ending yesterday, repeatable */
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const END=Date.UTC(2026,11,28), DAY=864e5;
+const days=Array.from({length:730},(_,k)=>{
+ const date=new Date(END-(729-k)*DAY), m=date.getUTCMonth(), d=date.getUTCDate(), w=date.getUTCDay();
+ let f=(1+.28*Math.cos(m/12*2*Math.PI))*(k<365?.82:1)*(w===0||w===6?1.25:.92);
+ if(m===11&&d<=21)f*=1.45; if(m===11&&d>=24&&d<=26)f*=.3;
+ const units=TEAS.map(t=>Math.round(t.rate*f*(.5+rnd())*.8));
+ const n=units.reduce((a,b)=>a+b,0);
+ return{date,units,money:units.reduce((a,u,i)=>a+u*TEAS[i].price,0),orders:Math.round(n/2.2)};
+});
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const eur=n=>'€'+Math.round(n).toLocaleString('en-GB');
+const fmt=(d,o={day:'numeric',month:'short'})=>d.toLocaleDateString('en-GB',{timeZone:'UTC',...o});
+const perDay=TEAS.map(t=>sum(days.slice(-30),d=>d.units[t.i])/30);
+
+let period={'#7':7,'#365':365}[location.hash]||30, buckets=[], sel=-1, openTea=null, showAll=false, shown=0;
+
+function count(el,to){
+ const from=shown;shown=to;
+ if(REDUCED||!from){el.textContent=eur(to);return}
+ const t0=performance.now();
+ const step=now=>{if(shown!==to)return;const p=Math.min(1,(now-t0)/320);el.textContent=eur(from+(to-from)*(1-(1-p)**3));if(p<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+function sales(){
+ const now=inPeriod(), before=period===365?days.slice(-365-now.length,-365):days.slice(-2*period,-period);
+ const total=sum(now,d=>d.money), prev=sum(before,d=>d.money), pct=Math.round((total/prev-1)*100), orders=sum(now,d=>d.orders);
+ count($('#total'),total);
+ const vs=period===365?'same days of 2025':`${period} days before`;
+ $('#facts').innerHTML=`<span><strong>${I(pct<0?ICON.down:ICON.up)}</strong><strong>${Math.abs(pct)}% ${pct<0?'less':'more'}</strong> than ${period===365?'':'the '}${vs}</span><span><strong>${orders.toLocaleString('en-GB')}</strong> orders</span><span><strong>${eur(total/orders)}</strong> average</span>`;
+ if(period===365){
+  const by=new Map();now.forEach(d=>{const k=d.date.toISOString().slice(0,7);if(!by.has(k))by.set(k,{money:0,from:d.date,to:d.date});const b=by.get(k);b.money+=d.money;b.to=d.date});
+  buckets=[...by.values()].map(b=>({money:b.money,short:fmt(b.from,{month:'short'}),
+   long:b.to.getUTCMonth()===11?`${fmt(b.from)} – ${fmt(b.to)}`:fmt(b.from,{month:'long'})}));
+ }else buckets=now.map(d=>({money:d.money,short:fmt(d.date),long:fmt(d.date,{weekday:'short',day:'numeric',month:'short'})}));
+ const max=Math.max(...buckets.map(b=>b.money));
+ $('#chart').innerHTML=buckets.map(b=>`<div><span style="height:${b.money/max*100}%"></span></div>`).join('');
+ $('#chart').setAttribute('aria-label',`Sales ${range()}, ${eur(total)}. Arrow keys read each bar.`);
+ const ix=period===7?buckets.map((_,i)=>i):[0,Math.floor((buckets.length-1)/2),buckets.length-1];
+ $('#axis').innerHTML=ix.map(i=>`<span>${period===7?fmt(now[i].date,{weekday:'short'}):buckets[i].short}</span>`).join('');
+ if(period===7)$('#axis').querySelectorAll('span').forEach(s=>{s.style.flex=1;s.style.textAlign='center'});
+ sel=-1;pick(-1);
+ document.querySelectorAll('.seg button').forEach((b,i)=>{const on=+b.dataset.p===period;b.setAttribute('aria-pressed',on);if(on)$('.seg i').style.transform=`translateX(${i*100}%)`});
+ console.assert(sum(buckets,b=>b.money)===total,'bars must add up to the total');
+}
+/* "This year" is 1 Jan to yesterday, so no bar is a stray few days */
+const inPeriod=()=>period===365?days.filter(d=>d.date.getUTCFullYear()===2026):days.slice(-period);
+const range=()=>`${fmt(inPeriod()[0].date)} – ${fmt(days.at(-1).date,{day:'numeric',month:'short',year:'numeric'})}`;
+function pick(i){
+ sel=i;[...$('#chart').children].forEach((c,k)=>c.classList.toggle('on',k===i));
+ $('#read').innerHTML=i<0?`<span>${range()}</span><span>Best ${eur(Math.max(...buckets.map(b=>b.money)))}</span>`:`<span>${buckets[i].long}</span><strong>${eur(buckets[i].money)}</strong>`;
+}
+function teas(){
+ const now=inPeriod();
+ const rows=TEAS.map(t=>({t,packs:sum(now,d=>d.units[t.i])})).map(r=>({...r,money:r.packs*r.t.price})).sort((a,b)=>b.money-a.money);
+ const all=sum(rows,r=>r.money), top=rows[0].money;
+ $('#list').innerHTML=rows.slice(0,showAll?8:5).map(({t,packs,money})=>`<div class="tea" data-k="t${t.i}">
+  <button data-tea="${t.i}" aria-expanded="${openTea===t.i}">${cup(t)}<span class="n">${t.name}<small>${t.kind}</small></span><span class="meter"><i style="width:${money/top*100}%"></i></span><span class="amt">${eur(money)}</span><span class="chev">${I(ICON.chev)}</span></button>
+  ${openTea===t.i?`<dl><div><dt>Packs sold</dt><dd>${packs.toLocaleString('en-GB')}</dd></div><div><dt>Price</dt><dd>${eur(t.price)}</dd></div><div><dt>Share of sales</dt><dd>${Math.round(money/all*100)}%</dd></div><div><dt>In stock</dt><dd>${t.stock}</dd></div></dl>`:''}</div>`).join('')
+  +`<button class="pill more" id="more">${showAll?'Show top 5':'Show all 8'}</button>`;
+}
+
+/* to do */
+const orders=[
+ {id:1052,who:'Nora Whitlock',items:[[0,2],[2,1]],age:3},{id:1055,who:'Idris Penhale',items:[[6,1]],age:2},
+ {id:1058,who:'Marta Quill',items:[[1,3],[5,1]],age:1},{id:1059,who:'Joss Averill',items:[[0,1],[4,2]],age:1},
+ {id:1061,who:'Pia Lindqvist',items:[[3,2]],age:0}];
+const ago=a=>a===0?'Today':a===1?'Yesterday':`${a} days ago`;
+const daysLeft=t=>Math.floor(t.stock/perDay[t.i]);
+function todo(){
+ const open=orders.filter(o=>!o.sent);
+ const low=TEAS.filter(t=>daysLeft(t)<14).sort((a,b)=>daysLeft(a)-daysLeft(b));
+ $('#todo').innerHTML=`<section class="plate" data-k="ship"><div class="ph"><h2>${I(ICON.box)}${open.length?`${open.length} to ship`:'Shipping'}</h2>${open.length>1?'<button class="pill main" id="all">All shipped</button>':''}</div>
+ ${open.map(o=>`<div class="row" data-k="o${o.id}"><div class="t"><p>${o.who}</p><small>${o.items.map(([t,q])=>`${q} × ${TEAS[t].name}`).join(', ')}</small><small>${ago(o.age)}, ${eur(sum(o.items,([t,q])=>TEAS[t].price*q))}</small></div><button class="pill" data-ship="${o.id}" aria-label="Mark order for ${o.who} shipped">${I(ICON.check)}Shipped</button></div>`).join('')||`<div class="empty">${I(ICON.check)}All orders shipped</div>`}</section>
+ <section class="plate" data-k="low"><div class="ph"><h2>${I(ICON.low)}Running low</h2></div>
+ ${low.map(t=>`<div class="row" data-k="s${t.i}">${cup(t)}<div class="t"><p>${t.name}</p><small>${daysLeft(t)} days left</small></div>${t.ordered?`<span class="done">${I(ICON.check)}Ordered</span>`:`<button class="pill" data-order="${t.i}" aria-label="Mark ${t.name} as reordered">Mark ordered</button>`}</div>`).join('')}</section>`;
+ const n=open.length+low.filter(t=>!t.ordered).length;
+ document.title=(n?`(${n}) `:'')+'Fernleaf Tea';
+}
+function flip(render){
+ const root=$('#todo'), was=new Map([...root.querySelectorAll('[data-k]')].map(e=>[e.dataset.k,e.getBoundingClientRect().top]));
+ render();if(REDUCED)return;
+ root.querySelectorAll('.row').forEach(e=>{const y=was.get(e.dataset.k);
+  if(y==null)e.animate([{opacity:0},{opacity:1}],{duration:200,easing:EASE});
+  else{const dy=y-e.getBoundingClientRect().top;if(Math.abs(dy)>1)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:280,easing:EASE})}});
+}
+let timer, undo;
+function act(msg,apply,revert){
+ flip(()=>{apply();todo()});undo=revert;
+ const t=$('#toast');t.hidden=false;t.firstChild.textContent=msg;
+ if(!REDUCED)t.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:200,easing:EASE});
+ clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,5000);
+}
+$('#toast button').onclick=()=>{clearTimeout(timer);$('#toast').hidden=true;flip(()=>{undo();todo()})};
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p){const p=+b.dataset.p;if(p!==period){period=p;history.pushState(null,'','#'+p);sales();teas()}}
+ else if(b.dataset.ship){const o=orders.find(o=>o.id==b.dataset.ship);act(`${o.who.split(' ')[0]}’s order shipped`,()=>o.sent=true,()=>o.sent=false)}
+ else if(b.id==='all'){const l=orders.filter(o=>!o.sent);act(`${l.length} orders shipped`,()=>l.forEach(o=>o.sent=true),()=>l.forEach(o=>o.sent=false))}
+ else if(b.dataset.order){const t=TEAS[b.dataset.order];act(`${t.name} marked ordered`,()=>t.ordered=true,()=>t.ordered=false)}
+ else if(b.dataset.tea){const i=+b.dataset.tea;openTea=openTea===i?null:i;teas();$(`[data-tea="${i}"]`).focus({preventScroll:true})}
+ else if(b.id==='more'){showAll=!showAll;teas();$('#more').focus({preventScroll:true})}
+ else if(b.id==='theme')theme(document.documentElement.dataset.theme!=='dark');
+});
+addEventListener('popstate',()=>{period={'#7':7,'#365':365}[location.hash]||30;sales();teas()});
+const chart=$('#chart');
+const at=e=>{const r=chart.getBoundingClientRect();pick(Math.max(0,Math.min(buckets.length-1,Math.floor((e.clientX-r.left)/r.width*buckets.length))))};
+chart.onpointermove=chart.onpointerdown=at;
+chart.onpointerleave=e=>{if(e.pointerType==='mouse')pick(-1)};
+chart.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();pick(sel<0?buckets.length-1:Math.max(0,Math.min(buckets.length-1,sel+d)))}else if(e.key==='Escape')pick(-1)};
+chart.onblur=()=>pick(-1);
+
+function theme(dark){
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ const b=$('#theme');b.innerHTML=I(dark?ICON.sun:ICON.moon);b.title=dark?'Light theme':'Dark theme';b.setAttribute('aria-label',b.title);
+}
+const mq=matchMedia('(prefers-color-scheme: dark)');mq.onchange=()=>theme(mq.matches);
+theme(mq.matches);sales();teas();todo();
+</script>
+</body>
+</html>

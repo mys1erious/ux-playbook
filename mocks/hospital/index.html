@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Control room</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cg%20fill%3D%22%230d1210%22%3E%3Crect%20x%3D%227%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221.8%22%2F%3E%3Crect%20y%3D%227%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221.8%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%227%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221.8%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%2214%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221.8%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%227%22%20y%3D%227%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221.8%22%20fill%3D%22%231b8748%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root{color-scheme:light dark;
+--ink:light-dark(#0d1210,#edf1ee);--soft:light-dark(#4a524e,#aab4ae);--faint:light-dark(#68706c,#8d9791);
+--bg:light-dark(#fff,#0f1211);--plate:light-dark(#f4f6f5,#181d1b);--plate2:light-dark(#e8ecea,#252c29);--hair:light-dark(#e1e5e3,#29302d);
+--green:light-dark(#157a3e,#48c27e);--green-tint:light-dark(#dbf1e3,#173826);--danger:light-dark(#b42318,#ff9184);--danger-tint:light-dark(#fbeae8,#3a1d1a);
+--night:light-dark(#0d1210,#222a26);--night-soft:light-dark(#a9b3ad,#aab4ae);--night-plate:light-dark(#262d2a,#303934);--on-night:#fff;
+--taken:light-dark(#d3d9d6,#39423d);--taken-line:light-dark(#b3bbb7,#5a655f);--dot:light-dark(#c3cac6,#434c47);
+--pop:light-dark(#fff,#1d2320);--shadow:0 1px 2px rgba(8,12,10,.06),0 10px 32px rgba(8,12,10,.14);
+--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1);
+--d1:120ms;--d2:200ms;--d3:320ms;--side:204px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding:120px 0 110px;-webkit-text-size-adjust:100%}
+body{font:14px/20px "Segoe UI Variable Text","SF Pro Text",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+a{color:inherit;text-decoration:none}ul,ol{list-style:none;padding:0}
+h1{font-size:34px;line-height:40px;font-weight:620;letter-spacing:-.025em;text-wrap:balance}h1:focus{outline:0}
+h2{font-size:16px;line-height:22px;font-weight:620;letter-spacing:-.005em}
+.soft{color:var(--soft)}.faint{color:var(--faint)}.num{font-variant-numeric:tabular-nums}.sm{font-size:13px;line-height:18px}b{font-weight:600}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.grow{flex:1;min-width:0}.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.red{color:var(--danger)}.grn{color:var(--green)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* shell */
+#app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px 12px;background:var(--plate)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 20px;font-weight:620}
+.brand svg{width:20px;height:20px;fill:var(--ink)}
+.nav{position:relative;display:flex;flex-direction:column;gap:2px}
+.nav a{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:18px;color:var(--soft);font-weight:500;transition:color var(--d1)}
+.nav a.gap{margin-top:18px}
+.nav a[aria-current]{color:var(--ink)}.nav a:not([aria-current]):hover{color:var(--ink)}
+.nav a.locked{color:var(--faint)}.nav a .ic:last-child:not(:first-child){margin-left:auto;width:13px;height:13px}
+.nav .cnt{margin-left:auto}
+.cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12px;line-height:20px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.pill-bg{position:absolute;left:0;right:0;top:0;height:36px;border-radius:18px;background:var(--plate2);transition:transform var(--d2) var(--ease-out)}
+.me{margin-top:auto}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;height:60px;padding:0 28px;transition:background-color var(--d2),box-shadow var(--d2)}
+.top.on{background:color-mix(in oklab,var(--bg) 88%,transparent);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--hair)}
+.find{position:relative;width:320px;max-width:100%}
+.find input{width:100%;height:36px;border:0;border-radius:18px;background:var(--plate);padding:0 16px 0 38px;outline-offset:0}
+.find input::placeholder{color:var(--faint)}.find>.ic{position:absolute;left:14px;top:10px;color:var(--faint);pointer-events:none}
+.found{position:absolute;left:0;top:42px;width:380px;max-width:calc(100vw - 32px)}
+.day{margin-left:auto;display:flex;align-items:center;gap:6px}
+.main{min-width:0;display:flex;flex-direction:column}
+.page{padding:12px 28px 56px;animation:fade var(--d1) var(--ease-out);flex:1}
+@keyframes fade{from{opacity:0}}
+.tabbar{display:none}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border-radius:18px;background:var(--plate);font-weight:550;white-space:nowrap;transition:transform var(--d1) var(--ease-out),background-color var(--d1),opacity var(--d1)}
+.btn:hover{background:var(--plate2)}.btn:active{transform:scale(.97)}
+.btn.go{background:var(--ink);color:var(--bg)}.btn.go:hover{background:color-mix(in oklab,var(--ink) 86%,var(--bg))}
+.btn.big{height:44px;border-radius:22px;padding:0 22px;font-size:15px}
+.btn[disabled],.btn.locked{color:var(--faint);background:var(--plate);cursor:default;transform:none}
+.btn.icon{width:36px;padding:0}.btn .arr{transition:transform var(--d1) var(--ease-out)}
+.plate .btn:not(.go),.panel .btn:not(.go){background:var(--plate2)}
+@media (hover:hover) and (pointer:fine){.btn:hover .arr{transform:translateX(3px)}}
+.busy{position:relative;color:transparent!important}.busy::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid var(--bg);border-top-color:transparent;animation:spin 700ms linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.link{color:var(--soft);font-weight:550;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}.link:hover{color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;background:var(--ink);color:var(--bg);white-space:nowrap}
+.chip.ok{background:var(--green-tint);color:var(--green)}.chip.bad{background:var(--danger-tint);color:var(--danger)}.chip.q{background:var(--plate2);color:var(--soft)}
+.chip .ic{width:13px;height:13px}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:20px;background:var(--plate)}
+.seg a,.seg button{display:flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;font-weight:550;color:var(--soft);white-space:nowrap;transition:background-color var(--d2),color var(--d1)}
+.seg [aria-current=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(8,12,10,.1)}
+.seg :not([aria-current=true]):not([disabled]):hover{color:var(--ink)}.seg [disabled]{color:var(--faint);cursor:default}.seg .ic{width:13px;height:13px}
+.field{width:100%;height:40px;border:0;border-radius:20px;background:var(--plate);padding:0 16px;outline-offset:0}
+.panel .field,.plate .field{background:var(--bg)}
+select.field{appearance:none;padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23808985' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.shake{animation:shake 300ms}@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.tick{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--taken-line);color:transparent;flex:none;transition:background-color var(--d1)}
+[aria-checked=true] .tick,.tick.on{background:var(--ink);box-shadow:none;color:var(--bg)}
+[aria-checked=true] .tick .ic,.tick.on .ic{animation:pop var(--d2) var(--ease-out)}.tick .ic{width:13px;height:13px;stroke-width:2.5}
+.tick.done{background:var(--green-tint);color:var(--green);box-shadow:none}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.sw{position:relative;width:38px;height:22px;border-radius:11px;background:var(--taken-line);transition:background-color var(--d2);display:inline-block}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform var(--d2) var(--ease-out)}
+.sw[aria-checked=true]{background:var(--ink)}.sw[aria-checked=true]::after{transform:translateX(16px);background:var(--bg)}
+.sw[disabled]{opacity:.4;cursor:default}
+
+/* menus */
+.menu{position:relative}.menu>summary{list-style:none;cursor:pointer}.menu>summary::-webkit-details-marker{display:none}
+.pop{position:absolute;z-index:40;right:0;top:calc(100% + 6px);width:max-content;max-width:300px;padding:4px;border-radius:12px;background:var(--pop);box-shadow:var(--shadow);animation:menu var(--d2) var(--ease-out);transform-origin:top right;display:grid;gap:1px}
+.pop.up{top:auto;bottom:calc(100% + 6px);left:0;right:auto;transform-origin:bottom left}.pop.up.right{left:auto;right:0;transform-origin:bottom right}.pop.left{right:auto;left:0;transform-origin:top left}
+@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes menu{from{opacity:0;transform:scale(.97) translateY(-4px)}}
+.mi{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:5px 12px 5px 9px;border-radius:8px;font-size:13px;line-height:18px;font-weight:500;color:var(--ink)}
+.mi .ic{width:15px;height:15px;color:var(--soft)}.mi small{display:block;font-size:12px;line-height:16px;color:var(--faint);font-weight:400}
+.mi:hover,.mi:focus-visible,.mi.sel{background:var(--plate2)}.mi:focus-visible{outline-offset:-2px}
+.mi .ic.end{margin-left:auto;color:var(--ink)}
+.mi.del:hover,.mi.del:focus-visible{color:var(--danger);background:color-mix(in oklab,var(--danger) 8%,transparent)}.mi.del:hover .ic,.mi.del:focus-visible .ic{color:var(--danger)}
+.dots{display:grid;place-items:center;width:32px;height:32px;border-radius:16px;color:var(--faint)}.dots:hover,.menu[open]>.dots{background:var(--plate2);color:var(--ink)}
+.msep{height:1px;background:var(--hair);margin:4px 8px}
+.cross{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:28px;height:28px;border-radius:14px;color:var(--faint)}.cross:hover{background:var(--plate2);color:var(--ink)}
+
+/* rows */
+.rows>li,.row{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 12px;margin:0 -12px;border-radius:14px;transition:background-color var(--d1)}
+.rows>li:has(>a.hit):hover,.rows>li:has(>button.hit):hover{background:var(--plate)}
+.hit::after{content:"";position:absolute;inset:0;border-radius:14px}.hit:focus-visible{outline:0}.hit:focus-visible::after{outline:2px solid var(--ink);outline-offset:-2px}
+.over{position:relative;z-index:1}.menu[open]{z-index:20}.rows .chev{color:var(--faint)}
+.two{display:block;min-width:0}.two>*{display:block}.two small{font-size:13px;line-height:18px;color:var(--faint)}
+.split.find2{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.rows .col{width:30%;flex:none}.rows .end{width:22%;flex:none;text-align:right}
+.grp{margin-top:28px}.grp:first-child{margin-top:0}.grp>h2{display:flex;align-items:center;gap:8px;margin-bottom:4px}.grp>h2 .n{color:var(--faint);font-weight:500}
+.face{flex:none;border-radius:50%;background:var(--plate2);display:block}
+.disc{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;line-height:1;font-weight:650;box-shadow:inset 0 0 0 1.5px currentColor}
+.disc.t1{background:var(--ink);color:var(--bg);box-shadow:none}.disc.t2{background:var(--taken);color:var(--ink)}.disc.t3{color:var(--soft)}
+.ink-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--plate2);flex:none}
+.panel .ink-ic,.plate .ink-ic{background:var(--bg)}
+
+/* layout */
+.head{display:flex;align-items:flex-end;gap:16px;margin:8px 0 22px;flex-wrap:wrap}.head p{margin-top:4px;color:var(--soft);font-size:15px;line-height:22px}
+.head .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:36px;align-items:start}
+.plate{background:var(--plate);border-radius:20px;padding:20px}
+.panel{position:sticky;top:76px;background:var(--plate);border-radius:20px;padding:20px;max-height:calc(100vh - 96px);overflow:auto;scrollbar-width:thin}
+.panel .rows>li:has(>.hit):hover{background:var(--plate2)}
+.bar{position:sticky;bottom:16px;z-index:15;display:flex;align-items:center;gap:16px;margin-top:24px;padding:10px 10px 10px 22px;border-radius:32px;background:var(--pop);box-shadow:var(--shadow)}
+.bar .btn{margin-left:auto}
+
+/* building */
+.bld{display:grid;gap:14px}
+.floor{display:grid;grid-template-columns:20px repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.floor>b{color:var(--faint);font-weight:500;padding-top:22px;font-size:13px;line-height:16px}
+.blk{display:block;border-radius:10px;padding:4px 6px 6px;margin:-4px -6px -6px;transition:background-color var(--d1),transform var(--d1) var(--ease-out)}
+.blk:hover{background:var(--plate)}.blk:active{transform:scale(.99)}
+.blk>span:first-child{display:flex;gap:6px;height:18px;font-size:12px;line-height:18px;color:var(--faint);white-space:nowrap;overflow:hidden}
+.blk>span:first-child b{color:var(--ink)}.blk>span:first-child em{margin-left:auto;font-style:normal;font-weight:600;color:var(--green)}
+.cells{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;margin-top:4px}
+.bd{display:block;aspect-ratio:1;border-radius:28%;background:var(--taken);transition:opacity var(--d2),background-color var(--d2)}
+.bd.h{background:none;box-shadow:inset 0 0 0 2px var(--taken-line)}.bd.f{background:var(--green)}.bd.c{background:none;box-shadow:inset 0 0 0 2px var(--green)}
+.bd.k{background:var(--ink)}.bd.w{background:none;box-shadow:inset 0 0 0 2.5px var(--ink)}
+.bd.x{background:var(--dot);transform:scale(.36);border-radius:50%}
+.cells.rnd .bd{border-radius:50%}.cells.orr{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}.cells.orr .bd{aspect-ratio:auto;height:32px;border-radius:6px}
+.bld[data-show] .bd{opacity:.16}
+.bld[data-show=t] .bd.t,.bld[data-show=h] .bd.h,.bld[data-show=f] .bd.f,.bld[data-show=c] .bd.c,.bld[data-show=x] .bd.x,.bld[data-show=k] .bd.k,.bld[data-show=k] .bd.w{opacity:1}
+.bld.bare .blk>span:first-child em{display:none}
+.key{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 18px -10px}
+.key button{display:flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:15px;font-size:13px;color:var(--soft);transition:background-color var(--d1)}
+.key button:hover,.key [aria-pressed=true]{background:var(--plate)}.key [aria-pressed=true]{color:var(--ink)}.key .bd{width:12px;flex:none}.key b{color:var(--ink)}
+
+/* accident */
+.night{background:var(--night);color:var(--on-night);border-radius:24px;padding:26px 28px;margin-bottom:26px}
+.night h1{color:inherit}.night .soft{color:var(--night-soft)}
+.night .btn{background:var(--night-plate);color:#fff}.night .btn:hover{background:color-mix(in oklab,var(--night-plate) 80%,#fff)}
+.night .btn.go{background:#fff;color:#0d1210}.night .btn.go:hover{background:#dfe4e1}
+.night .disc.t1{background:#fff;color:#0d1210}.night .disc.t2{background:#6b7771;color:#fff}.night .disc.t3{color:#cfd6d2}
+.night-top{display:flex;gap:24px;align-items:center}.night-top>div{flex:1}
+.eta{position:relative;height:58px;margin-top:22px}.eta i{position:absolute;left:0;right:0;top:40px;height:2px;border-radius:1px;background:var(--night-plate)}
+.eta i+i{right:auto;width:100%;background:#fff;transform-origin:left;transition:transform var(--d3) var(--ease-out)}
+.eta .disc{position:absolute;top:0;margin-left:-11px;transition:opacity var(--d2)}.eta .disc.no{opacity:.55}
+.eta span{position:absolute;top:44px;font-size:12px;line-height:16px;color:var(--night-soft);transform:translateX(-50%);white-space:nowrap}.eta span:first-of-type{transform:none}.eta span:last-of-type{transform:translateX(-100%)}
+.ibar{position:sticky;top:60px;z-index:18;display:flex;align-items:center;gap:6px;margin:0 28px 14px;padding:6px 8px 6px 18px;border-radius:26px;background:var(--night);color:#fff}
+.ibar>a:first-child{display:flex;gap:10px;align-items:center;font-weight:600;margin-right:auto;white-space:nowrap}.ibar>a:first-child span{font-weight:400;color:var(--night-soft)}
+.st{display:flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:17px;color:#d6dcd9;font-size:13px;font-weight:550;white-space:nowrap;transition:background-color var(--d1)}
+.st:not([aria-current]):hover{background:var(--night-plate)}.st[aria-current]{background:#fff;color:#0d1210}.st .num{opacity:.75}
+.ticks{display:grid;grid-template-columns:repeat(5,1fr);margin-top:12px}.ticks a{display:grid;justify-items:center;gap:5px;font-size:12px;color:var(--soft);padding:6px 0;border-radius:12px}.ticks a:hover{background:var(--plate2)}
+.plan li{min-height:60px}.plan li .btn{z-index:1}
+.text-working{background:linear-gradient(90deg,currentColor 0%,currentColor 40%,color-mix(in oklab,currentColor 30%,transparent) 50%,currentColor 60%,currentColor 100%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:work-sheen 2s linear infinite}
+@keyframes work-sheen{from{background-position:100% 0}to{background-position:0 0}}
+
+/* find beds */
+.slots{display:flex;gap:32px;flex-wrap:wrap;margin-bottom:26px}.slots>div>span{display:block;margin-bottom:8px;color:var(--soft)}
+.slots ul{display:flex;gap:8px}.slot{width:78px;height:62px;border-radius:14px;display:grid;place-items:center;align-content:center;gap:3px;background:var(--ink);color:var(--bg);font-size:12px;line-height:16px;font-weight:550}
+.slot.w{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.slot.no{background:var(--plate);color:var(--faint)}
+.slot .disc{width:20px;height:20px;font-size:11px}.slot:not(.w,.no) .disc.t1{background:var(--bg);color:var(--ink)}.slot:not(.w,.no) .disc.t2{background:color-mix(in oklab,var(--bg) 35%,var(--ink));color:var(--bg)}.slot:not(.w,.no) .disc.t3{color:var(--bg)}
+.opt{display:flex;align-items:center;gap:14px;width:100%;padding:13px 16px;border-radius:18px;background:var(--plate);transition:background-color var(--d1),transform var(--d1) var(--ease-out)}
+.opt:hover{background:var(--plate2)}.opt:active{transform:scale(.99)}.opt+.opt,.opts>*+*{margin-top:8px}
+.opt[aria-checked=false]:not(:hover) .two{color:var(--soft)}
+.opt .plus{font-weight:620;min-width:30px;text-align:right}.opt[disabled]{cursor:default;color:var(--faint)}.opt[disabled]:hover{background:var(--plate)}
+
+/* wards */
+.wt{width:100%;border-collapse:collapse}.wt th{font-weight:500;color:var(--faint);font-size:13px;text-align:left;padding:0 10px 8px}.wt td{padding:0 10px;height:44px;white-space:nowrap}
+.wt tbody tr{position:relative;transition:background-color var(--d1)}.wt tbody tr:hover{background:var(--plate)}.wt td:first-child,.wt th:first-child{border-radius:14px 0 0 14px;padding-left:12px}.wt td:last-child{border-radius:0 14px 14px 0}
+.wt .r,.wt th.r{text-align:right}.strip{display:flex;gap:2px;width:100%}.strip .bd{flex:0 0 calc(2.5% - 2px);aspect-ratio:auto;height:12px;border-radius:3px}
+.wt .free{color:var(--green);font-weight:620}
+.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.room{background:var(--plate);border-radius:18px;padding:12px 8px 8px}.room>span{display:block;padding:0 8px 6px;font-size:13px;color:var(--faint)}
+.room.wide{grid-column:span 2}.room.wide>div{display:grid;grid-template-columns:1fr 1fr}
+.bed{display:flex;align-items:center;gap:9px;width:100%;height:46px;padding:0 8px;border-radius:12px;font-size:13px;transition:background-color var(--d1)}
+.bed .bd{width:14px;flex:none}.bed .n{width:16px;color:var(--faint);text-align:right;flex:none}.bed:hover{background:var(--plate2)}.bed[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(8,12,10,.12)}
+.bed .ic{width:13px;height:13px}.bed small{display:flex;align-items:center;gap:5px;font-size:12px;line-height:16px;white-space:nowrap}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:16px 0}.facts dt{color:var(--faint)}.facts dd{margin:0;text-align:right}
+.stack{display:grid;gap:8px}.stack .btn{width:100%}
+.pips{display:inline-flex;gap:4px;vertical-align:middle}.pips i{width:9px;height:14px;border-radius:5px;background:var(--taken-line)}.pips i.no{background:none;box-shadow:inset 0 0 0 1.5px var(--danger)}.pips i.new{background:var(--ink)}
+
+/* one patient */
+.way{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:34px 0 36px}
+.way li{position:relative;padding-top:42px;padding-right:18px}
+.way li::before{content:"";position:absolute;left:0;right:0;top:14px;height:4px;background:var(--taken)}.way li:last-child::before{display:none}
+.way li.past::before{background:var(--ink)}.way li.now::before{background:var(--taken)}
+.way .stop{position:absolute;left:0;top:0;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--plate2);color:var(--faint);box-shadow:0 0 0 5px var(--bg)}
+.way .past .stop{background:var(--ink);color:var(--bg)}.way .now .stop{background:var(--green);color:var(--bg)}
+.way b,.way small{display:block}.way small{color:var(--faint);font-size:13px;line-height:18px}.way .soon b{color:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+
+/* operating rooms */
+.or{position:relative;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}
+.or-in{position:relative;min-width:740px}
+.or-h{position:relative;height:24px;margin-left:104px;font-size:12px;color:var(--faint)}.or-h span{position:absolute;transform:translateX(-50%)}.or-h span:first-child{transform:none}
+.orow{display:flex;align-items:center;height:44px}.orow+.orow{margin-top:4px}
+.orow>.rn{width:104px;flex:none;display:flex;align-items:center;gap:8px;font-weight:550;height:44px;padding-right:10px;white-space:nowrap}
+.lane{position:relative;flex:1;height:44px;border-radius:12px;background:var(--plate)}
+.case{position:absolute;top:3px;bottom:3px;border-radius:10px;padding:0 10px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:var(--taken);font-size:12px;line-height:15px;touch-action:pan-x;transition:opacity var(--d2),background-color var(--d2)}
+.case b,.case span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.case.past{background:var(--plate2);color:var(--faint)}
+.case.now{background:var(--taken-line)}.case.bus{background:var(--ink);color:var(--bg)}.case.leave{background:none;box-shadow:inset 0 0 0 1.5px var(--taken-line);color:var(--faint);text-decoration:line-through}
+.case[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.case.drag{z-index:5;box-shadow:var(--shadow);cursor:grabbing;transition:none}
+.case.bus.soon{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.nowl{position:absolute;top:22px;bottom:0;width:1.5px;margin-left:-1px;background:var(--green);z-index:4;pointer-events:none}.nowl b{position:absolute;top:-20px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);border-radius:9px;padding:0 7px;font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}
+
+/* staff */
+.cov{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.cov li{min-height:46px}.cov li[data-on=true]{background:var(--plate)}
+
+/* families */
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.place{padding:16px;border-radius:18px;background:var(--plate);display:grid;gap:10px;transition:background-color var(--d1),transform var(--d1) var(--ease-out);position:relative}.place:active{transform:scale(.99)}
+.place .ic:first-child{width:24px;height:24px}.place .tick{position:absolute;right:14px;top:14px}.place:hover{background:var(--plate2)}.place[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.msg{background:var(--plate);border-radius:20px 20px 20px 6px;padding:14px 18px;font-size:15px;line-height:22px;max-width:46ch}
+
+/* look back */
+.lb{position:relative;cursor:crosshair}
+.lrow{display:grid;grid-template-columns:172px 1fr;align-items:center;height:31px;font-size:13px}.lrow>span:first-child{display:flex;gap:8px;align-items:center;min-width:0;padding-right:12px}
+.ltrack{position:relative;height:16px}.ltrack i{position:absolute;top:4px;height:8px;border-radius:4px;background:var(--taken)}.ltrack i.wait{background:var(--ink);top:0;height:16px;border-radius:8px}.ltrack em{position:absolute;top:-1px;font-style:normal;font-size:12px;line-height:18px;white-space:nowrap;color:var(--soft);padding-left:8px}
+.lbo{left:172px}.find input::-webkit-search-cancel-button{filter:grayscale(1)}
+.lax{position:relative;height:20px;margin-left:172px;font-size:12px;color:var(--faint)}.lax span{position:absolute;transform:translateX(-50%)}
+.pinl{position:absolute;top:30px;bottom:20px;width:2px;margin-left:-1px;background:var(--green);pointer-events:none}.pinl::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--green);animation:pop var(--d2) var(--ease-out)}
+.note{position:absolute;z-index:12;width:272px;padding:14px;border-radius:18px;background:var(--pop);box-shadow:var(--shadow);animation:menu var(--d2) var(--ease-out);transform-origin:top left;cursor:default}
+.note textarea{width:100%;height:64px;border:0;resize:none;background:none;outline:0;padding-right:28px}
+.goal{display:grid;grid-template-columns:20px 72px 1fr 52px;gap:10px;align-items:center;height:36px}
+.goal .t{position:relative;height:8px;border-radius:4px;background:var(--plate2)}.goal .t i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--ink)}.goal .t u{position:absolute;top:-4px;width:2px;height:16px;border-radius:1px;background:var(--green)}
+.panel .goal .t{background:var(--bg)}
+.chg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.chg .opt{align-items:flex-start;margin:0!important;flex-direction:column;gap:14px;height:100%;cursor:pointer}
+.chart{display:block;width:100%;height:auto;overflow:visible}.chart text{font-size:12px;fill:var(--faint)}
+
+/* access */
+.mx{width:100%;border-collapse:collapse}.mx th{font-weight:550;padding:0 8px 14px;text-align:center;vertical-align:bottom}.mx th:first-child,.mx td:first-child{text-align:left;padding-left:0}.mx td{height:46px;text-align:center;padding:0 8px}.mx td:first-child{display:flex;align-items:center;gap:12px}.mx tr+tr td{box-shadow:0 -1px 0 var(--hair)}
+
+/* porter */
+.job{display:grid;gap:18px}.job h1{font-size:30px;line-height:36px}
+.route{position:relative;display:grid;gap:22px;padding:4px 0 4px 48px}.route::before{content:"";position:absolute;left:15px;top:18px;bottom:18px;width:4px;border-radius:2px;background:var(--taken)}
+.route li{position:relative;min-height:36px}.route .stop{position:absolute;left:-48px;top:1px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--plate2);box-shadow:0 0 0 5px var(--bg)}
+.route .on .stop{background:var(--ink);color:var(--bg)}.route b{display:block;font-size:17px;line-height:22px}
+.thumb{display:flex;gap:10px;align-items:center}.thumb .go{flex:1;height:56px;border-radius:28px;font-size:17px;max-width:420px}
+
+/* toast, card, sheet */
+#toast{position:fixed;left:50%;bottom:28px;z-index:90;transform:translateX(-50%);display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 20px;border-radius:24px;background:var(--night);color:#fff;font-weight:500;box-shadow:var(--shadow);max-width:calc(100vw - 24px)}
+body:has(.bar) #toast{bottom:92px}#toast[hidden]{display:none}#toast button{height:34px;padding:0 14px;border-radius:17px;font-weight:600;color:#fff}#toast button:hover{background:var(--night-plate)}#toast.plain{padding-right:20px}
+#hc{position:fixed;z-index:80;width:248px;padding:14px 16px;border-radius:16px;background:var(--pop);box-shadow:var(--shadow);animation:menu var(--d2) var(--ease-out)}#hc[hidden]{display:none}
+#hc::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.scrim{display:none}
+.empty{color:var(--faint);padding:10px 0}
+.lockp{max-width:420px;margin:12vh auto;text-align:center;display:grid;gap:14px;justify-items:center}
+::view-transition-old(root){animation:fade 120ms reverse both}::view-transition-new(root){animation:fade 200ms both}
+::view-transition-group(drill){animation-duration:320ms;animation-timing-function:var(--ease-out)}::view-transition-new(drill){animation:none}::view-transition-old(drill){animation:fade 120ms reverse both}
+
+@media (max-width:1180px) and (min-width:768px){:root{--side:68px}.side .brand span,.side .nav a>span:not(.cnt),.side .me .two{display:none}.split{grid-template-columns:minmax(0,1fr) 300px;gap:24px}.rooms{grid-template-columns:repeat(3,minmax(0,1fr))}.nav a{justify-content:center}.nav .cnt{position:absolute;right:-2px;top:-4px}.cov{grid-template-columns:1fr}.st span:not(.num){display:none}.nav a .ic:last-child:not(:first-child){position:absolute;right:2px;bottom:2px}}
+@media (max-width:767px){
+html{scroll-padding:70px 0 160px}
+#app{display:block;padding-bottom:76px}.side{display:none}
+.top{height:56px;padding:0 16px;gap:8px}.top.on,.top{background:color-mix(in oklab,var(--bg) 92%,transparent);backdrop-filter:blur(14px)}
+.find{width:36px;flex:none}.find:not(:focus-within) input{padding:0;color:transparent;cursor:pointer}.find:not(:focus-within) input::placeholder{color:transparent}.find:not(:focus-within)>.ic{left:10px}
+.find:focus-within{position:absolute;left:16px;right:16px;width:auto;z-index:3}.found{width:100%}
+.page{padding:8px 16px 32px}h1{font-size:27px;line-height:32px}.head{margin:4px 0 18px}.head .acts{margin-left:0;width:100%}
+.split,.split.find2,.cov,.cols{grid-template-columns:minmax(0,1fr);gap:28px}.head .acts:has(>.menu:only-child){width:auto;margin-left:auto}.head:has(.acts>.menu:only-child){flex-wrap:nowrap}.cov{gap:0}
+.tabbar{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:68px;padding:6px 6px 10px;background:color-mix(in oklab,var(--bg) 94%,transparent);backdrop-filter:blur(14px);box-shadow:0 -1px 0 var(--hair)}
+.tabbar a,.tabbar button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;line-height:14px;color:var(--faint);font-weight:550}.tabbar .ic{width:21px;height:21px}.tabbar [aria-current]{color:var(--ink)}
+.tabbar .cnt{position:absolute;top:1px;left:calc(50% + 6px);min-width:17px;height:17px;line-height:17px;font-size:11px;padding:0 5px}
+.btn{height:44px;border-radius:22px}.btn.icon{width:44px}.day .btn{height:36px;padding:0 12px}.day .btn .long{display:none}
+.floor{grid-template-columns:12px repeat(3,minmax(0,1fr));gap:12px}.cells{grid-template-columns:repeat(7,minmax(0,1fr))}.cells.orr{grid-template-columns:repeat(6,minmax(0,1fr))}.cells.orr .bd{height:22px}
+.eta{height:80px}.eta i{top:62px}.eta span{top:66px}.eta .disc:nth-of-type(even){top:28px}
+.blk>span:first-child span{overflow:hidden;text-overflow:ellipsis}.bld{gap:12px}
+.key{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0;margin:0 -8px 14px}.key button{padding:0 8px;gap:6px}
+.night{border-radius:22px;padding:20px;margin-bottom:22px}.night-top{flex-direction:column;align-items:stretch;gap:16px}.night-top .btn{height:48px;border-radius:24px}
+.ibar{top:56px;margin:0 16px 12px;padding:6px 6px 6px 16px;gap:0}.ibar>a:first-child span,.ibar>a:first-child .ic{display:none}.st{padding:0 8px;gap:4px}.st span:not(.num){display:none}.st .num{display:none}.st[aria-current] .num{display:inline}
+.panel{position:static;max-height:none}
+.panel.sheet{position:fixed;z-index:60;left:0;right:0;top:auto;bottom:0;max-height:78vh;border-radius:24px 24px 0 0;padding:22px 20px 28px;background:var(--pop);box-shadow:var(--shadow);animation:sheet var(--d3) var(--ease-drawer)}
+.scrim{display:block;position:fixed;inset:0;z-index:55;background:rgba(8,12,10,.36);animation:fade var(--d2)}
+.hint{display:none}
+.bar{bottom:80px;padding:8px 8px 8px 18px;gap:10px;font-size:13px;line-height:18px}.bar .btn{padding:0 16px}
+.slots{gap:18px}.slots ul{flex-wrap:wrap;gap:6px}.slot{width:72px;height:56px}
+.rooms{grid-template-columns:minmax(0,1fr)}.room.wide{grid-column:auto}.room.wide>div{display:block}.bed{height:48px;font-size:14px}.rows .col{width:36%}.rows .end{width:auto}.rows .end:empty{display:none}.two>b,.two>small{overflow-wrap:anywhere}
+.rn{position:sticky;left:0;z-index:4;background:var(--bg)}.or{margin-right:-16px}.head .acts .btn .long{display:none}
+.wt th:nth-child(n+3),.wt td:nth-child(n+3){display:none}.wt th.keep,.wt td.keep{display:table-cell!important}.wt td{padding:0 6px;height:52px}
+.way{grid-auto-flow:row;margin:24px 0 28px;gap:0}.way li{padding:4px 0 24px 48px;min-height:64px}.way li::before{left:14px;top:4px;bottom:-4px;right:auto;width:4px;height:auto}
+.places{grid-template-columns:minmax(0,1fr)}.place{grid-template-columns:24px 1fr;align-items:center;padding:14px 16px}
+.lrow{grid-template-columns:104px 1fr}.lax{margin-left:104px}.lbo{left:104px}.page:has(.note) .bar{display:none}.lrow>span:first-child .disc{display:none}.chg{grid-template-columns:minmax(0,1fr)}.note{left:0!important;right:0;width:auto;position:fixed;top:auto!important;bottom:80px;margin:0 12px}
+.mx th,.mx td{padding-left:2px;padding-right:2px}.mx th{font-size:12px;line-height:15px;font-weight:500}.mx td:first-child .ic{display:none}
+.seg{max-width:100%;overflow-x:auto;scrollbar-width:none}.seg a,.seg button{height:36px;flex:none}
+#toast{bottom:84px;width:max-content}body:has(.bar) #toast{bottom:150px}
+.hide-s{display:none!important}.mi{min-height:44px;font-size:14px}.dots{width:40px;height:40px}
+.thumb{position:sticky;bottom:80px}
+}
+@media (min-width:768px){.only-s{display:none!important}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition-duration:1ms!important;animation-duration:1ms!important}.text-working{animation:none;background:none;-webkit-text-fill-color:currentColor}.busy::after{animation-duration:700ms!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style></head><body><div id="app"></div><div id="toast" hidden></div><div id="hc" hidden></div>
+<script>
+const IC = {
+now:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/>',
+bed:'<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
+patient:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+people:'<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>',
+lamp:'<path d="M12 2v5M5 14a7 7 0 0 1 14 0zM9 18v1M12 18v3M15 18v1"/>',
+staff:'<path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
+key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+right:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',play:'<path d="m7 4 13 8-13 8z"/>',
+lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ambulance:'<path d="M10 10H6M8 8v4M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M9 18h6"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.68-.95l-1.93-.64a1 1 0 0 1-.58-.5l-1.54-3.08a1 1 0 0 0-.89-.55H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.53l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+swap:'<path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/>',lift:'<path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/>',
+clean:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+pencil:'<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+chair:'<circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1M5 8l3-3 5.5 3-2.36 3.5M4.24 14.5a5 5 0 0 0 6.88 6M13.76 17.5a5 5 0 0 0-6.88-6"/>',
+heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',
+link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+load:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',screen:'<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
+more:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+sofa:'<path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0zM4 18v2M20 18v2"/>',
+cup:'<path d="M10 2v2M14 2v2M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>',
+hall:'<path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5"/>',
+pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7ZM8.5 8.5l7 7"/>',tube:'<path d="M14.5 2v17.5a2.5 2.5 0 0 1-5 0V2M8.5 2h7M14.5 14h-5"/>',
+taxi:'<path d="M19 17h2a1 1 0 0 0 1-1v-3c0-.9-.7-1.7-1.5-1.9L16 10l-2.7-3.4A1.5 1.5 0 0 0 12 6H5.5a2 2 0 0 0-1.8 1.1L2 10.5V16a1 1 0 0 0 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+};
+const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+// One small set of portraits in greys and ink: shoulders, a head and one of seven kinds of hair.
+const HAIR = ['<path d="M9.6 14c-.6-6 2.4-8.4 6.4-8.4s7 2.4 6.4 8.4c-.9-2.7-2-4-3.4-4.7-2.6 1-5.6.8-7.1.2-1.1.9-1.9 2.3-2.3 4.5z"/>', '<path d="M8.8 19.5c-1.4-9 1.2-14.3 7.2-14.3s8.6 5.3 7.2 14.3l-2.3.6c.8-4.3.4-7.5-1.3-9.7-2.3 1.4-5.2 1.5-7.3.8-1.3 2.3-1.7 5.2-1.2 8.9z"/>', '<circle cx="16" cy="5" r="2.7"/><path d="M9.7 13.7C9.3 8.7 12 6.3 16 6.3s6.7 2.4 6.3 7.4c-1-2.5-3.2-3.9-6.3-3.9s-5.3 1.4-6.3 3.9z"/>', '<path d="M8.4 24.5C7.3 12.5 9.3 5 16 5s8.7 7.5 7.6 19.5h-3.4c1.7-3.8 2.4-8.4 1-12.7-1.2-1.4-3-2.1-5.2-2.1s-4 .7-5.2 2.1c-1.4 4.3-.7 8.9 1 12.7z"/>', '<path d="M9.5 14.5C7 12.5 8 9 10.3 8.7 10.5 6 13.5 4.6 15.7 5.7c2-1.4 5.2-.4 5.7 2.3 2.7.4 3.5 4 1.1 6.5-.4-1.9-1.2-3.2-2.3-4-2.7.9-5.7.9-8.4 0-1.1.8-1.9 2.1-2.3 4z"/>', '<path d="M9.7 13.2C9.7 8.3 12.3 6 16 6s6.3 2.3 6.3 7.2c-4-1-8.6-1-12.6 0z"/>', '<path d="M9.6 13.5C9.8 8 13 5.8 17.5 6c3.5.2 5.2 3 4.9 7.5-.7-1.7-1.5-2.7-2.6-3.3-3.7.3-7-.2-8.7-1-.7 1-1.2 2.3-1.5 4.3z"/>'];
+const face = (n, s = 32) => { const h = hash(n); return `<svg class="face" width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><path d="M4.6 27.200C6 23.8 10.5 23 16 23s10 .8 11.4 4.200A16 16 0 0 1 16 32a16 16 0 0 1-11.4-4.800z" fill="var(${(h >> 7) % 2 ? '--faint' : '--taken-line'})"/><path d="M13.3 19h5.400v5c0 1.6-1.2 2.6-2.7 2.600s-2.7-1-2.7-2.600z" fill="var(--taken)"/><circle cx="16" cy="14.5" r="6.2" fill="var(--taken)"/><g fill="var(${(h >> 4) % 3 ? '--ink' : '--soft'})">${HAIR[h % 7]}</g></svg>`; };
+
+const WARDS = [[7,'7A','Older people',28],[7,'7B','Older people',28],[7,'7C','Rehab',28],[6,'6A','Medicine',28],[6,'6B','Medicine',28],[6,'6C','Lungs',28],[5,'5A','Heart',28],[5,'5B','Kidneys',28],[5,'5C','Brain',28],[4,'4A','Surgery',28],[4,'4B','Surgery',28],[4,'4C','Bones',28],[3,'3A','Step-down',20],[3,'3B','Cancer',28],[3,'3C','Stomach',28],[2,'2A','Birth',24],[2,'2B','Newborns',20],[2,'2C','Children',28],[1,'1A','Intensive care',24],[1,'1B','Recovery',16],['G','GA','Assessment',36],['G','GB','Short stay',40]].map(([floor, id, name, n], i) => ({ floor, id, name, n, i }));
+const WARD = Object.fromEntries(WARDS.map((w) => [w.id, w]));
+const LEAD = { '7A':'Greta Solberg','7B':'Anton Reyes','7C':'Moira Tapp','6A':'Femi Laurent','6B':'Lena Fisk','6C':'Oskar Bly','5A':'Ruth Calloway','5B':'Dev Marsh','5C':'Sofia Renn','4A':'Hanna Wirth','4B':'Tomas Reade','4C':'Joss Everly','3A':'Paula Stern','3B':'Imran Kell','3C':'Vera Nyland','2A':'Clare Dunmore','2B':'Aiko Farrow','2C':'Ben Holloway','1A':'Signe Aldous','1B':'Milo Trent','GA':'Priya Nolan','GB':'Karl Ostby' };
+const FREE = ['1A-3','4A-19','4B-22','GA-4','GA-31','3A-6','3A-17','7A-12','7C-3','7C-21','6B-8','5B-15','3B-20','2A-5','2A-18','2B-9','2C-14','1B-14','1B-15'];
+const DIRTY = ['GA-9','GA-27','6A-11','6C-4','7B-19','5A-22','5C-6','3C-17','GB-12','GB-33'];
+const CLOSED = ['4C-25','4C-26','4C-27','4C-28','7B-27','7B-28'];
+const GOING = ['4B-7','4B-15','4B-3','4B-18','4A-2','4A-11','4C-8','4C-19','6A-5','6A-23','6B-2','6B-17','6B-26','6C-12','5A-3','5A-16','5B-7','5B-24','5C-13','3B-5','3C-9','3C-22','7A-20','7B-8','7C-14','2A-11','2A-20','2C-6','GA-12','GB-5','GB-21'];
+const FN = 'Ada Agnes Albin Alma Anders Astrid Basil Beata Bruno Cecil Celia Clem Cora Dalia Dora Edgar Edith Edwin Elena Elias Emil Enid Erna Esme Felix Flora Franz Freya Gideon Gilda Gwen Harald Hattie Hector Hilda Hugo Ilse Ingrid Irma Isaac Ivor Jasper Jonas Josef Judith Kaspar Katya Lars Leda Lionel Lorna Lucian Mabel Magda Magnus Marta Matteo Milena Myra Nell Nico Nina Odile Olaf Olga Oren Oswin Petra Quentin Rafael Ramona Reuben Rhea Rolf Rosalind Rufus Selma Sidney Silas Stella Sylvia Tamsin Tobias Ulla Ursula Vera Verner Vince Walda Wendel Wilma Xenia Yara Yusuf Zelda Zora'.split(' ');
+const LN = 'Ashdown Ambrose Arkwell Bellamy Birch Blackett Bramley Brandt Calder Carrow Cavell Colby Corven Dacre Dahl Denholm Drummle Eastby Elwood Emmer Fairley Fenwick Fennimore Garrick Gosling Grieve Haddon Halloran Harker Hatch Heald Ingram Jarrow Kestrel Kirby Lacey Larkham Linden Lockett Maddern Marchetti Mercer Milward Nansen Norcott Oakes Ormond Padgett Pellow Perrin Quillfeather Ravensby Redfern Rokeby Sallow Selby Sorrel Stroud Tansley Thackray Tolliver Ullman Underhay Vance Vickery Wainford Wardlow Westby Whitlock Yarrow Yelland'.split(' ');
+const WHY = { 'Older people':['Fall at home','Weakness','Chest infection','Confusion'],Rehab:['Learning to walk again','After a stroke','After hip surgery'],Medicine:['Infection','Low blood pressure','Stomach pain','Diabetes'],Lungs:['Pneumonia','Asthma','Short of breath'],Heart:['Chest pain','Irregular heartbeat','Heart failure'],Kidneys:['Kidney infection','Dialysis'],Brain:['Stroke','Seizures','Bad headaches'],Surgery:['Appendix removed','Gallbladder removed','Hernia repair','Bowel surgery'],Bones:['Broken hip','New knee','Broken leg'],'Step-down':['After intensive care','Watching the heart'],Cancer:['Treatment day 2','Pain control'],Stomach:['Stomach bleeding','Liver trouble'],Birth:['Baby due today','Baby born this morning'],Newborns:['Born early','Yellow skin'],Children:['Broken arm','Asthma','High fever'],'Intensive care':['Breathing machine','After big surgery','Blood infection'],Recovery:['Waking up after surgery'],Assessment:['Chest pain','Dizziness','Fever','Bad cut'],'Short stay':['Day treatment','Blood transfusion','Tests'] };
+
+// The 11 injured. due = when Emergency is finished with them; the time they get a bed is worked out from the plan the person picks.
+const HURT = [
+ { id:'i1', n:'Rosa Timmer', age:34, tri:1, inj:'Bleeding inside', arr:864, need:'ICU', scan:872, due:878, or:0, orLen:170, kin:'Jan Timmer, husband' },
+ { id:'i2', n:'Unknown man', real:'Marek Toll', age:40, tri:1, inj:'Head injury', arr:865, need:'ICU', scan:874, due:887, or:1, orLen:195, kin:null },
+ { id:'i3', n:'Leon Abara', age:19, tri:1, inj:'Crushed chest', arr:867, need:'ICU', scan:873, due:879, kin:'Grace Abara, mother' },
+ { id:'i4', n:'Ivy Castellan', age:52, tri:2, inj:'Broken thigh', arr:869, need:'Surgery', scan:884, due:897, kin:'Noel Castellan, son' },
+ { id:'i5', n:'Piet Morrow', age:61, tri:2, inj:'Broken hip', arr:871, need:'Surgery', scan:886, due:898, kin:'Anke Morrow, wife' },
+ { id:'i6', n:'Nadia Quill', age:28, tri:2, inj:'Deep cuts', arr:873, need:'Surgery', due:892, kin:'Sam Quill, brother' },
+ { id:'i7', n:'Samir Holt', age:45, tri:2, inj:'Broken ribs', arr:876, need:'Surgery', scan:889, due:896, kin:'Lena Holt, wife' },
+ { id:'i8', n:'Edda Finch', age:70, tri:3, inj:'Broken wrist', arr:878, need:'Assessment', due:888, kin:'Ralph Finch, husband' },
+ { id:'i9', n:'Theo Barlow', age:23, tri:3, inj:'Concussion', arr:880, need:'Assessment', due:889, kin:'Meg Barlow, mother' },
+ { id:'i10', n:'Lotte Ferris', age:31, tri:3, inj:'Sore neck', arr:882, need:'Assessment', due:894, kin:'Cas Ferris, partner' },
+ { id:'i11', n:'Unknown woman', age:25, tri:3, inj:'Shock', arr:884, need:'Assessment', due:896, kin:null },
+];
+const OPTS = [
+ { id:'free', icon:'bed', t:'Use the 5 free beds', beds:['1A-3','4A-19','4B-22','GA-4','GA-31'], plan:0, real:0, s:'Intensive care, Surgery, Assessment' },
+ { id:'icu', icon:'swap', t:'Move 2 to Step-down', beds:['1A-7','1A-15'], plan:875, real:881, why:'Bed still taken', to:['3A-6','3A-17'] },
+ { id:'home', icon:'home', t:'Send 2 home now', beds:['4B-7','4B-15'], plan:890, real:899, why:'Bed still taken' },
+ { id:'clean', icon:'clean', t:'Clean 2 beds first', beds:['GA-9','GA-27'], plan:885, real:916, why:'Bed not clean', s:'Assessment, beds 9 and 27' },
+ { id:'open', icon:'plus', t:'Open 2 closed beds', beds:['4C-25','4C-26'], plan:930, real:930, why:'No nurse for the bed', s:'Bones, needs 1 more nurse' },
+ { id:'rec', icon:'clock', t:'Borrow 2 in Recovery', beds:['1B-14','1B-15'], plan:0, real:0, s:'Only until 20:00' },
+];
+const KIND = (w) => (w[0] === '1' ? 'ICU' : w[0] === '4' ? 'Surgery' : 'Assessment');
+const readCases = (txt, day, pre) => txt.split(/[;\n]/).map((l, i) => { const [a, p, op, doc, u] = l.split('|'), [r, h, d] = a.split(' '); return { id: pre + i, day, room: +r, at: +h.slice(0, 2) * 60 + +h.slice(3), len: +d, p, op, doc: 'Dr ' + doc, urgent: !!u }; });
+const CASES = readCases(`1 08:00 150|Hector Dahl|Bowel surgery|Koh;1 11:15 135|Myra Calder|Bowel surgery|Koh;1 14:00 120|Rolf Emmer|Hernia repair|Koh;1 16:30 90|Lorna Birch|Hernia repair|Koh
+2 08:00 200|Isaac Vance|Heart valve|Ferro;2 11:40 260|Selma Oakes|Heart bypass|Ferro
+3 08:15 110|Vince Lacey|New knee|Moen;3 10:30 110|Alma Kirby|New hip|Moen;3 12:50 102|Emil Stroud|New knee|Moen;3 14:45 120|Otto Hale|New hip|Moen
+4 08:00 95|Enid Harker|Gallbladder|Lindqvist;4 10:00 100|Jonas Perrin|Gallbladder|Lindqvist;4 13:10 100|Nell Garrick|Bowel surgery|Lindqvist;4 15:15 100|Tobias Selby|Hernia repair|Lindqvist
+5 08:30 240|Magda Rokeby|Spine|Aurelio;5 13:00 150|Olaf Brandt|Spine|Aurelio;5 15:45 120|Judith Heald|Spine|Aurelio
+6 09:00 70|Freya Colby|Broken wrist|Haas;6 10:40 80|Hugo Dacre|Broken ankle|Haas;6 12:30 130|Stella Ingram|Broken leg|Haas;6 15:00 80|Cora Yarrow|Broken wrist|Haas
+7 08:00 120|Ilse Mercer|Thyroid|Slate;7 10:20 90|Elias Hatch|Thyroid|Slate;7 12:15 105|Petra Linden|Gallbladder|Slate;7 14:50 90|Clara Wynn|Gallbladder|Slate
+8 08:00 60|Beata Jarrow|Eyes|Nakamura;8 09:15 60|Silas Westby|Eyes|Nakamura;8 10:30 60|Erna Padgett|Eyes|Nakamura;8 13:30 60|Lars Tansley|Eyes|Nakamura;8 14:45 60|Wilma Corven|Eyes|Nakamura;8 16:00 60|Josef Larkham|Eyes|Nakamura
+9 08:20 180|Dalia Haddon|Birth|Okoro|u;9 13:45 60|Celia Norcott|Birth|Okoro|u;9 15:00 60|Astrid Maddern|Birth|Okoro|u
+10 08:00 130|Franz Redfern|Kidney|Bellweather;10 10:40 140|Rhea Lockett|Kidney|Bellweather;10 13:30 100|Yusuf Pellow|Bladder|Bellweather;10 15:30 90|Gwen Thackray|Bladder|Bellweather
+11 09:00 200|Bruno Ullman|Lung surgery|Weiss;11 13:20 130|Ursula Cavell|Lung surgery|Weiss|u;11 16:00 100|Oren Wardlow|Lung surgery|Weiss
+12 08:00 90|Nina Fairley|Ear|Rae;12 10:00 90|Rufus Grieve|Nose|Rae;12 13:00 80|Tamsin Yelland|Ear|Rae;12 14:40 70|Gideon Eastby|Nose|Rae`, 'tue', 'c');
+const WEDC = readCases(`1 08:00 180|Lucian Bramley|Bowel surgery|Koh;1 11:30 120|Edith Sallow|Hernia repair|Koh;2 08:00 300|Matteo Ormond|Heart bypass|Ferro;3 10:45 110|Hilda Rokeby|New knee|Moen;3 13:00 110|Basil Nansen|New hip|Moen;4 08:00 100|Xenia Elwood|Gallbladder|Lindqvist;4 10:00 200|Sidney Drummle|Bowel surgery|Lindqvist;5 08:30 260|Marta Underhay|Spine|Aurelio;6 09:00 90|Cecil Ambrose|Broken leg|Haas;7 08:00 150|Odile Vickery|Thyroid|Slate;7 13:00 120|Ivor Blackett|Thyroid|Slate;8 08:00 60|Flora Gosling|Eyes|Nakamura;8 09:15 60|Verner Birch|Eyes|Nakamura;9 09:00 90|Zelda Carrow|Birth|Okoro|u;10 08:00 140|Reuben Hatch|Kidney|Bellweather;11 09:00 210|Agnes Westby|Lung surgery|Weiss;12 08:00 90|Clem Oakes|Ear|Rae`, 'wed', 'w');
+// job, how many are needed, then [name, minutes away, answer: 1 yes, 0 no, -1 must rest]
+const CALL = [['Surgeon',1,[['Dr Owen Slate',14,1],['Dr Mirela Koh',35,1]]],['Anaesthetist',1,[['Dr Bram Teller',18,1],['Dr Sunniva Rae',40,1]]],['Operating nurse',3,[['Pia Lund',9,1],['Marcus Eady',15,1],['Yara Dunn',22,1],['Colm Bright',30,1]]],['Intensive care nurse',2,[['Jette Blom',6,-1],['Noor Aziz',12,0],['Elsie Varga',20,1],['Hugo Lamb',26,1]]],['Emergency nurse',1,[['Tilda Moss',11,1],['Rafe Corrin',28,1]]]]
+ .flatMap(([job, need, l]) => { let k = 0; return l.map(([n, min, ans]) => ({ n, job, need, min, ans, on: ans >= 0 && k++ < need, st: '' })); });
+const PLACES = [{ id:'family', icon:'sofa', n:'Family room', w:'Level G, north door', seats:60 },{ id:'cafe', icon:'cup', n:'Café', w:'Level G, main door', seats:80 },{ id:'hall', icon:'hall', n:'Lecture hall', w:'Level 2, east lift', seats:140 }];
+const ROLES = { beds:{ n:'Ines Marlow', r:'Bed manager', home:'#/now' }, nurse:{ n:'Tomas Reade', r:'Nurse in charge, 4B', home:'#/wards/4B' }, surgeon:{ n:'Dr Amara Lindqvist', r:'Lead surgeon', home:'#/rooms' }, porter:{ n:'Jonah Pell', r:'Porter', home:'#/jobs' } };
+const RN = { beds:'Bed manager', nurse:'Nurse in charge', surgeon:'Surgeon', porter:'Porter' };
+const RNS = { ...RN, beds:'Bed managers', nurse:'Nurses in charge', surgeon:'Surgeons', porter:'Porters' }, RI = { beds:'bed', nurse:'staff', surgeon:'lamp', porter:'swap' };
+const ABIL = [['wards','See wards and beds','bed',['beds','nurse','surgeon']],['patients','Open a patient’s page','patient',['beds','nurse','surgeon']],['give','Give and keep beds','check',['beds']],['rooms','See operating rooms','lamp',['beds','surgeon']],['free','Move operations','swap',['surgeon']],['staff','See staff and shifts','staff',['beds','nurse']],['call','Call people in','phone',['beds']],['tell','Message families','msg',['beds','nurse']],['look','Look back at a day','history',['beds','surgeon']],['access','Change who can do what','key',['beds']]];
+const TEAM = [['Ines Marlow','beds','Whole hospital','Here now'],['Karim Odell','beds','Whole hospital','Yesterday'],['Dr Amara Lindqvist','surgeon','Operating rooms','Here now'],['Dr Owen Slate','surgeon','Operating rooms','Yesterday'],['Dr Mirela Koh','surgeon','Operating rooms','09:40'],['Tomas Reade','nurse','Ward 4B','Here now'],['Hanna Wirth','nurse','Ward 4A','13:52'],['Lena Fisk','nurse','Ward 6B','14:05'],['Priya Nolan','nurse','Assessment','Here now'],['Signe Aldous','nurse','Intensive care','14:01'],['Sofia Renn','nurse','Ward 5C','12:30'],['Jonah Pell','porter','Whole hospital','Here now'],['Mira Stoll','porter','Whole hospital','Here now'],['Ivo Hart','porter','Whole hospital','13:15'],['Bea Collin','porter','Whole hospital','Monday']];
+const PORTERS = ['Jonah Pell', 'Mira Stoll', 'Ivo Hart', 'Bea Collin'];
+
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches, EASE_OUT = 'cubic-bezier(.23, 1, .32, 1)';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const tm = (t) => `${String(Math.floor((t % 1440) / 60)).padStart(2, '0')}:${String(Math.round(t % 60)).padStart(2, '0')}`;
+const dur = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + (m % 60) : ''}`);
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const phone = () => innerWidth < 768;
+const MOMENTS = [[850, 'Normal afternoon', 'clock'], [852, 'Bus accident', 'ambulance'], [890, 'All 11 are here', 'patient'], [1260, 'Night shift arrives', 'moon'], [1930, 'Next morning', 'sun']];
+let S;
+
+function init(role = 'beds') {
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646, pick = (a) => a[Math.floor(rnd() * a.length)];
+  S = { t: 850, m: 0, role, inc: null, sel: null, q: '', show: '', wfilter: 'all', more: {}, shift: 'late', roomDay: 'tue', roomBy: 'room', rcase: null, lookDay: 'mon', notes: [], note: null, chg: {}, ho: { got: {}, extra: [], done: false }, nreq: null, staffSel: '5C', cover: {}, pts: {}, beds: {} };
+  const names = new Set([...HURT.map((h) => h.n), ...CASES.map((c) => c.p)]);
+  const name = () => { let n; do n = pick(FN) + ' ' + pick(LN); while (names.has(n)); names.add(n); return n; };
+  for (const w of WARDS) for (let n = 1; n <= w.n; n++) {
+    const id = `${w.id}-${n}`, s = FREE.includes(id) ? 'f' : DIRTY.includes(id) ? 'c' : CLOSED.includes(id) ? 'x' : GOING.includes(id) ? 'h' : 't';
+    const b = S.beds[id] = { id, w: w.id, n, s, p: null, at: s === 'c' ? 865 + Math.floor(rnd() * 5) * 10 : 0 };
+    if (s !== 't' && s !== 'h') continue;
+    const old = w.name === 'Newborns' ? 0 : w.name === 'Children' ? 2 + Math.floor(rnd() * 13) : w.name === 'Birth' ? 22 + Math.floor(rnd() * 18) : w.name === 'Older people' ? 72 + Math.floor(rnd() * 22) : 28 + Math.floor(rnd() * 55);
+    const p = S.pts['p' + id] = { id: 'p' + id, n: name(), age: old, why: pick(WHY[w.name]), bed: id, days: 1 + Math.floor(rnd() * 8), home: s === 'h' ? 900 + Math.floor(rnd() * 11) * 15 : 0 };
+    if (s === 't' && rnd() < .13) p.next = [pick(['X-ray', 'Heart scan', 'Blood test', 'Doctor’s visit']), 865 + Math.floor(rnd() * 16) * 15];
+    b.p = p.id;
+  }
+  const set = (bed, o) => Object.assign(S.pts['p' + bed], o);
+  set('4B-7', { n: 'Dora Whitlock', age: 58, why: 'Gallbladder removed', home: 870, ready: true }); set('4B-15', { n: 'Emil Harrow', age: 44, why: 'Hernia repair', home: 900, ready: true });
+  set('1A-7', { n: 'Walter Pryce', age: 66, why: 'After big surgery' }); set('1A-15', { n: 'June Abbot', age: 59, why: 'Blood infection' });
+  set('4B-12', { n: 'Ada Fenwick', age: 71, why: 'Bowel surgery', next: ['X-ray', 865] }); set('6B-17', { n: 'Edwin Sorrel', age: 77, why: 'Infection', home: 840, ready: true });
+  S.wait = [['Agnes Cole', 82, 'Chest infection', 'Medicine', 250], ['Rolf Denman', 69, 'Short of breath', 'Lungs', 195], ['Ilka Moss', 47, 'Kidney stones', 'Kidneys', 150], ['Percy Lund', 75, 'Irregular heartbeat', 'Heart', 95], ['Joan Tilley', 38, 'High fever', 'Medicine', 60]].map(([n, age, why, need, m], i) => { S.pts['w' + i] = { id: 'w' + i, n, age, why, need, since: 850 - m, er: i + 3 }; return 'w' + i; });
+  for (const h of HURT) S.pts[h.id] = { ...h, bus: true };
+  S.cases = [...CASES, ...WEDC].map((c) => ({ ...c }));
+  S.call = CALL.map((c) => ({ ...c }));
+  S.team = TEAM.map(([n, role, at, seen]) => ({ n, role, at, seen }));
+  S.can = Object.fromEntries(ABIL.map(([k, , , r]) => [k, new Set(r)]));
+  S.asks = [{ n: 'Lena Fisk', want: 'call', role: 'nurse', text: 'Lena Fisk wants to call people in for ward 6B' }];
+  S.moves = [
+    { id: 'm1', p: 'p4B-12', from: '4B-12', to: 'X-ray', kit: 'chair', by: 'Jonah Pell', s: 'sent', at: 855 },
+    { id: 'm2', what: 'Blood samples', from: '5A', to: 'Lab', kit: 'tube', by: 'Jonah Pell', s: 'sent', at: 865 },
+    { id: 'm3', p: 'p6A-5', from: '6A-5', to: 'Way out', kit: 'chair', by: 'Mira Stoll', s: 'going', at: 845 },
+    { id: 'm4', p: 'p3C-9', from: '3C-9', to: 'Heart scan', kit: 'bed', by: 'Ivo Hart', s: 'going', at: 840 }];
+  S.reqs = [
+    { id: 'r1', to: 'beds', from: 'Emergency', who: 'Priya Nolan', at: 846, icon: 'bed', text: 'Agnes Cole has waited # for a bed', open: '#/patients/w0' },
+    { id: 'r2', to: 'beds', from: 'Ward 6B', who: 'Lena Fisk', at: 838, icon: 'taxi', text: 'Edwin Sorrel can go home but has no ride', a: ['Book a taxi', 'Keep him until 18:00'] },
+    { id: 'r3', to: 'beds', from: 'Ward 4A', who: 'Hanna Wirth', at: 829, icon: 'wrench', text: 'Bed 9: the call button is broken', a: ['Send an engineer', 'Close the bed'], bed: '4A-9' },
+    { id: 'r4', to: 'nurse', from: 'Pharmacy', who: 'Uma Kettle', at: 844, icon: 'pill', text: 'Medicine for Ada Fenwick is ready', a: ['Send a porter', 'We pick it up'] },
+    { id: 'r5', to: 'nurse', from: 'Bed manager', who: 'Ines Marlow', at: 835, icon: 'bed', text: 'Can bed 22 take a patient at 16:00?', a: ['Yes', 'Not today'] },
+    { id: 'r6', to: 'surgeon', from: 'Operating room 5', who: 'Dr Aurelio', at: 841, icon: 'clock', text: 'Room 5 runs 40 min late. Move Judith Heald?', a: ['Move to Wednesday', 'Keep her today'], caseP: 'Judith Heald' },
+    { id: 'o1', to: 'Cleaning', from: 'Bed manager', who: 'Olga Brandt', mine: 'beds', at: 837, icon: 'clean', text: 'Clean 6C, bed 4' },
+    { id: 'o2', to: 'Ward 3A', from: 'Bed manager', who: 'Paula Stern', mine: 'beds', at: 822, icon: 'swap', text: 'Which two patients can move down on Wednesday?' },
+    { id: 'o3', to: 'Bed manager', from: 'Ward 4B', who: 'Ines Marlow', mine: 'nurse', at: 831, icon: 'staff', text: 'One more nurse for tonight, please' },
+    { id: 'd1', to: 'beds', mine: 'beds', from: 'Ward 7C', who: 'Moira Tapp', at: 796, icon: 'home', text: 'Two went home before lunch', done: 'Thank you' },
+    { id: 'd2', to: 'nurse', mine: 'nurse', from: 'Kitchen', who: 'Pavel Orr', at: 780, icon: 'cup', text: 'Lunch for bed 6 changed to soft food', done: 'Done' }];
+}
+
+/* who and what */
+const night = () => S.ho.done && S.t < 1860;
+const me = () => (S.role === 'beds' && night() ? { n: 'Karim Odell', r: 'Bed manager, night', home: '#/now' } : ROLES[S.role]);
+const can = (a) => S.can[a].has(S.role);
+const bedsOf = (w) => Array.from({ length: WARD[w].n }, (_, i) => S.beds[`${w}-${i + 1}`]);
+const all = () => Object.values(S.beds);
+const wname = (w) => (w[0] === 'G' ? WARD[w].name : `${w} ${WARD[w].name}`);
+const bedName = (id) => { const [w, n] = id.split('-'); return `${w[0] === 'G' || w[0] === '1' ? WARD[w].name : w}, bed ${n}`; };
+const place = (x) => (S.beds[x] ? bedName(x) : x);
+const cls = (b) => (b.bus ? 'k' : b.held ? (b.s === 'f' ? 'k' : 'w') : b.s);
+const SAY = { t: 'Taken', h: 'Going home', f: 'Free', c: 'Cleaning', x: 'Closed', k: 'Bus accident', w: 'Kept, not ready' };
+const count = (k, list = all()) => list.filter((b) => (k === 'k' ? 'kw'.includes(cls(b)) : cls(b) === k)).length;
+const pname = (p) => (p.real && S.t >= 1070 ? p.real : p.n);
+
+/* the accident: every number is worked out from the plan the person makes, never typed twice */
+const OPT = Object.fromEntries(OPTS.map((o) => [o.id, o])), DEFAULT = ['free', 'icu', 'home', 'clean'];
+function assign(ids) {
+  const pool = OPTS.filter((o) => ids.has(o.id)).flatMap((o) => o.beds.map((b) => ({ b, o }))), got = {};
+  for (const h of HURT) { const i = pool.findIndex((x) => KIND(x.b) === h.need); got[h.id] = i < 0 ? null : pool.splice(i, 1)[0]; }
+  return got;
+}
+const gotList = (g = S.inc.got) => Object.values(g).filter(Boolean);
+const hurt = () => HURT.map((h) => S.pts[h.id]);
+const busy = (r) => S.cases.filter((c) => c.day === 'tue' && c.room === r && !c.bus);
+const roomFree = (r, t = 854) => { const c = busy(r).find((c) => c.at <= t && c.at + c.len > t); return c ? c.at + c.len + 8 : t; };
+function trip(p) { // one injured person's way: [time, place, icon, bed or person id]
+  const i = S.inc, a = i.got[p.id], w = [[p.arr, 'Emergency', 'ambulance']], bedIcon = p.need === 'ICU' ? 'heart' : 'bed'; let why = '', waited = 0, placed = p.due;
+  if (p.scan) w.push([p.scan, 'Scan', 'scan']);
+  if (p.or != null) {
+    const r = i.rooms[p.or] ?? 7, at = Math.max(p.due + 2, roomFree(r)); waited = at - p.due - 2; placed = at; if (waited) why = 'Room still in use';
+    w.push([at, `Operating room ${r}`, 'lamp']); if (a) w.push([Math.max(at + p.orLen + 5, a.o.real), bedName(a.b), bedIcon, a.b]);
+  } else if (a) {
+    const at = Math.max(p.due, a.o.real ? a.o.real + 2 + a.o.beds.indexOf(a.b) * 4 * (a.o.id === 'clean') : 0); waited = at - p.due; placed = at; if (waited) why = a.o.why; w.push([at, bedName(a.b), bedIcon, a.b]);
+  }
+  return { w, waited, why, placed, bed: a && a.b };
+}
+const loc = (p) => trip(p).w.filter((s) => s[0] <= S.t).pop();
+const inER = (p) => { const l = loc(p); return l && /^(Emergency|Scan)$/.test(l[1]); };
+const placedNow = () => hurt().filter((p) => loc(p) && !inER(p)).length;
+const here = () => hurt().filter((p) => p.arr <= S.t).length;
+const STEPS = [['beds', 'Beds', 'bed', '#/wards/find', 'Find beds'], ['rooms', 'Rooms', 'lamp', '#/rooms', 'Free 2 rooms'], ['staff', 'Staff', 'staff', '#/staff', 'Call people in'], ['moves', 'Moves', 'swap', '#/requests/moves', 'Send porters'], ['families', 'Families', 'people', '#/patients/families', 'Tell families']];
+const incMoves = () => S.moves.filter((m) => m.inc);
+function stepNum(k) {
+  const a = S.inc.at;
+  if (k === 'beds') return [a.beds ? gotList().length : 0, 11];
+  if (k === 'rooms') return [a.rooms ? 2 : 0, 2];
+  if (k === 'staff') return [S.call.filter((c) => c.st === 'yes').length, 8];
+  if (k === 'moves') { const m = incMoves(); return [m.filter((x) => x.s !== 'new').length, a.beds ? m.length : 4]; }
+  return [a.families ? 9 : 0, 9];
+}
+const stepDone = (k) => { const [a, b] = stepNum(k); return !!S.inc.at[k] && a >= b; };
+const nextStep = () => STEPS.find(([k]) => !stepDone(k));
+const active = () => S.inc && S.inc.open && S.t < 1260;
+
+function sync() { // put every bed, move and person where they are at S.t
+  const i = S.inc; if (!i) return;
+  if (i.at.beds) for (const o of OPTS) if (i.opts.has(o.id)) o.beds.forEach((id, k) => {
+    const b = S.beds[id], leaves = o.id === 'icu' || o.id === 'home'; if (!b.held || b.bus || b.s === 'f' || S.t < o.real || (leaves && !i.at.moves)) return;
+    b.s = 'f'; if (!b.p) return; const p = S.pts[b.p]; b.p = null;
+    if (o.to) { const y = S.beds[o.to[k]]; y.s = 't'; y.p = p.id; p.bed = y.id; } else { p.left = 'Went home'; delete p.bed; }
+  });
+  if (i.at.beds) for (const p of hurt()) { const l = loc(p); if (l?.[3]) Object.assign(S.beds[l[3]], { bus: true, s: 't', p: p.id }); }
+  for (const m of S.moves) if ((m.s === 'sent' || m.s === 'ok' || m.s === 'going') && !(m.by === 'Jonah Pell' && S.role === 'porter')) m.s = S.t >= m.at + 14 ? 'done' : S.t >= m.at ? 'going' : m.s;
+  for (const r of S.reqs) if (r.auto && !r.done && S.t >= r.at + 3 && r.to !== S.role) r.done = r.auto;
+}
+const tick = (n) => { S.t += n; sync(); };
+
+/* the story, one moment after another; each piece only does what the person has not done yet */
+function alarm() { if (S.inc) return; S.t = Math.max(S.t, 852); S.m = 1; S.inc = { open: false, opts: new Set(DEFAULT), got: assign(new Set(DEFAULT)), rooms: [3, 7], place: 'family', at: {} }; }
+function openPlan() { alarm(); if (!S.inc.open) { S.inc.open = true; tick(1); } }
+function holdBeds() {
+  const i = S.inc; for (const b of all()) delete b.held;
+  i.got = assign(i.opts); i.at.beds = i.at.beds || S.t + 3; for (const h of HURT) if (i.got[h.id]) S.beds[i.got[h.id].b].held = h.id;
+  S.moves = S.moves.filter((m) => !m.inc); S.reqs = S.reqs.filter((r) => !r.plan);
+  const use = (o) => gotList().some((g) => g.o.id === o);
+  if (use('icu')) OPT.icu.beds.forEach((b, k) => S.moves.push({ id: 'x' + b, inc: true, p: S.beds[b].p, from: b, to: OPT.icu.to[k], kit: 'bed', by: PORTERS[k + 1], s: 'new', at: 867 }));
+  if (use('home')) { OPT.home.beds.forEach((b, k) => S.moves.push({ id: 'x' + b, inc: true, p: S.beds[b].p, from: b, to: 'Way out', kit: 'chair', by: PORTERS[k ? 3 : 0], s: 'new', at: 870 + k * 6 })); S.reqs.unshift({ id: 'q1', plan: true, to: 'nurse', mine: 'beds', from: 'Bed manager', who: 'Tomas Reade', at: S.t + 3, icon: 'home', text: 'Can Dora Whitlock and Emil Harrow go home now?', a: ['Yes, both', 'Only Dora'], auto: 'Yes, both' }); }
+  if (use('clean')) S.reqs.unshift({ id: 'q2', plan: true, to: 'Cleaning', mine: 'beds', from: 'Bed manager', who: 'Olga Brandt', at: S.t + 3, icon: 'clean', text: 'Clean beds 9 and 27 in Assessment first' });
+  if (!incMoves().length) i.at.moves = i.at.moves || S.t + 3;
+  tick(3);
+}
+function gap(len, skip) { // the first open slot on Wednesday, any room, 08:30 or later
+  for (let t = 510; t < 1140; t += 15) for (let r = 1; r <= 12; r++) if (!S.cases.some((c) => c.id !== skip && c.day === 'wed' && c.room === r && c.at < t + len + 15 && c.at + c.len + 15 > t)) return { day: 'wed', room: r, at: t };
+}
+const mustMove = (r) => busy(r).filter((c) => c.at > 855 && c.at < roomFree(r) + 200);
+function freeRooms() { const i = S.inc; while (i.rooms.length < 2) i.rooms.push([3, 7].find((r) => !i.rooms.includes(r))); for (const c of i.rooms.flatMap(mustMove)) { c.was = { day: c.day, room: c.room, at: c.at }; Object.assign(c, gap(c.len, c.id)); } i.at.rooms = S.t + 3; tick(3);
+  for (const p of hurt()) if (p.or != null) S.cases.push({ id: 'bus' + p.or, bus: p.id, day: 'tue', room: i.rooms[p.or], at: trip(p).w.find((x) => x[1].startsWith('Operating'))[0], len: p.orLen, p: p.n, op: p.inj, doc: p.or ? 'Dr Slate' : 'Dr Lindqvist', urgent: true }); }
+function callIn() { S.inc.at.staff = S.t + 3; for (const c of S.call.filter((c) => c.on)) { c.st = c.ans ? 'yes' : 'no'; const n = !c.ans && S.call.find((x) => x.job === c.job && !x.on && x.ans > 0); if (n) Object.assign(n, { on: true, st: 'yes', sub: c.n }); } tick(3); }
+function sendMoves() { S.inc.at.moves = S.t + 3; for (const m of incMoves()) if (m.s === 'new') m.s = 'sent'; tick(3); }
+function tellFamilies() { S.inc.at.families = S.t + 3; tick(3); }
+function finishPlan() { openPlan(); const a = S.inc.at; if (!stepDone('beds')) { S.inc.opts = new Set(DEFAULT); holdBeds(); } if (!a.rooms) freeRooms(); if (!stepDone('staff')) { S.call = CALL.map((c) => ({ ...c })); callIn(); } if (!stepDone('moves')) sendMoves(); if (!a.families) tellFamilies(); }
+function arrive() {
+  finishPlan(); if (S.m >= 2) return; S.m = 2; S.t = Math.max(S.t, 890); sync(); S.reqs.unshift(
+    ...(gotList().some((g) => g.o.id === 'clean') ? [{ id: 'n1', to: 'beds', from: 'Assessment', who: 'Priya Nolan', at: 889, icon: 'clean', text: 'Beds 9 and 27 are still not clean', a: ['Send a second cleaner', 'Wait'] }] : []),
+    { id: 'n2', to: 'beds', from: 'Police', who: 'Sergeant Hale', at: 886, icon: 'people', text: 'Does the unknown man have a tattoo on his arm?', a: ['Yes, a small anchor', 'No'] });
+}
+function evening() {
+  arrive(); if (S.m >= 3) return; S.m = 3; S.t = 1260; sync(); S.moves.forEach((m) => { m.s = 'done'; });
+  S.wait.forEach((id) => { const p = S.pts[id]; if (!p.bed) giveBed(id, suggest(p)[0]?.id, true); });
+  all().forEach((b, i) => { if (b.held || b.bus) return; if (b.s === 'h') { b.s = i % 4 ? 't' : 'f'; b.p = null; if (b.s === 't') newcomer(b); } else if (b.s === 'c') b.s = i % 3 ? 'c' : 'f'; else if (b.s === 'f' && i % 5) newcomer(b); });
+  S.reqs.forEach((r) => { if (!r.done && r.id !== 'o2') r.done = r.auto || (r.a ? r.a[0] : 'Done'); }); S.reqs.unshift({ id: 'e1', to: 'beds', from: 'Police', who: 'Sergeant Hale', at: 1238, icon: 'people', text: 'Still no name for the woman from the bus', a: ['Call back at 22:00', 'Send a photo'] });
+}
+function newcomer(b) { const h = hash(b.id + 'n'), w = WARD[b.w]; S.pts['n' + b.id] = { id: 'n' + b.id, n: FN[h % FN.length] + ' ' + LN[(h >> 6) % LN.length], age: w.name === 'Newborns' ? 0 : w.name === 'Children' ? 3 + h % 12 : 30 + h % 50, why: WHY[w.name][h % WHY[w.name].length], bed: b.id, days: 1, home: 0 }; b.p = 'n' + b.id; b.s = 't'; }
+function takeOver() { S.ho.done = true; S.t = Math.max(S.t, 1264); }
+function morning() {
+  evening(); if (S.m >= 4) return; takeOver(); S.m = 4; S.t = 1930; S.lookDay = 'tue'; S.shift = 'early'; S.roomDay = 'wed'; sync();
+  all().forEach((b, i) => { if (b.held || b.bus) return; if (b.s === 'c') newcomer(b); if (b.s === 't' && i % 53 === 0) { b.s = 'f'; b.p = null; } else if (b.s === 't' && b.p && i % 19 === 0) { b.s = 'h'; S.pts[b.p].home = 2040 + (i % 7) * 30; } });
+  S.reqs = S.reqs.filter((r) => r.to !== 'beds' || r.done);
+}
+const PLAY = [() => init(S.role), alarm, arrive, evening, morning], LAND = ['#/now', '#/now', '#/now', '#/requests/handover', '#/lookback'];
+function jump(m) { if (m <= S.m) init(S.role); PLAY[m](); S.sel = null; }
+
+const RIGHT = { Medicine: ['6A', '6B'], Lungs: ['6C'], Kidneys: ['5B'], Heart: ['5A'] };
+function suggest(p) { // free or nearly free beds that fit, best first
+  const score = (b) => ((RIGHT[p.need] || []).includes(b.w) ? 0 : ['7A', '3B', '7C'].includes(b.w) ? 40 : 200) + (b.s === 'c' ? 15 : 0) + (b.n > WARD[b.w].n - 4 ? -2 : 0);
+  return all().filter((b) => (b.s === 'f' || b.s === 'c') && !b.held && score(b) < 200).sort((a, b) => score(a) - score(b)).slice(0, 3);
+}
+function giveBed(pid, bid, quiet) {
+  const p = S.pts[pid], b = S.beds[bid]; if (!b) return; const was = { s: b.s, at: b.at }, r = S.reqs.find((x) => x.open === '#/patients/' + pid);
+  Object.assign(b, { s: 't', p: pid }); p.bed = bid; p.given = S.t; if (r) r.done = bedName(bid);
+  if (!quiet) toast(`${p.n} goes to ${bedName(bid)}`, () => { Object.assign(b, was, { p: null }); delete p.bed; delete p.given; if (r) delete r.done; });
+}
+
+/* drawing: build the whole screen as text, then change only what differs, so focus and transitions survive */
+function morph(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || (a.nodeType === 1 && a.getAttribute('data-k') !== b.getAttribute('data-k'))) return a.replaceWith(b);
+  if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
+  for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !(name === 'open' && a.nodeName === 'DETAILS')) a.removeAttribute(name);
+  if (/^(INPUT|TEXTAREA)$/.test(a.nodeName)) { if (a.id === 'q' && a !== document.activeElement) a.value = ''; return; }
+  const keyed = new Map([...a.children].filter((c) => c.hasAttribute('data-k')).map((c) => [c.getAttribute('data-k'), c]));
+  let cur = a.firstChild;
+  for (const n of [...b.childNodes]) {
+    const k = n.nodeType === 1 && n.getAttribute('data-k'), hit = k && keyed.get(k);
+    if (hit) { keyed.delete(k); if (hit === cur) cur = cur.nextSibling; else a.insertBefore(hit, cur); morph(hit, n); }
+    else if (cur && !k && !(cur.nodeType === 1 && cur.hasAttribute('data-k'))) { const c = cur; cur = cur.nextSibling; morph(c, n); }
+    else a.insertBefore(n, cur);
+  }
+  while (cur) { const c = cur; cur = cur.nextSibling; c.remove(); }
+}
+let draws = 0, lastPath = '', lastCells = {}, lastNums = {};
+const path = () => location.hash || me().home;
+function render() {
+  draws++;
+  const p = path(), same = p === lastPath, app = $('#app'), fresh = document.createElement('div');
+  const was = same ? new Map($$('.rows>[data-k]').map((e) => [e.dataset.k, e.getBoundingClientRect().top])) : new Map();
+  fresh.id = 'app'; fresh.innerHTML = shell(p); morph(app, fresh); lastPath = p;
+  const nav = $('.nav [aria-current]'), bg = $('.pill-bg'); bg.style.opacity = nav ? 1 : 0; if (nav) bg.style.transform = `translateY(${nav.offsetTop}px)`;
+  const n = needs().length; document.title = `${n ? `(${n}) ` : ''}${S.inc && !S.inc.open ? 'Bus accident' : 'Control room'}`;
+  motion(was);
+}
+function motion(was) {
+  const cells = $$('.bld.main [data-b]'), first = !Object.keys(lastCells).length, chg = [];
+  for (const c of cells) { if (!first && lastCells[c.dataset.b] !== c.className) chg.push(c); lastCells[c.dataset.b] = c.className; }
+  const nums = $$('[data-n]').map((e) => [e, e.dataset.n, +e.textContent.replace('—', 0)]), old = lastNums; lastNums = { ...old, ...Object.fromEntries(nums.map(([, k, v]) => [k, v])) };
+  if (REDUCED) return;
+  if (chg.length < 60) chg.forEach((c, i) => c.animate([{ opacity: 0, scale: .6 }, { opacity: 1, scale: 1 }], { duration: 320, delay: 80 + i * 20, easing: EASE_OUT, fill: 'backwards' }));
+  for (const [e, k, v] of nums) { const from = old[k]; if (from == null || from === v) continue; const t0 = performance.now(), f = (t) => { if (lastNums[k] !== v) return; const x = Math.min(1, (t - t0) / 320); e.textContent = Math.round(from + (v - from) * (1 - (1 - x) ** 3)) || '—'; if (x < 1) requestAnimationFrame(f); }; f(t0); }
+  const rows = $$('.rows>[data-k]'); if (!was.size || rows.length > 40) return;
+  for (const e of rows) { const y = was.get(e.dataset.k), dy = y == null ? 0 : y - e.getBoundingClientRect().top;
+    if (y == null) e.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: EASE_OUT });
+    else if (Math.abs(dy) > 1) e.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 280, easing: EASE_OUT }); }
+}
+function toNow() { const o = $('.or'), l = o && $('.nowl', o); if (l && innerWidth < 768) o.scrollLeft = l.offsetLeft - 90; } // on a phone the board opens at this hour
+function go(h, drill) {
+  const cut = (x) => x.split('/').slice(0, 2).join('/'), now = path(), top = cut(h) !== cut(now) || h.split('/').length !== now.split('/').length || /wards|patients/.test(h);
+  const run = () => { if (h !== location.hash) history.pushState(null, '', h); S.q = ''; S.note = S.sel = S.rcase = null; render(); if (top) scrollTo(0, 0); toNow(); };
+  if (!drill || !document.startViewTransition || REDUCED) { run(); if (top) $('h1')?.focus({ preventScroll: true }); return; }
+  drill.style.viewTransitionName = 'drill';
+  document.startViewTransition(() => { run(); const t = $('[data-drill-to]'); if (t) t.style.viewTransitionName = 'drill'; }).finished.then(() => { const t = $('[data-drill-to]'); if (t) t.style.viewTransitionName = ''; });
+}
+
+let toastT;
+function toast(msg, undo) {
+  const el = $('#toast'); clearTimeout(toastT); el.hidden = false; el.className = undo ? '' : 'plain';
+  el.innerHTML = `<span role="status">${msg}</span>${undo ? '<button type="button">Undo</button>' : ''}`;
+  if (undo) $('button', el).onclick = () => { undo(); el.hidden = true; render(); };
+  if (!REDUCED) el.animate([{ opacity: 0, transform: 'translate(-50%, 8px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 200, easing: EASE_OUT });
+  toastT = setTimeout(() => { if (REDUCED) { el.hidden = true; return; } el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: EASE_OUT }).onfinish = () => { el.hidden = true; }; }, 5000);
+}
+
+const NAV = [['#/now', 'Now', 'now', null], ['#/wards', 'Wards', 'bed', 'wards'], ['#/rooms', 'Operating rooms', 'lamp', 'rooms'], ['#/patients', 'Patients', 'patient', 'patients', 1], ['#/staff', 'Staff', 'staff', 'staff'], ['#/requests', 'Requests', 'inbox', null], ['#/lookback', 'Look back', 'history', 'look', 1], ['#/access', 'Access', 'key', 'access']];
+const navFor = () => (S.role === 'porter' ? [['#/jobs', 'Jobs', 'swap', null], ...NAV] : S.role === 'nurse' ? [['#/wards/4B', 'My ward', 'home', 'wards'], ...NAV] : NAV);
+const needs = () => S.reqs.filter((r) => r.to === S.role && !r.done).concat(S.role === 'beds' ? S.asks.map((a, i) => ({ id: 'ask' + i, ask: true })) : []);
+const isHere = (h, p) => p === h || (h === '#/wards' ? p.startsWith(h) && !(S.role === 'nurse' && p === '#/wards/4B') : h !== '#/wards/4B' && p.startsWith(h + '/'));
+const disc = (p) => `<span class="disc t${p.tri}" title="${['', 'Life in danger', 'Serious', 'Can walk'][p.tri]}">${p.tri}</span>`;
+const cell = (k, id = '') => `<i class="bd ${k}"${id ? ` data-b="${id}"` : ''}></i>`;
+const go_ = (href, cl, inner, x = '') => `<a href="${href}" class="${cl}" ${x}>${inner}</a>`;
+const row = (k, href, inner, x = '') => `<li data-k="${k}">${inner[0] || ''}<a class="hit two grow" href="${href}">${inner[1]}</a>${inner[2] || ''}${x}${ic('right', 'chev')}</li>`;
+const more = (k, list, n, f) => { const s = S.more[k] ? list : list.slice(0, n); return s.map(f).join('') + (list.length > n && !S.more[k] ? `<li data-k="more-${k}"><button class="link" data-do="more:${k}">Show ${list.length - n} more</button></li>` : ''); };
+const seg = (items) => `<div class="seg">${items.map(([label, on, href, n]) => (href === 'locked' ? `<button disabled title="Opens when the day is over">${ic('lock')}${label}</button>` : href[0] === '#' ? `<a href="${href}" aria-current="${on}">${label}${n ? `<span class="num faint">${n}</span>` : ''}</a>` : `<button data-do="${href}" aria-current="${on}">${label}</button>`)).join('')}</div>`;
+const menu = (label, items, cl = '') => `<details class="menu over"><summary class="dots" aria-label="${label}">${ic('dots')}</summary><div class="pop ${cl}">${items.map(([i, t, d, c]) => `<button class="mi ${c || ''}" data-do="${d}">${ic(i)}<span>${t}</span></button>`).join('')}</div></details>`;
+
+function shell(p) {
+  const u = me(), n = needs().length, i = S.inc, nx = MOMENTS[S.m + 1], area = p.split('/')[1];
+  const link = ([h, label, icon, need, gap]) => { const ok = !need || can(need), cur = isHere(h, p); return `<a href="${h}" class="${gap ? 'gap ' : ''}${ok ? '' : 'locked'}" ${cur ? 'aria-current="page"' : ''} title="${label}">${ic(icon)}<span>${label}</span>${h === '#/requests' && n ? `<span class="cnt">${n}</span>` : ''}${ok ? '' : ic('lock')}</a>`; };
+  const items = navFor(), tabs = (S.role === 'porter' ? ['#/jobs', '#/requests'] : S.role === 'surgeon' ? ['#/rooms', '#/now', '#/patients', '#/requests'] : S.role === 'nurse' ? ['#/wards/4B', '#/patients', '#/requests', '#/staff'] : ['#/now', '#/wards', '#/patients', '#/requests']).map((h) => items.find((x) => x[0] === h));
+  const who = `<div class="pop up" style="min-width:236px">${Object.entries(ROLES).map(([k, r]) => `<button class="mi" data-do="role:${k}">${face(r.n, 28)}<span>${r.n}<small>${r.r}</small></span>${k === S.role ? ic('check', 'end') : ''}</button>`).join('')}<div class="msep"></div>${[['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['', 'Same as device', 'screen']].map(([k, t, c]) => `<button class="mi" data-do="theme:${k}">${ic(c)}<span>${t}</span>${(document.documentElement.dataset.theme || '') === k ? ic('check', 'end') : ''}</button>`).join('')}</div>`;
+  return `<aside class="side"><a class="brand" href="${u.home}"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="0" width="6" height="6" rx="1.8"/><rect x="0" y="7" width="6" height="6" rx="1.8"/><rect x="7" y="7" width="6" height="6" rx="1.8" fill="var(--green)"/><rect x="14" y="7" width="6" height="6" rx="1.8"/><rect x="7" y="14" width="6" height="6" rx="1.8"/></svg><span>Harrowmere</span></a>
+  <nav class="nav" aria-label="Areas"><span class="pill-bg"></span>${items.map(link).join('')}</nav>
+  <details class="menu me"><summary class="mi">${face(u.n, 32)}<span class="two grow">${u.n}<small class="cut">${u.r}</small></span></summary>${who}</details></aside>
+  <div class="main"><header class="top"><label class="find">${ic('search')}<input id="q" type="search" autocomplete="off" placeholder="Find a patient, ward or person" aria-label="Find a patient, ward or person" value="${esc(S.q)}">${S.q ? found() : ''}</label>
+  <div class="day"><details class="menu"><summary class="btn num" aria-label="Go to another time">${ic('clock')}<span><span class="long">${S.t >= 1860 ? 'Wed' : 'Tue'} </span>${tm(S.t)}</span></summary><div class="pop">${MOMENTS.map(([t, l, c], k) => `<button class="mi" data-do="jump:${k}">${ic(c)}<span>${l}<small class="num">${k === 4 ? 'Wed' : 'Tue'} ${tm(t)}</small></span>${k === S.m ? ic('check', 'end') : ''}</button>`).join('')}</div></details>
+  ${nx ? `<button class="btn" data-do="jump:${S.m + 1}" title="${nx[1]}">${ic('play')}<span class="num"><span class="long">${nx[1]}, </span>${tm(nx[0])}</span></button>` : ''}</div></header>
+  ${i && S.t < 1260 && area !== 'now' && S.role !== 'porter' ? ibar(p) : ''}
+  <main class="page" data-k="${p}">${view(p)}</main></div>
+  <nav class="tabbar" aria-label="Areas">${tabs.map(([h, l, c, need]) => `<a href="${h}" ${isHere(h, p) ? 'aria-current="page"' : ''}>${ic(c)}${l.replace('Operating rooms', 'Rooms')}${h === '#/requests' && n ? `<span class="cnt">${n}</span>` : ''}</a>`).join('')}<button data-do="sheet:more" ${tabs.some((x) => isHere(x[0], p)) ? '' : 'aria-current="page"'}>${ic('more')}More</button></nav>
+  ${S.sel === 'more' ? `<div class="scrim only-s" data-do="close"></div><div class="panel sheet only-s">${close()}<div class="stack" style="gap:2px">${items.filter((x) => !tabs.includes(x)).map(([h, l, c, need]) => `<a class="mi" href="${h}">${ic(c)}<span>${l}</span>${!need || can(need) ? '' : ic('lock', 'end')}</a>`).join('')}<div class="msep"></div>${who.replace('pop up', 'stack').replace('style="min-width:236px"', 'style="gap:2px"')}</div></div>` : ''}`;
+}
+const close = () => `<button class="cross" data-do="close" aria-label="Close">${ic('x')}</button>`;
+function found() {
+  const q = S.q.toLowerCase(), hit = (s) => s.toLowerCase().split(' ').some((w) => w.startsWith(q)) || s.toLowerCase().startsWith(q), out = [];
+  if (can('patients')) for (const p of Object.values(S.pts).sort((a, b) => !!a.bed - !!b.bed)) if ((S.inc || !p.bus) && hit(pname(p)) && out.length < 5) out.push(['#/patients/' + p.id, 'patient', pname(p), where(p)]);
+  if (can('wards')) for (const w of WARDS) if ((hit(w.name) || w.id.toLowerCase().startsWith(q)) && out.length < 8) out.push(['#/wards/' + w.id, 'bed', wname(w.id), `${count('f', bedsOf(w.id)) || 'No'} free`]);
+  if (can('staff')) for (const t of S.team) if (hit(t.n) && out.length < 9) out.push(['#/access', 'staff', t.n, t.at]);
+  return `<div class="pop left found">${out.map((o, k) => `<a class="mi ${k ? '' : 'sel'}" href="${o[0]}">${ic(o[1])}<span>${o[2]}<small>${o[3]}</small></span></a>`).join('') || '<span class="mi">Nobody and nothing by that name</span>'}</div>`;
+}
+function where(p) {
+  if (p.bus) { if (!S.inc) return ''; const l = loc(p); return l ? l[1] : 'In the ambulance'; }
+  if (p.left) return p.left;
+  return p.bed ? bedName(p.bed) : `Emergency, bay ${p.er}`;
+}
+function ibar(p) {
+  const i = S.inc; if (!i.open) return `<div class="ibar"><a href="#/now">${ic('ambulance')}Bus accident<span>11 injured, first in ${864 - S.t} min</span></a><a class="st" aria-current="true" href="#/now">Open</a></div>`;
+  return `<div class="ibar"><a href="#/now">${ic('ambulance')}Bus accident<span class="num">${eta()}</span></a>${STEPS.map(([k, l, c, h]) => { const [a, b] = stepNum(k); return `<a class="st" href="${h}" title="${l}" ${p === h ? 'aria-current="true"' : ''}>${ic(stepDone(k) ? 'check' : c)}<span>${l}</span><span class="num">${stepDone(k) ? '' : `${a} of ${b}`}</span></a>`; }).join('')}</div>`;
+}
+const eta = () => (S.t < 864 ? `First ambulance in ${864 - S.t} min` : here() < 11 ? `${here()} of 11 are here` : 'All 11 are here');
+function lock(label, a) { const asked = S.asks.some((x) => x.want === a && x.role === S.role); return `<div class="lockp"><span class="ink-ic">${ic('lock')}</span><h1 tabindex="-1">${label} is locked</h1><p class="soft">${RNS[S.role]} can’t open it.</p>${asked ? `<span class="chip q">${ic('clock')}Asked Ines Marlow</span>` : `<button class="btn go" data-do="ask:${a}">Ask to open it</button>`}</div>`; }
+
+function view(p) {
+  const [, a, b] = p.split('/'), nav = NAV.find((n) => n[0] === '#/' + a);
+  if (nav && nav[3] && !can(nav[3])) return lock(nav[1], nav[3]);
+  if (a === 'now') return vNow(); if (a === 'jobs') return vJobs();
+  if (a === 'wards') return b === 'find' ? vFind() : WARD[b] ? vWard(b) : vWards();
+  if (a === 'patients') return b === 'families' ? vFamilies() : S.pts[b] && (S.inc || !S.pts[b].bus) ? vPatient(S.pts[b]) : vPatients();
+  if (a === 'rooms') return vRooms(); if (a === 'staff') return vStaff();
+  if (a === 'requests') return b === 'moves' ? vMoves() : b === 'handover' ? vHandover() : vRequests();
+  if (a === 'lookback') return vLook(); if (a === 'access') return vAccess(b);
+  return vNow();
+}
+
+/* the whole building; hollow always means "soon" */
+function building(main = true, held) {
+  const get = (b) => (held ? (held.has(b.id) ? (b.s === 'f' ? 'k' : 'w') : cls(b) === 'k' || cls(b) === 'w' ? b.s : cls(b)) : cls(b));
+  const block = (w) => { const l = bedsOf(w.id), f = l.filter((b) => get(b) === 'f').length; return `<a class="blk" href="#/wards/${w.id}" data-drill data-hc="${w.id}"><span>${w.id[0] === 'G' ? '' : `<b>${w.id}</b>`}<span class="cut">${w.name}</span>${f ? `<em>${f}<span class="hide-s"> free</span></em>` : ''}</span><span class="cells">${l.map((b) => cell(get(b), b.id)).join('')}</span></a>`; };
+  const er = () => { const n = S.inc ? hurt().filter(inER).length : 0; return `<a class="blk" href="#/patients" data-hc="ER"><span><span class="cut">Emergency, bays</span></span><span class="cells rnd">${Array.from({ length: 24 }, (_, k) => cell(k < 13 ? 't' : k - 13 < n ? 'k' : S.inc ? 'w' : k < 15 ? 't' : 'h')).join('')}</span></a>`; };
+  const ors = () => `<a class="blk" href="#/rooms" data-hc="OR"><span><span class="cut">Operating rooms</span></span><span class="cells orr">${Array.from({ length: 12 }, (_, k) => cell(roomState(k + 1), 'or' + (k + 1))).join('')}</span></a>`;
+  return `<div class="bld ${main ? 'main' : 'bare'}" ${S.show && main ? `data-show="${S.show}"` : ''}>${[7, 6, 5, 4, 3, 2, 1, 'G'].map((f) => `<div class="floor"><b>${f}</b>${f === 'G' ? er() : f === 1 ? ors() : ''}${WARDS.filter((w) => w.floor === f).map(block).join('')}</div>`).join('')}</div>`;
+}
+function roomState(r) { const d = S.t > 1440 ? 'wed' : 'tue', n = S.t % 1440; if (n >= 1260) return r === 9 ? 't' : 'h'; const c = S.cases.find((c) => c.day === d && c.room === r && c.at <= n && c.at + c.len > n); if (c) return c.bus ? 'k' : 't'; return S.inc?.at.rooms && S.inc.rooms.includes(r) ? 'w' : 'h'; }
+const key = () => `<div class="key">${[['f', 'Free'], ['c', 'Cleaning'], ['h', 'Going home'], ['t', 'Taken'], ['x', 'Closed'], ...(count('k') ? [['k', 'Bus accident']] : [])].map(([k, l]) => `<button data-do="show:${k}" aria-pressed="${S.show === k}">${cell(k)}<b class="num" data-n="k${k}">${count(k) || '—'}</b>${l}</button>`).join('')}</div>`;
+const by18 = () => count('f') + count('c') + all().filter((b) => b.s === 'h' && S.pts[b.p]?.home <= 1080).length - 37;
+
+function vNow() {
+  const free = count('f'), i = S.inc, late = S.t >= 1260;
+  if (i && !i.open) return `<section class="night"><div class="night-top"><div><h1 tabindex="-1">Bus accident. 11 injured are coming here.</h1><p class="soft" style="font-size:15px;line-height:22px;margin-top:8px">First ambulance in ${864 - S.t} minutes. 5 of the 11 beds they need are free.</p></div><button class="btn go big" data-do="open">Open the plan ${ic('arrow', 'arr')}</button></div>${timeline()}</section>${key()}${building()}`;
+  const nx = active() && nextStep();
+  const plan = active() ? `<ul class="rows plan">${STEPS.map(([k, l, c, h, act]) => { const [a, b] = stepNum(k), done = stepDone(k), isN = nx && nx[0] === k, lockd = k === 'moves' && !i.at.beds; return `<li data-k="${k}"><span class="tick ${done ? 'done' : ''}" ${done ? '' : 'style="color:var(--soft);box-shadow:none;background:var(--bg)"'}>${ic(done ? 'check' : c)}</span><${lockd ? 'span' : `a href="${h}"`} class="${lockd ? '' : 'hit '}two grow"><b>${l}</b><small class="num">${lockd ? 'After the beds' : done ? doneSay(k) : `${a} of ${b}`}</small></${lockd ? 'span' : 'a'}>${isN ? `<a class="btn go over" href="${h}">${act}</a>` : lockd ? ic('lock', 'faint') : ic('right', 'chev')}</li>`; }).join('')}</ul>` : '';
+  const doneRow = () => `<div class="ticks">${STEPS.map(([k, l, c, h]) => `<a href="${h}" title="${doneSay(k)}"><span class="tick done">${ic('check')}</span>${l}</a>`).join('')}</div>`;
+  const mine = needs().slice(0, 4);
+  return `${active() ? `<section class="night"><div class="night-top"><div><h1 tabindex="-1" class="num">${eta()}</h1>${nx ? '' : `<p class="soft" style="font-size:15px;line-height:22px;margin-top:6px">${S.t < 890 ? 'The plan is ready.' : `${placedNow()} have a bed or an operating room.`}</p>`}</div>${nx ? '' : `<a class="btn go big" href="#/patients">See all 11 ${ic('arrow', 'arr')}</a>`}</div>${timeline()}</section>` : `<div class="head"><div><h1 tabindex="-1"><span class="num" data-n="free">${free}</span> beds free</h1><p>${late ? (S.t > 1440 ? `${count('h')} people go home today` : 'Quiet since 20:10') : `${by18()} by 18:00, after today’s arrivals`}</p></div>${late && !S.ho.done && S.role === 'beds' ? `<div class="acts"><a class="btn go" href="#/requests/handover">Hand over the shift ${ic('arrow', 'arr')}</a></div>` : ''}</div>`}
+  <div class="split"><div>${key()}${building()}</div><aside class="panel">${plan && nx ? `<h2>The plan</h2>${plan}` : `<div><h2 style="margin-bottom:6px">Needs you</h2><ul class="rows">${mine.map(reqRow).join('') || '<li class="empty">Nothing right now</li>'}</ul></div>${plan ? `<div class="grp"><h2>The plan</h2>${doneRow()}</div>` : ''}`}
+  ${!plan && !late ? `<div class="grp"><h2>Longest waits for a bed</h2><ul class="rows">${waiting().slice(0, 3).map((p) => row(p.id, '#/patients/' + p.id, ['', `<b>${p.n}</b><small>${p.need}</small>`, `<span class="num ${S.t - p.since > 240 ? 'red' : 'soft'}">${dur(S.t - p.since)}</span>`])).join('') || '<li class="empty">Nobody is waiting</li>'}</ul></div>` : ''}</aside></div>`;
+}
+const waiting = () => S.wait.map((id) => S.pts[id]).filter((p) => !p.bed);
+const doneSay = (k) => !stepDone(k) ? '' : ({ beds: `11 kept, last one ready ${tm(Math.max(...gotList().map((g) => g.o.plan || S.inc.at.beds)))}`, rooms: `Rooms ${S.inc.rooms.join(' and ')}`, staff: '8 are coming', moves: `${incMoves().filter((m) => m.s === 'done').length} of ${incMoves().length} arrived`, families: `9 told, 2 people without a name` }[k]);
+function timeline() { const a = 852, b = 884, x = (t) => ((t - a) / (b - a)) * 100; return `<div class="eta" role="img" aria-label="11 ambulances between 14:24 and 14:44"><i></i><i style="transform:scaleX(${Math.max(0, Math.min(1, (S.t - a) / (b - a)))})"></i>${HURT.map((h) => `<b class="disc t${h.tri} ${h.arr <= S.t ? '' : 'no'}" style="left:${Math.min(x(h.arr), 99)}%">${h.tri}</b>`).join('')}<span style="left:0">14:12</span><span style="left:${x(864)}%">14:24</span><span style="left:100%">14:44</span></div>`; }
+
+/* requests */
+function reqRow(r) {
+  if (r.ask) { const a = S.asks[+r.id.slice(3)]; return `<li data-k="${r.id}"><span class="ink-ic">${ic('key')}</span><a class="hit two grow" href="#/access"><b>${a.text}</b><small>Access</small></a>${ic('right', 'chev')}</li>`; }
+  const on = S.more['q' + r.id], mine = r.to === S.role && !r.done, age = S.t - r.at;
+  return `<li data-k="${r.id}" style="${on ? 'flex-wrap:wrap' : ''}"><span class="ink-ic">${ic(r.icon)}</span>${mine && r.open ? `<a class="hit two grow" href="${r.open}">` : mine ? `<button class="hit two grow" data-do="more:q${r.id}" aria-expanded="${!!on}">` : '<span class="two grow">'}<b style="font-weight:550">${r.id === 'r1' ? r.text.replace('#', dur((S.pts.w0.given || S.t) - S.pts.w0.since)) : r.text}</b><small>${mine ? r.from : r.done ? `${r.who}: ${r.done}` : `${r.who}, ${r.mine === S.role ? r.to[0].toUpperCase() + r.to.slice(1) : r.from}`}</small>${mine && r.open ? '</a>' : mine ? '</button>' : '</span>'}<span class="num sm faint">${age < 1 ? 'now' : age > 600 ? tm(r.at) : dur(age)}</span>${mine ? ic(r.open ? 'right' : 'down', 'chev') : r.done || r.to === 'beds' ? '' : `<button class="btn over" data-do="nudge:${r.id}" ${r.nudged ? 'disabled' : ''}>${r.nudged ? 'Reminded' : 'Remind'}</button>`}${on && mine ? `<span class="over" style="display:flex;gap:8px;flex-wrap:wrap;width:100%;padding:2px 0 8px 44px">${r.a.map((x, k) => `<button class="btn ${k ? '' : 'go'}" data-do="answer:${r.id}:${k}">${x}</button>`).join('')}</span>` : ''}</li>`;
+}
+const reqTabs = (on) => { const mv = S.moves.filter((m) => m.s !== 'done').length; return seg([['Requests', on === 0, '#/requests'], ['Moves', on === 1, '#/requests/moves', mv], ...(S.role === 'beds' ? [['Handover', on === 2, '#/requests/handover']] : [])]); };
+function vRequests() {
+  const mine = needs(), out = S.reqs.filter((r) => r.mine === S.role && !r.done), done = S.reqs.filter((r) => (r.mine === S.role || r.to === S.role) && r.done), n = S.nreq;
+  const KINDS = [['clean', 'Clean a bed', 'clean'], ['swap', 'Move a patient', 'move'], ['wrench', 'Fix something', 'fix'], ['msg', 'Ask a ward', 'ask']];
+  return `<div class="head"><div><h1 tabindex="-1">${mine.length ? `${plural(mine.length, 'request')} need${mine.length === 1 ? 's' : ''} you` : 'Nothing needs you'}</h1></div><div class="acts">${reqTabs(0)}<button class="btn ${n ? '' : 'go'}" data-do="nreq">${ic(n ? 'x' : 'plus')}<span class="long">${n ? 'Close' : 'New request'}</span></button></div></div>
+  ${n ? `<form class="plate" data-form="nreq" style="margin-bottom:28px;display:grid;gap:14px"><div class="places" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0">${KINDS.map(([i, l, k]) => `<button type="button" class="place" style="background:var(--bg)" role="radio" aria-checked="${n.k === k}" data-do="nkind:${k}">${ic(i)}<b>${l}</b></button>`).join('')}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><select class="field" name="w" aria-label="Where" style="width:210px">${WARDS.map((w) => `<option value="${w.id}">${wname(w.id)}</option>`).join('')}</select><input class="field" name="text" style="flex:1;min-width:200px;width:auto" placeholder="${{ clean: 'Which bed', move: 'Who, and where to', fix: 'What is broken', ask: 'Your question' }[n.k]}" aria-label="Details"><button class="btn go" style="height:40px">Send</button></div></form>` : ''}
+  <section class="grp"><h2>Needs you${mine.length ? `<span class="n">${mine.length}</span>` : ''}</h2><ul class="rows">${mine.map(reqRow).join('') || '<li class="empty">All answered</li>'}</ul></section>
+  ${out.length ? `<section class="grp"><h2>Waiting for others<span class="n">${out.length}</span></h2><ul class="rows">${out.map(reqRow).join('')}</ul></section>` : ''}
+  ${done.length ? `<section class="grp"><h2>Done</h2><ul class="rows">${more('done', done, 3, reqRow)}</ul></section>` : ''}`;
+}
+const MS = { new: ['To send', 'q'], sent: ['Waiting for the porter', ''], going: ['On the way', ''], done: ['Arrived', 'ok'] };
+function moveRow(m) { const p = S.pts[m.p]; return `<li data-k="${m.id}"><span class="ink-ic" title="${{ chair: 'Wheelchair', bed: 'In the bed', tube: 'Samples' }[m.kit]}">${ic(m.kit)}</span><span class="two grow"><b>${p ? `<a class="${can('patients') ? '' : ''}" href="#/patients/${p.id}">${pname(p)}</a>` : m.what}</b><small>${place(m.from)} to ${place(m.to)}</small></span>${m.s === 'new' || m.s === 'sent' ? `<details class="menu over"><summary class="btn" aria-label="Porter">${face(m.by, 22)}<span class="hide-s">${m.by}</span>${ic('down')}</summary><div class="pop">${PORTERS.map((x) => `<button class="mi" data-do="porter:${m.id}:${x}">${face(x, 24)}<span>${x}<small>${plural(S.moves.filter((y) => y.by === x && y.s !== 'done').length, 'job')}</small></span>${x === m.by ? ic('check', 'end') : ''}</button>`).join('')}</div></details>` : `<span class="over" style="display:flex;gap:8px;align-items:center">${face(m.by, 24)}<span class="hide-s soft">${m.by}</span></span>`}<span class="sm num soft hide-s" style="width:150px;text-align:right">${m.s === 'going' ? '<span class="text-working">On the way</span>' : m.s === 'done' ? `${tm(m.at + 14)}` : MS[m.s][0]}</span></li>`; }
+function vMoves() {
+  const inc = S.inc && active() && incMoves(), todo = S.moves.filter((m) => m.s === 'new'), run = S.moves.filter((m) => m.s === 'sent' || m.s === 'going'), done = S.moves.filter((m) => m.s === 'done');
+  return `<div class="head"><div><h1 tabindex="-1">${todo.length ? `${plural(todo.length, 'move')} to send` : run.length ? `${plural(run.length, 'move')} on the way` : 'Everyone has arrived'}</h1>${todo.length ? '<p>These free 4 beds for the bus accident.</p>' : ''}</div><div class="acts">${reqTabs(1)}</div></div>
+  ${todo.length ? `<section class="grp"><ul class="rows">${todo.map(moveRow).join('')}</ul></section>` : ''}
+  ${run.length ? `<section class="grp"><h2>On the way</h2><ul class="rows">${run.map(moveRow).join('')}</ul></section>` : ''}
+  ${done.length ? `<section class="grp"><h2>Arrived</h2><ul class="rows">${more('moved', done, 4, moveRow)}</ul></section>` : ''}
+  ${todo.length ? `<div class="bar"><span>${plural(new Set(todo.map((m) => m.by)).size, 'porter')}, one move each</span><button class="btn go" data-do="moves">Send ${plural(todo.length, 'move')}</button></div>` : ''}`;
+}
+
+/* wards and beds */
+function vWards() {
+  const F = { all: () => true, free: (w) => count('f', bedsOf(w.id)), short: (w) => gapOf(w.id, 'late') > 0 }, list = WARDS.filter(F[S.wfilter]);
+  return `<div class="head"><div><h1 tabindex="-1">${WARDS.filter(F.free).length} of 22 wards have a free bed</h1></div><div class="acts">${seg([['All', S.wfilter === 'all', 'wf:all'], ['Free bed', S.wfilter === 'free', 'wf:free'], ['Short of nurses', S.wfilter === 'short', 'wf:short']])}</div></div>
+  <table class="wt"><thead><tr><th>Ward</th><th class="r keep">Free</th><th style="width:44%">Beds</th><th class="r">Cleaning</th><th class="r">Going home</th><th>In charge</th><th class="keep"></th></tr></thead><tbody>${list.map((w) => { const l = bedsOf(w.id), z = (k) => count(k, l) || '—'; return `<tr data-k="${w.id}"><td><a class="hit" href="#/wards/${w.id}"><b>${w.id[0] === 'G' ? 'G' : w.id}</b> <span class="soft">${w.name}</span></a></td><td class="r num keep ${z('f') === '—' ? 'faint' : 'free'}">${z('f')}</td><td><span class="strip">${l.map((b) => cell(cls(b))).join('')}</span></td><td class="r num soft">${z('c')}</td><td class="r num soft">${z('h')}</td><td><span style="display:flex;gap:8px;align-items:center">${face(LEAD[w.id], 24)}${LEAD[w.id]}</span></td><td class="keep r">${ic('right', 'faint')}</td></tr>`; }).join('')}</tbody></table>`;
+}
+function vWard(id) {
+  const w = WARD[id], l = bedsOf(id), sel = S.sel && S.beds[S.sel]?.w === id ? S.beds[S.sel] : null, f = count('f', l), rooms = [], single = l.slice(-4);
+  for (let i = 0; i < w.n - 4; i += 4) rooms.push([`Room ${i / 4 + 1}`, l.slice(i, i + 4)]); rooms.push(['Single rooms', single]);
+  const bed = (b) => { const p = S.pts[b.p], c = cls(b), nx = p?.next && p.next[1] >= S.t && S.t < 1260; return `<button class="bed" data-do="bed:${b.id}" aria-pressed="${sel === b}">${cell(c)}<span class="n num">${b.n}</span><span class="two grow"><span class="cut ${p && !b.held ? '' : 'soft'}">${b.held && !b.bus ? S.pts[b.held].n : p ? pname(p) : SAY[c]}</span>${b.held && !b.bus ? '<small>Kept for the bus</small>' : c === 'h' ? `<small class="num">${ic('home')}${p.ready ? 'Ready' : tm(p.home)}</small>` : c === 'c' && S.t < 1260 ? `<small class="num">${ic('clean')}${tm(Math.max(b.at, S.t + 5))}</small>` : nx ? `<small class="num">${ic('clock')}${p.next[0]} ${tm(p.next[1])}</small>` : ''}</span></button>`; };
+  const g = gapOf(id, shiftNow()), going = l.filter((b) => b.s === 'h' && b.p);
+  return `<div class="head"><div><h1 tabindex="-1">${f ? `${plural(f, 'free bed')} on ${wname(id)}` : `${wname(id)} is full`}</h1><p>${LEAD[id]} is in charge${g > 0 ? `, <span class="red">${g} nurse short</span>` : ''}</p></div><div class="acts"><a class="btn" href="#/wards">All wards</a></div></div>
+  <div class="split"><div class="rooms" data-drill-to>${rooms.map(([n, bs]) => `<div class="room ${n[0] === 'S' ? 'wide' : ''}"><span>${n}</span><div>${bs.map(bed).join('')}</div></div>`).join('')}</div>
+  ${sel ? `<div class="scrim only-s" data-do="close"></div><aside class="panel sheet" data-k="sel${sel.id}">${bedPanel(sel)}</aside>` : `<aside class="panel"><h2>${going.length ? 'Going home today' : 'Next here'}</h2><ul class="rows">${going.map((b) => { const p = S.pts[b.p]; return `<li data-k="${b.id}">${`<button class="hit two grow" data-do="bed:${b.id}"><b>${p.n}</b><small>Bed ${b.n}</small></button>`}${p.ready ? `<span class="chip">Ready</span>` : `<span class="num soft">${tm(p.home)}</span>`}</li>`; }).join('') || l.filter((b) => S.pts[b.p]?.next).slice(0, 4).map((b) => `<li data-k="${b.id}"><button class="hit two grow" data-do="bed:${b.id}"><b>${pname(S.pts[b.p])}</b><small>${S.pts[b.p].next[0]}</small></button><span class="num soft">${tm(S.pts[b.p].next[1])}</span></li>`).join('') || '<li class="empty">Nothing planned</li>'}</ul><div class="grp"><h2>Nurses on this shift</h2><div style="margin-top:8px">${pips(id, shiftNow())}</div></div></aside>`}</div>`;
+}
+function bedPanel(b) {
+  const p = S.pts[b.p], c = cls(b), fit = waiting().filter((x) => suggest(x).includes(b)), g = can('give'), mine = g || (S.role === 'nurse' && b.w === '4B'), L = (t) => `<button class="btn locked" disabled title="Only bed managers">${ic('lock')}${t}</button>`;
+  const head = (t, s) => `${close()}<h2 style="padding-right:36px">${t}</h2><p class="soft">${s}</p>`;
+  if (b.held && !b.bus) return `${head(`Bed ${b.n}`, `Kept for ${S.pts[b.held].n}`)}<dl class="facts"><dt>Injury</dt><dd>${S.pts[b.held].inj}</dd><dt>Bed now</dt><dd>${p ? `${p.n}, leaving` : SAY[b.s]}</dd></dl><div class="stack"><a class="btn go" href="#/patients/${b.held}">Open ${S.pts[b.held].n}</a>${g ? `<button class="btn" data-do="release:${b.id}">Let the bed go</button>` : L('Let the bed go')}</div>`;
+  if (p) return `${head(pname(p), `${p.age ? p.age + ' years' : 'Newborn'}, bed ${b.n}`)}<dl class="facts"><dt>Here for</dt><dd>${p.why || p.inj}</dd>${p.days ? `<dt>Day</dt><dd>${p.days}</dd>` : ''}${p.home ? `<dt>Going home</dt><dd class="num">${p.ready ? 'Ready now' : tm(p.home)}</dd>` : ''}${p.next ? `<dt>${p.next[0]}</dt><dd class="num">${tm(p.next[1])}</dd>` : ''}</dl><div class="stack">${b.s === 'h' ? (mine ? `<button class="btn go" data-do="gone:${b.id}">Went home</button>` : L('Went home')) : ''}<a class="btn" href="#/patients/${p.id}">Open the patient</a>${p.bus ? '' : b.s === 't' ? (mine ? `<button class="btn" data-do="ready:${b.id}">Can go home</button>` : L('Can go home')) : ''}</div>`;
+  if (b.s === 'f') return `${head(`Bed ${b.n} is free`, wname(b.w))}${fit.length ? `<div class="grp"><h2>Who could have it</h2><ul class="rows">${fit.map((x) => `<li data-k="${x.id}"><a class="hit two grow" href="#/patients/${x.id}"><b>${x.n}</b><small>${x.why}</small></a>${g ? `<button class="btn go over" data-do="give:${x.id}:${b.id}">Give</button>` : ic('lock', 'faint')}</li>`).join('')}</ul></div>` : ''}<div class="stack" style="margin-top:18px">${mine ? `<button class="btn" data-do="shut:${b.id}">Close the bed</button>` : L('Close the bed')}</div>`;
+  if (b.s === 'c') return `${head(`Bed ${b.n} is being cleaned`, `Ready about ${tm(Math.max(b.at, S.t + 5))}`)}<div class="stack" style="margin-top:18px">${mine ? `<button class="btn go" data-do="clean:${b.id}">It is clean</button>` : L('It is clean')}</div>`;
+  return `${head(`Bed ${b.n} is closed`, b.reason || 'No nurse for it')}<div class="stack" style="margin-top:18px">${mine ? `<button class="btn go" data-do="openbed:${b.id}">Open the bed</button>` : L('Open the bed')}</div>`;
+}
+function vFind() {
+  const i = S.inc; if (!i) return vWards();
+  const got = assign(i.opts), n = gotList(got).length, held = new Set(gotList(got).map((g) => g.b)), last = Math.max(0, ...gotList(got).map((g) => g.o.plan));
+  const slot = (h) => { const g = got[h.id]; return `<li class="slot ${g ? (g.o.plan ? 'w' : '') : 'no'}" title="${h.n}${g ? ', ' + bedName(g.b) : ''}"><span class="disc t${h.tri}">${h.tri}</span>${g ? (h.need === 'Surgery' ? g.b.replace('-', ', ') : 'Bed ' + g.b.split('-')[1]) : 'No bed'}</li>`; };
+  const who = (o) => (o.id === 'icu' ? OPT.icu.beds : OPT.home.beds).map((b) => Object.values(S.pts).find((p) => p.id === 'p' + b).n).join(', ');
+  return `<div class="head"><div><h1 tabindex="-1"><span class="num" data-n="got">${n}</span> of 11 have a bed</h1></div></div>
+  <div class="slots">${[['Intensive care', 'ICU'], ['Surgery', 'Surgery'], ['Assessment', 'Assessment']].map(([l, k]) => `<div><span>${l}</span><ul>${HURT.filter((h) => h.need === k).map(slot).join('')}</ul></div>`).join('')}</div>
+  <div class="split find2"><div class="opts" role="group" aria-label="Where the beds come from">${OPTS.map((o) => { const on = i.opts.has(o.id), use = Object.values(got).filter((g) => g && g.o === o).length; return `<button class="opt" role="checkbox" aria-checked="${on}" data-do="opt:${o.id}"><span class="tick">${ic('check')}</span><span class="two grow"><b>${o.t}</b><small>${o.s || who(o)}</small></span><span class="sm soft num">${o.plan ? tm(o.plan) : 'Now'}</span><span class="plus num">+${on ? use : o.beds.length}</span></button>`; }).join('')}</div><div class="hide-s">${building(false, held)}</div></div>
+  <div class="bar"><span class="num">${n === 11 ? '' : `${11 - n} still without a bed. `}${last ? `Last bed ready ${tm(last)}` : 'All ready now'}</span><button class="btn go" data-do="hold" ${n ? '' : 'disabled'}>${i.at.beds ? 'Save' : `Keep ${n === 11 ? 'all 11' : n} beds`}</button></div>`;
+}
+
+/* patients */
+function pRow(p) {
+  const at = where(p), t = p.bus && S.inc ? trip(p) : null, nx = t && t.w.find((s) => s[0] > S.t), sub = p.bus ? p.inj : p.why;
+  const end = p.bus ? (S.t < p.arr ? `<span class="num soft">${tm(p.arr)}</span>` : nx ? `<span class="soft sm hide-s">${nx[1]} next</span>` : '') : p.since && !p.bed ? `<span class="num ${S.t - p.since > 240 ? 'red' : 'soft'}">${dur(S.t - p.since)}</span>` : p.ready && p.bed ? '<span class="chip">Ready</span>' : p.home && p.bed ? `<span class="num soft">${tm(p.home)}</span>` : '';
+  return row(p.id, '#/patients/' + p.id, [p.bus ? disc(p) : '', `<b>${pname(p)}</b><small>${sub}</small>`, `<span class="soft hide-s col">${at}</span><span class="end ${end ? '' : 'hide-s'}">${end}</span>`]);
+}
+const patTabs = (on) => (S.inc && can('tell') ? seg([['Patients', on === 0, '#/patients'], ['Families', on === 1, '#/patients/families']]) : '');
+function vPatients() {
+  const w = waiting(), home = all().filter((b) => b.s === 'h' && b.p).map((b) => S.pts[b.p]).sort((a, b) => (b.ready || 0) - (a.ready || 0) || a.home - b.home), bus = S.inc ? hurt() : [], tests = all().map((b) => S.pts[b.p]).filter((p) => p?.next && p.next[1] >= S.t).sort((a, b) => a.next[1] - b.next[1]);
+  const h = bus.length && S.t < 1260 ? `${placedNow() || 'None'} of 11 ${here() ? 'placed' : 'here yet'}` : w.length ? `${w.length} wait for a bed` : 'Nobody waits for a bed';
+  return `<div class="head"><div><h1 tabindex="-1">${h}</h1></div><div class="acts">${patTabs(0)}</div></div>
+  ${bus.length ? `<section class="grp"><h2>Bus accident<span class="n">11</span></h2><ul class="rows">${bus.map(pRow).join('')}</ul></section>` : ''}
+  ${w.length ? `<section class="grp"><h2>Waiting for a bed<span class="n">${w.length}</span></h2><ul class="rows">${w.map(pRow).join('')}</ul></section>` : ''}
+  ${home.length ? `<section class="grp"><h2>Going home today<span class="n">${home.length}</span></h2><ul class="rows">${more('home', home, 5, pRow)}</ul></section>` : ''}
+  ${tests.length && S.t < 1260 ? `<section class="grp"><h2>Tests next<span class="n">${tests.length}</span></h2><ul class="rows">${more('tests', tests, 4, (p) => row('t' + p.id, '#/patients/' + p.id, ['', `<b>${p.n}</b><small>${p.next[0]}</small>`, `<span class="soft hide-s col">${where(p)}</span><span class="end num soft">${tm(p.next[1])}</span>`]))}</ul></section>` : ''}`;
+}
+function wayOf(p) {
+  if (p.bus) { const t = trip(p); return t.w.map((s, k) => [s[0], s[1], s[2], t.w[k + 1]]).concat([[null, p.tri === 3 ? 'Home' : 'Next ward', p.tri === 3 ? 'home' : 'bed']]); }
+  const start = p.since || S.t - 60 * 24 * (p.days || 1) + (hash(p.n) % 300), w = [[start, 'Emergency', 'ambulance']];
+  if (p.bed) { if (hash(p.n) % 2) w.push([start + 70, 'X-ray', 'scan']); w.push([p.given || start + 190, bedName(p.bed), 'bed']); }
+  if (p.left && !p.bed) w.push([S.t, p.left, 'home']);
+  if (p.next) w.push([p.next[1], p.next[0], 'scan']); if (!p.bed) w.push([null, 'A bed', 'bed']); w.push([p.home || null, 'Home', 'home']); return w;
+}
+function vPatient(p) {
+  const w = wayOf(p), now = w.reduce((a, s, k) => (s[0] != null && s[0] <= S.t ? k : a), -1), cur = w[now], sug = !p.bus && !p.bed && !p.left ? suggest(p) : [], pickB = S.more['g' + p.id] || sug[0]?.id, fam = p.kin || (p.bus ? null : `${FN[hash(p.n) % FN.length]} ${p.n.split(' ').pop()}, ${['daughter', 'son', 'partner', 'sister'][hash(p.n) % 4]}`), told = p.bus ? S.inc?.at.families && p.kin : true;
+  const stops = w.map((s, k) => { const st = k < now ? 'past' : k === now ? 'now' : 'soon', d = S.t > 1440 && s[0] && s[0] < 1440 ? 'Tue ' : s[0] < 0 ? '' : ''; return `<li class="${st}"><span class="stop">${ic(k < now ? 'check' : s[2])}</span><b>${s[1]}</b><small class="num">${s[0] == null ? 'Not set' : s[0] < 0 ? `${Math.ceil(-s[0] / 1440)} days ago, ${tm(s[0] + 14400)}` : d + tm(s[0])}${k < now && w[k + 1][0] > 0 && s[0] > 0 ? `, ${dur(w[k + 1][0] - s[0])}` : ''}</small></li>`; }).join('');
+  const team = p.bus ? [p.or != null ? ['Dr ' + (p.or ? 'Owen Slate' : 'Amara Lindqvist'), 'Surgeon'] : ['Dr Mirela Koh', 'Surgeon'], [p.bed || trip(p).bed ? LEAD[(trip(p).bed || 'GA-1').split('-')[0]] : LEAD.GA, 'Nurse in charge']] : [[`Dr ${['Aurelio Ferro', 'Sunniva Rae', 'Mirela Koh'][hash(p.n) % 3]}`, 'Doctor'], [p.bed ? LEAD[p.bed.split('-')[0]] : LEAD.GA, 'Nurse in charge']];
+  return `<div class="head"><div style="display:flex;gap:14px;align-items:center">${p.bus ? disc(p) : ''}<div><h1 tabindex="-1">${pname(p)}</h1><p>${p.age ? (p.real || p.n.startsWith('Unknown') ? 'About ' : '') + p.age + ' years' : 'Newborn'}, ${(p.inj || p.why).toLowerCase()}</p></div></div>
+  <div class="acts">${p.bus && S.t < p.arr ? '<span class="chip q">In the ambulance</span>' : ''}${p.ready && p.bed && S.beds[p.bed].s === 'h' && can('give') ? `<button class="btn go" data-do="gone:${p.bed}">Went home</button>` : ''}${p.bed || p.bus ? menu('More for ' + pname(p), [['swap', 'Ask a porter', 'askporter:' + p.id], ['msg', 'Write to the family', 'famnote:' + p.id], ['link', 'Copy link', 'copy']]) : ''}</div></div>
+  <ol class="way">${stops}</ol>
+  ${sug.length ? `<section class="plate" style="margin-bottom:36px"><h2 style="margin-bottom:12px">Which bed?</h2><div role="radiogroup" class="opts">${sug.map((b) => `<button class="opt" style="background:var(--bg)" role="radio" aria-checked="${pickB === b.id}" data-do="pickbed:${p.id}:${b.id}"><span class="tick">${ic('check')}</span><span class="two grow"><b>${bedName(b.id)}</b><small>${WARD[b.w].name}</small></span><span class="sm soft hide-s">${(RIGHT[p.need] || []).includes(b.w) ? 'Right ward' : 'Other ward'}${b.n > WARD[b.w].n - 4 ? ', single room' : ''}</span><span class="num sm" style="min-width:56px;text-align:right">${b.s === 'f' ? '<span class="grn">Now</span>' : tm(Math.max(b.at, S.t + 5))}</span></button>`).join('')}</div><div style="margin-top:14px">${can('give') ? `<button class="btn go" data-do="give:${p.id}:${pickB}">Give ${bedName(pickB)}</button>` : `<button class="btn locked" disabled>${ic('lock')}Only bed managers</button>`}</div></section>` : ''}
+  <div class="cols"><section>${before(p, w[now + 1])}</section><section><h2>Looked after by</h2><ul class="rows" style="margin-top:6px">${team.map(([n, r]) => `<li>${face(n)}<span class="two"><b>${n}</b><small>${r}</small></span></li>`).join('')}</ul><h2 style="margin-top:22px">Family</h2><ul class="rows" style="margin-top:6px"><li>${fam ? face(fam) : `<span class="ink-ic">${ic('people')}</span>`}<span class="two grow"><b>${fam ? fam.split(',')[0] : p.real && S.t >= 1070 ? 'Irena Toll' : 'Nobody known yet'}</b><small>${fam ? fam.split(', ')[1] : p.real && S.t >= 1070 ? 'wife, told 17:55' : 'Police are asking'}</small></span>${p.bus && fam ? (told ? `<span class="chip ok">${ic('check')}Told</span>` : '<span class="chip q">Not told</span>') : ''}</li></ul></section>
+  <section><h2>Notes</h2><ul class="rows" style="margin-top:6px">${(p.notes || []).map((n) => `<li><span class="two grow"><b style="font-weight:500">${n[0]}</b><small class="num">${n[1]}</small></span></li>`).join('')}</ul><form data-form="pnote:${p.id}"><input class="field" name="text" placeholder="Add a note" aria-label="Add a note"></form></section></div>`;
+}
+function before(p, nx) { // what stands between a patient and the next stop
+  if (!nx) return '<h2>Next</h2><p class="empty">Nothing planned</p>';
+  const to = nx[1], h = hash(p.n), kind = /^Operating/.test(to) ? 'or' : to === 'Home' ? 'home' : /bed|ward/i.test(to) ? 'bed' : 'test', bed = p.bus && trip(p).bed && S.beds[trip(p).bed];
+  const L = { or: [['The room is free', S.inc?.at.rooms], ['The surgeon is here', S.t > 876], ['Blood is ready', S.t > 874]], home: [['The letter is written', p.ready || h % 2], ['Medicine is packed', p.ready || h % 3 === 0], ['Someone picks them up', p.ready && p.n !== 'Edwin Sorrel']], bed: [['The bed is ready', bed && (bed.bus || bed.s === 'f')], ['A nurse is there', S.inc?.at.staff], ['A porter is booked', p.bus && p.tri < 3 && S.t > 880]], test: [['A porter is booked', p.n === 'Ada Fenwick' || h % 2], ['The ward knows', true]] }[kind];
+  return `<h2>Before ${to === 'Home' ? 'home' : to[0].match(/[A-Z]/) && !/^\d/.test(to) ? to[0].toLowerCase() + to.slice(1).replace('-Ray', '-ray') : to}</h2><ul class="rows" style="margin-top:6px">${L.map(([t, on], k) => { const key = `t${p.id}${kind}${k}`, v = S.more[key] === undefined ? !!on : S.more[key]; return `<li data-k="${key}" style="min-height:44px"><button class="hit grow" role="checkbox" aria-checked="${v}" data-do="todo:${key}:${v ? '' : 1}" style="display:flex;gap:12px;align-items:center"><span class="tick">${ic('check')}</span><span class="${v ? 'soft' : ''}">${t}</span></button></li>`; }).join('')}</ul>`;
+}
+function vFamilies() {
+  const i = S.inc; if (!i) return vPatients(); const pl = PLACES.find((x) => x.id === i.place), sent = i.at.families, st = (k) => (S.t - sent < 3 ? 'Sent' : S.t - sent < 14 ? (k % 3 ? 'On the way' : 'Read') : k % 4 === 3 ? 'On the phone' : 'Here');
+  const list = hurt(), kin = list.filter((p) => p.kin);
+  return `<div class="head"><div><h1 tabindex="-1">${sent ? '9 families told' : 'Where should families go?'}</h1>${sent ? `<p>${pl.n}, ${pl.w}</p>` : ''}</div><div class="acts">${patTabs(1)}</div></div>
+  <div class="split"><div>${sent ? '' : `<div class="places" role="radiogroup">${PLACES.map((x) => `<button class="place" role="radio" aria-checked="${x.id === i.place}" data-do="place:${x.id}">${ic(x.icon)}<span class="two"><b>${x.n}</b><small>${x.w}</small><small>${x.seats} seats</small></span><span class="tick">${ic('check')}</span></button>`).join('')}</div>`}
+  <ul class="rows">${list.map((p, k) => { const none = !p.kin, known = p.real && S.t >= 1070; return `<li data-k="${p.id}">${none ? `<span class="ink-ic">${ic('patient')}</span>` : face(p.kin)}<a class="hit two grow" href="#/patients/${p.id}"><b>${none ? (known ? 'Irena Toll' : 'Nobody known yet') : p.kin.split(',')[0]}</b><small>${none ? (known ? 'wife of Marek Toll' : p.n) : p.kin.split(', ')[1] + ' of ' + p.n}</small></a>${none && !known ? (p.asked ? `<span class="chip q">Police asked</span>` : `<button class="btn over" data-do="police:${p.id}">Ask the police</button>`) : sent ? `<span class="soft">${known ? 'Here' : st(k)}</span>` : ''}${ic('right', 'chev')}</li>`; }).join('')}</ul></div>
+  <aside class="panel"><h2 style="margin-bottom:12px">${sent ? 'They got this' : 'They will get this'}</h2><p class="msg" style="background:var(--bg)">Your relative is at Harrowmere hospital and is being looked after. Please come to the ${pl.n}, ${pl.w.replace('L', 'l')}. Someone from our team is there to meet you. Or call 555 0142.</p><p class="faint sm" style="margin-top:14px">No medical details in messages</p></aside></div>
+  ${sent ? '' : `<div class="bar"><span>${kin.length} families, by phone message</span><button class="btn go" data-do="families">Tell 9 families</button></div>`}`;
+}
+
+/* operating rooms */
+function vRooms() {
+  const i = S.inc, picking = i && !i.at.rooms && S.t < 900 && S.roomDay === 'tue' && S.roomBy === 'room', day = S.roomDay, today = S.t > 1440 ? 'wed' : 'tue', A = 480, Z = 1260, x = (t) => ((t - A) / (Z - A)) * 100, now = S.t % 1440, isToday = day === today;
+  const docs = [...new Set(S.cases.filter((c) => c.day === day).map((c) => c.doc))].sort(), lanes = S.roomBy === 'room' ? Array.from({ length: 12 }, (_, k) => k + 1) : docs;
+  const leave = new Set(picking ? i.rooms.flatMap(mustMove).map((c) => c.id) : []);
+  const block = (c) => { if (leave.has(c.id)) return ''; const past = isToday && c.at + c.len <= now, on = isToday && c.at <= now && !past, st = c.bus ? (c.at > S.t ? 'bus soon' : 'bus') : past ? 'past' : on ? 'now' : ''; return `<button class="case ${st}" data-c="${c.id}" data-do="case:${c.id}" aria-pressed="${S.rcase === c.id}" style="left:${x(c.at)}%;width:calc(${(c.len / (Z - A)) * 100}% - 3px)" ${past ? `aria-label="${c.p}, ${c.op}, done"` : ''} title="${c.p}, ${c.op}, ${tm(c.at)}">${past ? '' : `<b>${c.bus ? pname(S.pts[c.bus]) : c.p}</b>${c.len > 60 ? `<span>${S.roomBy === 'room' ? c.op : `Room ${c.room}`}</span>` : ''}`}</button>`; };
+  const c = S.cases.find((c) => c.id === S.rcase && c.day === day), free = Array.from({ length: 12 }, (_, k) => k + 1).filter((r) => roomState(r) === 'h').length;
+  const head = picking ? 'Which 2 rooms?' : isToday ? (S.t >= 1260 && S.t < 1440 ? 'Only room 9 is working' : S.t > 1440 ? `${S.cases.filter((c) => c.day === day).length} operations today` : `${12 - free} of 12 rooms are busy`) : `${S.cases.filter((c) => c.day === day).length} operations on ${day === 'wed' ? 'Wednesday' : 'Tuesday'}`;
+  return `<div class="head"><div><h1 tabindex="-1">${head}</h1></div><div class="acts">${seg([['Tue', day === 'tue', 'rday:tue'], ['Wed', day === 'wed', 'rday:wed']])}${seg([['Rooms', S.roomBy === 'room', 'rby:room'], ['Surgeons', S.roomBy === 'doc', 'rby:doc']])}${can('free') ? `<button class="btn" data-do="addcase">${ic('plus')}<span class="long">Add</span></button>` : `<button class="btn locked" disabled title="Only surgeons can add an operation">${ic('lock')}<span class="long">Add</span></button>`}</div></div>
+  <div class="${c ? 'split' : ''}"><div class="or"><div class="or-in"><div class="or-h num">${Array.from({ length: 7 }, (_, k) => `<span style="left:${x(480 + k * 120)}%${isToday && Math.abs(480 + k * 120 - now) < 28 ? ';opacity:0' : ''}">${tm(480 + k * 120)}</span>`).join('')}</div>
+  ${lanes.map((l) => { const list = S.cases.filter((c) => c.day === day && (S.roomBy === 'room' ? c.room === l : c.doc === l)), on = picking && i.rooms.includes(l), urg = picking && busy(l).some((c) => c.urgent && c.at + c.len > 860); return `<div class="orow">${picking ? `<button class="rn" role="checkbox" aria-checked="${on}" data-do="room:${l}" ${urg ? 'disabled title="Urgent operations here"' : ''}>${urg ? `<span class="tick" style="box-shadow:none;color:var(--faint)">${ic('lock')}</span>` : `<span class="tick">${ic('check')}</span>`}<span class="${urg ? 'faint' : ''}">Room ${l}</span></button>` : `<span class="rn">${S.roomBy === 'room' ? 'Room ' + l : l}</span>`}<div class="lane" data-room="${l}">${list.map(block).join('')}${on ? `<span class="case bus soon" style="left:${x(roomFree(l))}%;width:${(200 / (Z - A)) * 100}%"><b>Bus accident</b><span class="num">from ${tm(roomFree(l))}</span></span>` : ''}</div></div>`; }).join('')}
+  ${isToday && now > A && now < Z ? `<div style="position:absolute;left:104px;right:0;top:0;bottom:0;pointer-events:none"><div class="nowl" style="left:${x(now)}%"><b>${tm(now)}</b></div></div>` : ''}</div></div>
+  ${c ? `<div class="scrim only-s" data-do="close"></div><aside class="panel sheet">${casePanel(c)}</aside>` : ''}</div>
+  ${picking ? roomBar(i) : ''}`;
+}
+function roomBar(i) {
+  const mv = i.rooms.flatMap(mustMove), n = i.rooms.length, act = can('free') ? 'Free both rooms' : 'Ask Dr Lindqvist', to = mv.map((c) => { const g = gap(c.len, c.id); S.cases.push({ ...c, id: 'tmp' + c.id, ...g }); return `<b>${c.p}</b> to Wed ${tm(g.at)}`; }); S.cases = S.cases.filter((c) => !c.id.startsWith('tmp'));
+  return `<div class="bar">${i.asking ? '<span class="text-working">Dr Lindqvist is looking at it</span>' : `<span class="num">${n === 2 ? to.join(', ') || 'No operation has to move' : 'Pick one more room'}</span>`}<button class="btn go ${i.asking ? 'busy' : ''}" data-do="freerooms" ${n === 2 ? '' : 'disabled'}>${act}</button></div>`;
+}
+function casePanel(c) {
+  const p = c.bus ? S.pts[c.bus] : null, soon = c.at > S.t % 1440 || (c.day === 'wed' && S.t < 1440), opts = c.urgent || !soon ? [] : [0, 1, 2].reduce((a) => { const g = slotAfter(c, a.at(-1)); return g ? [...a, g] : a; }, []);
+  return `${close()}<h2 style="padding-right:36px">${p ? pname(p) : c.p}</h2><p class="soft">${c.op}</p><dl class="facts"><dt>Room</dt><dd class="num">${c.room}</dd><dt>Time</dt><dd class="num">${tm(c.at)} to ${tm(c.at + c.len)}</dd><dt>Surgeon</dt><dd>${c.doc}</dd>${c.was ? `<dt>Moved from</dt><dd class="num">Tue ${tm(c.was.at)}</dd>` : ''}</dl>
+  ${p ? `<a class="btn go" style="width:100%" href="#/patients/${p.id}">Open the patient</a>` : ''}
+  ${c.urgent ? (p ? '' : `<p class="faint sm">Urgent, stays where it is</p>`) : !soon ? '' : `<h2 style="margin:6px 0 8px;font-size:14px">Move to</h2><div class="stack">${opts.map((g) => (can('free') ? `<button class="btn num" style="justify-content:space-between" data-do="movecase:${c.id}:${g.day}:${g.room}:${g.at}"><span>${g.day === 'tue' ? 'Tue' : 'Wed'} ${tm(g.at)}</span><span class="soft">Room ${g.room}</span></button>` : `<button class="btn locked num" disabled title="Only surgeons">${ic('lock')}${g.day === 'tue' ? 'Tue' : 'Wed'} ${tm(g.at)}</button>`)).join('')}</div>`}`;
+}
+function slotAfter(c, prev) { // open slots: today first, then Wednesday, at least an hour apart
+  for (const day of ['tue', 'wed']) { if (S.t > 1440 && day === 'tue') continue; const from = day === 'tue' ? Math.ceil((S.t + 20) / 15) * 15 : 510, rank = (d, t) => (d === 'wed' ? 1440 : 0) + t;
+    for (let t = from; t + c.len <= 1230; t += 15) { if (prev && rank(day, t) < rank(prev.day, prev.at) + 60) continue; for (let r = 1; r <= 12; r++) if (!(day === c.day && Math.abs(t - c.at) < 30) && fits(c, day, r, t)) return { day, room: r, at: t }; } }
+}
+const fits = (c, day, r, t) => t >= 480 && t + c.len <= 1260 && !(S.inc?.at.rooms && day === 'tue' && S.inc.rooms.includes(r) && t < 1100) && !S.cases.some((o) => o.id !== c.id && o.day === day && o.room === r && o.at < t + c.len && o.at + o.len > t);
+
+/* staff */
+const NEED = { early: 6, late: 5, night: 3 };
+const needOf = (w, sh) => (w === '1A' ? NEED[sh] * 2 : ['1B', '2B', '3A'].includes(w) ? NEED[sh] - 1 : ['GA', 'GB'].includes(w) ? NEED[sh] + 1 : NEED[sh]);
+const SHORT = { late: { '6B': 1 }, night: { '5C': 1, '7A': 1 }, early: { '6A': 1 } };
+const gapOf = (w, sh) => Math.max(0, (SHORT[sh][w] || 0) - (S.cover[w + sh]?.length || 0));
+const shiftNow = () => (S.t % 1440 >= 1260 || S.t % 1440 < 420 ? 'night' : S.t > 1440 ? 'early' : 'late');
+const pips = (w, sh) => { const n = needOf(w, sh), g = gapOf(w, sh), nw = S.cover[w + sh]?.length || 0; return `<span class="pips" title="${n - g} of ${n} nurses">${Array.from({ length: n }, (_, k) => `<i class="${k < n - g - nw ? '' : k < n - g ? 'new' : 'no'}"></i>`).join('')}</span>`; };
+const SPARE = [['Wanda Birk', '3B', 'late'], ['Otis Fenn', '7C', 'late'], ['Mara Quist', 'Off today', 'late'], ['Lior Santos', '4C', 'night'], ['Edie Blanchard', 'Off today', 'night'], ['Tor Haugen', '6A', 'night'], ['Pilar Joss', 'Off today', 'early'], ['Sven Akers', '5A', 'early']];
+function vStaff() {
+  const i = S.inc; if (active() && !(i.at.staff && S.more.shifts)) return vCall();
+  const sh = S.shift, short = WARDS.filter((w) => gapOf(w.id, sh)), sel = short.find((w) => w.id === S.staffSel) || short[0], used = new Set(Object.values(S.cover).flat());
+  return `<div class="head"><div><h1 tabindex="-1">${short.length ? `${plural(short.length, 'ward')} ${short.length === 1 ? 'is' : 'are'} short` : 'Every ward has enough nurses'}</h1></div><div class="acts">${seg([['Late, to 21:00', sh === 'late', 'shift:late'], ['Night', sh === 'night', 'shift:night'], ['Early, Wed', sh === 'early', 'shift:early']])}${i && S.t < 1260 ? `<button class="btn" data-do="callview">Bus accident</button>` : ''}</div></div>
+  <div class="split"><ul class="rows cov">${[...short, ...WARDS.filter((w) => !short.includes(w))].map((w) => { const g = gapOf(w.id, sh); return `<li data-k="${w.id}" data-on="${sel === w}">${g ? `<button class="hit grow" data-do="short:${w.id}">` : '<span class="grow">'}<b>${w.id[0] === 'G' ? 'G' : w.id}</b> <span class="soft">${w.name}</span>${g ? '</button>' : '</span>'}${g ? `<span class="chip bad">${g} short</span>` : ''}${pips(w.id, sh)}</li>`; }).join('')}</ul>
+  <aside class="panel">${sel ? `<h2>Who can help on ${wname(sel.id)}?</h2><ul class="rows" style="margin-top:8px">${SPARE.filter((s) => s[2] === sh && !used.has(s[0])).map(([n, at], k) => `<li data-k="${n}">${face(n)}<span class="two grow"><b>${n}</b><small>${at.startsWith('Off') ? at : `From ${at}, one to spare`}</small></span>${can('call') ? `<button class="btn ${k ? '' : 'go'}" data-do="cover:${sel.id}:${n}">Ask</button>` : `<span title="Only bed managers">${ic('lock', 'faint')}</span>`}</li>`).join('') || '<li class="empty">Nobody left to ask</li>'}</ul>` : `<h2>In charge now</h2><ul class="rows" style="margin-top:8px">${['4B', '1A', 'GA'].map((w) => `<li>${face(LEAD[w])}<span class="two"><b>${LEAD[w]}</b><small>${wname(w)}</small></span></li>`).join('')}</ul>`}</aside></div>`;
+}
+function vCall() {
+  const i = S.inc, sent = i.at.staff, on = S.call.filter((c) => c.on), jobs = [...new Set(CALL.map((c) => c.job))], ok = jobs.every((j) => on.filter((c) => c.job === j).length >= S.call.find((c) => c.job === j).need), yes = S.call.filter((c) => c.st === 'yes').length;
+  const r = (c) => { const tired = c.ans < 0, state = c.st === 'ring' ? '<span class="text-working">Calling</span>' : c.st === 'yes' ? `<span class="chip ok">${ic('check')}${S.t >= sent + c.min ? 'Here' : tm(sent + c.min)}</span>` : c.st === 'no' ? '<span class="chip q">Can’t come</span>' : ''; const inner = `<span class="two grow"><b>${c.n}</b><small>${tired ? 'Worked last night, must rest' : c.sub ? `Instead of ${c.sub}` : `${c.min} min away`}</small></span>`;
+    return `<li data-k="${c.n}">${sent || i.calling ? `${face(c.n)}${inner}${state}` : tired ? `${face(c.n)}<span class="faint grow">${inner}</span>${ic('lock', 'faint')}` : `${face(c.n)}<button class="hit two grow" role="checkbox" aria-checked="${c.on}" data-do="person:${c.n}"><b>${c.n}</b><small>${c.min} min away</small></button><span class="tick ${c.on ? 'on' : ''}">${ic('check')}</span>`}</li>`; };
+  return `<div class="head"><div><h1 tabindex="-1">${sent ? `<span class="num" data-n="yes">${yes}</span> people are coming` : i.calling ? 'Calling 8 people' : 'Call in 8 people'}</h1></div>${sent ? `<div class="acts"><button class="btn" data-do="callview">All shifts</button></div>` : ''}</div>
+  <div class="cols">${jobs.map((j) => { const l = S.call.filter((c) => c.job === j), k = l.filter((c) => c.on && c.st !== 'no').length; return `<section><h2>${j}${l[0].need > 1 ? 's' : ''} <span class="faint num" style="font-weight:500">${k} of ${l[0].need}</span></h2><ul class="rows" style="margin-top:4px">${l.filter((c) => !(sent || i.calling) || c.on || c.st).map(r).join('')}</ul></section>`; }).join('')}</div>
+  ${sent ? '' : `<div class="bar"><span class="num">${ok ? `Everyone within ${Math.max(...on.map((c) => c.min))} min` : 'Some places are still empty'}</span>${can('call') ? `<button class="btn go ${i.calling ? 'busy' : ''}" data-do="call" ${on.length ? '' : 'disabled'}>Call ${on.length} people</button>` : `<button class="btn locked" disabled>${ic('lock')}Only bed managers</button>`}</div>`}`;
+}
+
+/* handover */
+function hoItems() {
+  const i = S.inc, L = [], bus = i ? hurt() : [];
+  if (i) { L.push(['h1', 'heart', 'Rosa Timmer', `${bedName(trip(bus[0]).bed)}. Out of surgery at ${tm(trip(bus[0]).w.at(-1)[0] - 5)}. Check for bleeding every hour.`, '#/patients/i1'], ['h2', 'scan', 'Marek Toll', 'Was the unknown man. Second head scan at 23:00.', '#/patients/i2'], ['h3', 'people', 'Unknown woman, about 25', 'Still no name. Police call back at 22:00.', '#/patients/i11']);
+    const mv = S.cases.filter((c) => c.was && c.day === 'wed'); if (mv.length) L.push(['h4', 'lamp', `${plural(mv.length, 'operation')} moved to Wednesday`, mv.map((c) => `${c.p} ${tm(c.at)}`).join(', '), '#/rooms']); }
+  const sh = WARDS.filter((w) => gapOf(w.id, 'night')); if (sh.length) L.push(['h5', 'staff', `${sh.map((w) => w.id).join(' and ')} ${sh.length === 1 ? 'is' : 'are'} one nurse short`, 'Edie Blanchard can be asked until 22:00.', '#/staff']);
+  if (!i) L.push(['h6', 'bed', `${count('c')} beds in cleaning`, 'All ready before 16:00.', '#/wards']);
+  return [...L, ...S.ho.extra.map((t, k) => ['x' + k, 'pencil', t, 'Added by Ines Marlow', null])];
+}
+function vHandover() {
+  const it = hoItems(), left = it.filter((x) => !S.ho.got[x[0]]).length, ready = S.t >= 1260, done = S.ho.done;
+  const kinds = [['Intensive care', ['1A', '1B']], ['Surgery', ['4A', '4B', '4C']], ['Medicine', ['6A', '6B', '6C', '5A', '5B', '5C']], ['Assessment', ['GA', 'GB']]];
+  return `<div class="head"><div><h1 tabindex="-1">${done ? 'Karim Odell has the shift' : ready ? 'Hand over to Karim' : 'Tonight’s handover so far'}</h1>${done ? '<p class="num">Since 21:04</p>' : ''}</div><div class="acts">${reqTabs(2)}</div></div>
+  <div class="split"><div><ul class="rows">${it.map(([k, i, t, s, h]) => { const g = S.ho.got[k]; return `<li data-k="${k}" style="min-height:64px"><span class="ink-ic">${ic(i)}</span><span class="two grow"><b>${h ? `<a href="${h}">${t}</a>` : t}</b><small>${s}</small></span>${ready ? (g || done ? `<span class="chip ok">${ic('check')}Karim</span>` : `<button class="btn over" data-do="got:${k}">Got it</button>`) : ''}</li>`; }).join('')}</ul>${done ? '' : `<form data-form="hoadd" style="margin-top:14px"><input class="field" name="text" placeholder="Add something for the night" aria-label="Add something for the night"></form>`}</div>
+  <aside class="panel"><h2>Beds free ${ready ? 'tonight' : 'now'}</h2><dl class="facts" style="margin-bottom:0">${kinds.map(([n, ws]) => { const f = count('f', ws.flatMap(bedsOf)); return `<dt>${n}</dt><dd class="num ${f ? 'grn' : ''}"><b>${f || '—'}</b></dd>`; }).join('')}</dl><div class="grp"><h2>On tonight</h2><ul class="rows" style="margin-top:4px">${[['Karim Odell', 'Bed manager'], ['Dr Mirela Koh', 'Surgeon'], ['Bea Collin', 'Porters']].map(([n, r]) => `<li>${face(n)}<span class="two"><b>${n}</b><small>${r}</small></span></li>`).join('')}</ul></div></aside></div>
+  ${ready && !done ? `<div class="bar"><span>${left ? `Karim reads each one back, ${left} left` : 'Karim has read everything'}</span><button class="btn go" data-do="takeover" ${left ? 'disabled' : ''}>Take over the shift</button></div>` : ''}`;
+}
+
+/* looking back */
+const LONG = { mon: [['Bertil Oakes', 312, 'No free bed in Medicine', 'bed'], ['Nora Selby', 275, 'Bed not clean', 'clean'], ['Ulla Garrick', 262, 'No porter', 'swap'], ['Anton Vance', 248, 'No free bed in Heart', 'bed']], sun: [['Gwen Calder', 95, 'Bed not clean', 'clean'], ['Rufus Dahl', 70, 'No porter', 'swap']], sat: [['Mabel Heald', 118, 'No free bed in Bones', 'bed'], ['Silas Kirby', 104, 'Bed not clean', 'clean']] };
+const DAYS = { sat: ['Sat', 'Nobody waited over 2 hours', 14], sun: ['Sun', 'A quiet day', 21], mon: ['Mon', '4 people waited over 4 hours', 11] };
+function vLook() {
+  const past = S.t > 1440, d = S.lookDay === 'tue' && !past ? 'mon' : S.lookDay, tabs = seg([...Object.entries(DAYS).map(([k, v]) => [v[0], d === k, 'day:' + k]), ['Tue', d === 'tue', past ? 'day:tue' : 'locked']]);
+  if (d !== 'tue' || !S.inc) return `<div class="head"><div><h1 tabindex="-1">${DAYS[d === 'tue' ? 'mon' : d][1]}</h1></div><div class="acts">${tabs}</div></div><h2 style="margin:4px 0 18px">Free beds through the day</h2>${dayChart(d)}<h2 style="margin:34px 0 6px">Longest waits for a bed</h2><ul class="rows">${LONG[d === 'tue' ? 'mon' : d].map(([n, m, w, c]) => `<li data-k="${n}"><span class="ink-ic">${ic(c)}</span><span class="grow"><b>${n}</b></span><span class="soft col">${w}</span><span class="end num ${m > 240 ? 'red' : 'soft'}">${dur(m)}</span></li>`).join('')}</ul>`;
+  const ps = hurt().map((p) => ({ p, t: trip(p) })), slow = [...ps].sort((a, b) => (b.t.placed - b.p.arr) - (a.t.placed - a.p.arr))[0], last = Math.max(...ps.map((x) => x.t.placed)), quick = ps.filter((x) => x.t.placed - x.p.arr <= 30).length;
+  const A = 860, C = 852, Z = Math.max(930, last + 24), x = (t) => Math.max(0, Math.min(100, ((t - A) / (Z - A)) * 100)), at = S.inc.at, i = S.inc;
+  const goals = [['bed', 'Beds', at.beds - C, 10], ['lamp', 'Rooms', at.rooms - C, 10], ['staff', 'Staff', at.staff - C, 15], ['people', 'Families', at.families - C, 30], ['clean', 'Cleaning', Math.max(...gotList().map((g) => g.o.real)) - C, 35]], top = Math.max(...goals.map((g) => g[2])) * 1.05;
+  const lost = {}; for (const { t } of ps) if (t.why) lost[t.why] = (lost[t.why] || 0) + t.waited;
+  const CH = { 'Bed not clean': ['clean', 'Call cleaners with the first alarm', 'Olga Brandt'], 'Bed still taken': ['home', 'Ask wards at noon who could leave early', 'Paula Stern'], 'No nurse for the bed': ['staff', 'Keep one more nurse on call', 'Signe Aldous'], 'Room still in use': ['lamp', 'Keep one operating room open after 14:00', 'Dr Lindqvist'] };
+  const chg = [...Object.entries(lost).sort((a, b) => b[1] - a[1]).map(([w, m]) => [w, ...CH[w], `${m} min lost`]), ['name', 'people', 'Ask for names in the ambulance', 'Priya Nolan', '1 family told 3 h late']], on = chg.filter((c) => S.chg[c[0]] !== false);
+  if (S.chg.done) return `<div class="head"><div><h1 tabindex="-1">${plural(on.length, 'change')} in the plan</h1></div><div class="acts"><button class="btn" data-do="reopen">Back to the day</button></div></div><div class="split"><ul class="rows">${on.map((c, k) => `<li data-k="${c[0]}"><span class="tick done">${ic('check')}</span><span class="two grow"><b>${c[2]}</b><small>${c[3]}, by ${['Friday', 'next Tuesday', 'next Friday', 'next Friday'][k]}</small></span><button class="btn" data-do="remind:${c[0]}" ${S.more['rm' + c[0]] ? 'disabled' : ''}>${S.more['rm' + c[0]] ? 'Told' : 'Tell now'}</button></li>`).join('')}</ul><aside class="panel"><h2 style="margin-bottom:10px">The plan now</h2><ul class="rows">${STEPS.map(([k, l, c]) => { const nw = on.filter((o) => ({ beds: ['Bed not clean', 'Bed still taken'], rooms: ['Room still in use'], staff: ['No nurse for the bed'], families: ['name'] }[k] || []).includes(o[0])).length; return `<li style="min-height:42px">${ic(c)}<span class="grow">${l}</span>${nw ? `<span class="chip ok">${nw} new</span>` : ''}</li>`; }).join('')}</ul><div style="display:flex;align-items:center;gap:10px;margin-top:16px"><span class="grow">Look again in 4 weeks</span><button class="sw" role="switch" aria-checked="${S.more.again !== false}" aria-label="Look again in 4 weeks" data-do="again"></button></div></aside></div>`;
+  return `<div class="head"><div><h1 tabindex="-1">${quick} of 11 had a place within 30 minutes</h1><p>${pname(slow.p).replace('Unknown', 'The unknown')} waited longest: ${slow.t.placed - slow.p.arr} minutes</p></div><div class="acts">${tabs}<button class="btn icon" data-do="copy" aria-label="Copy link" title="Copy link">${ic(S.copied ? 'check' : 'link')}</button><button class="btn icon" data-do="download" aria-label="Download" title="Download">${ic('load')}</button></div></div>
+  <div class="split"><div><div class="lb" data-lb="${A},${Z}" title="Click to add a note">
+  ${ps.map(({ p, t }) => { const w0 = t.placed - t.waited; return `<div class="lrow"><span>${disc(p)}<span class="cut">${pname(p)}</span></span><div class="ltrack"><i style="left:${x(p.arr)}%;width:${x(w0) - x(p.arr)}%"></i>${t.waited ? `<i class="wait" style="left:${x(w0)}%;width:${x(t.placed) - x(w0)}%" title="${t.why}, ${t.waited} min"></i>` : ''}<em style="left:${x(t.placed)}%" class="num">${t.placed - p.arr} min${t.waited ? `<span class="hide-s">, ${t.why.toLowerCase()}</span>` : ''}</em></div></div>`; }).join('')}
+  <div class="lax num">${[870, 885, 900, 915, 930, 945].filter((t) => t <= Z - 6).map((t) => `<span style="left:${x(t)}%">${tm(t)}</span>`).join('')}</div>
+  <div class="lbo" style="position:absolute;right:0;top:0;bottom:0;pointer-events:none" class="pins">${S.notes.map((n) => `<span class="pinl" style="left:${x(n.t)}%"></span>`).join('')}${S.note ? `<span class="pinl" style="left:${x(S.note.t)}%"></span>` : ''}</div>
+  ${S.note ? `<form class="note" data-form="lnote" style="left:${Math.min(68, x(S.note.t) * .8 + 12)}%;top:60px"><button type="button" class="cross" data-do="close" aria-label="Close note">${ic('x')}</button><textarea name="text" placeholder="What happened at ${tm(S.note.t)}?" aria-label="Note"></textarea><button class="btn go">Save</button></form>` : ''}</div>
+  <p class="soft sm" style="display:flex;gap:18px;margin:14px 0 0;flex-wrap:wrap"><span><i class="bd t" style="display:inline-block;width:18px;height:8px;border-radius:4px"></i> Being treated</span><span><i class="bd k" style="display:inline-block;width:18px;height:8px;border-radius:4px"></i> Waiting</span><span class="faint"><span><span class="hide-s">Click</span><span class="only-s">Tap</span> the picture to add a note</span></span></p>
+  ${S.notes.length ? `<ul class="rows" style="margin-top:12px">${S.notes.map((n, k) => `<li data-k="n${n.id}"><span class="num soft">${tm(n.t)}</span><span class="grow">${n.text}</span>${menu('More', [['trash', 'Delete', 'delnote:' + n.id, 'del']])}</li>`).join('')}</ul>` : ''}</div>
+  <aside class="panel"><h2 style="margin-bottom:8px">Minutes after the alarm</h2>${goals.map(([c, l, v, g]) => `<div class="goal">${ic(c)}<span>${l}</span><span class="t" title="Goal ${g} min"><i style="width:${(v / top) * 100}%"></i><u style="left:${(g / top) * 100}%"></u></span><span class="num" style="text-align:right">${v <= g ? `<span class="soft">${v}</span>` : `<b>${v}</b>`}</span></div>`).join('')}<p class="soft sm" style="margin-top:10px;display:flex;align-items:center;gap:8px"><i style="width:2px;height:14px;background:var(--green);border-radius:1px"></i>Goal</p></aside></div>
+  <section class="grp" style="margin-top:36px"><h2 style="margin-bottom:12px">What to change</h2><div class="chg">${chg.map(([k, c, t, who, ev]) => `<button class="opt" role="checkbox" aria-checked="${S.chg[k] !== false}" data-do="chg:${k}"><span style="display:flex;justify-content:space-between;width:100%">${ic(c)}<span class="tick">${ic('check')}</span></span><span class="two"><b>${t}</b><small>${ev}</small></span><span style="display:flex;gap:8px;align-items:center;margin-top:auto" class="sm soft">${face(who, 22)}${who}</span></button>`).join('')}</div></section>
+  <div class="bar"><span>${plural(on.length, 'change')} to the accident plan</span><button class="btn go" data-do="change" ${on.length ? '' : 'disabled'}>Change the plan</button></div>`;
+}
+function dayChart(d) {
+  const base = (DAYS[d] || DAYS.mon)[2], v = Array.from({ length: 25 }, (_, h) => Math.max(1, Math.round(base + 8 * Math.sin((h - 9) / 3.6) + (hash(d + h) % 4)))), W = 1100, H = 280, mx = 36, X = (h) => 34 + (h / 24) * (W - 44), Y = (n) => H - 28 - (n / mx) * (H - 50), low = v.indexOf(Math.min(...v)), low2 = Math.min(...v.filter((_, h) => h % 2 === 0));
+  if (phone()) return `<div style="display:grid;gap:5px">${v.map((n, h) => (h % 2 ? '' : `<div style="display:grid;grid-template-columns:48px 1fr;align-items:center;height:22px" class="num sm"><span class="faint">${tm(h * 60 % 1440)}</span><span style="display:flex;align-items:center;gap:8px"><i style="height:14px;border-radius:7px;width:${n / mx * 85}%;background:var(${n === low2 ? '--ink' : '--taken'})"></i>${n}</span></div>`)).join('')}</div>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Free beds by hour">${[0, 10, 20, 30].map((n) => `<line x1="34" x2="${W - 10}" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--hair)"/><text x="0" y="${Y(n) + 4}">${n}</text>`).join('')}<path d="M${v.map((n, h) => `${X(h)} ${Y(n)}`).join('L')}L${X(24)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="var(--plate)"/><path d="M${v.map((n, h) => `${X(h)} ${Y(n)}`).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>${[0, 6, 12, 18, 24].map((h) => `<text x="${X(h)}" y="${H - 6}" text-anchor="${h === 24 ? 'end' : h ? 'middle' : 'start'}">${tm(h * 60 % 1440)}</text>`).join('')}<circle cx="${X(low)}" cy="${Y(v[low])}" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text x="${X(low)}" y="${Y(v[low]) - 14}" text-anchor="${low < 2 ? 'start' : 'middle'}" style="fill:var(--ink);font-weight:600">${v[low]} at ${tm(low * 60 % 1440)}</text>${v.map((n, h) => `<rect x="${X(h) - 20}" y="0" width="42" height="${H - 28}" fill="transparent"><title>${n} free at ${tm(h * 60 % 1440)}</title></rect>`).join('')}</svg>`;
+}
+
+/* people and access */
+function vAccess(tab = 'people') {
+  const T = seg([['People', tab === 'people', '#/access', ''], ['Roles', tab === 'roles', '#/access/roles'], ['Who looked', tab === 'log', '#/access/log']]);
+  if (tab === 'roles') return `<div class="head"><div><h1 tabindex="-1">What each role can do</h1></div><div class="acts">${T}</div></div><table class="mx"><thead><tr><th></th>${Object.entries(ROLES).map(([k, r]) => `<th scope="col">${RN[k]}<br><span class="faint num" style="font-weight:400">${plural({ beds: 4, nurse: 66, surgeon: 31, porter: 24 }[k], 'person').replace('persons', 'people')}</span></th>`).join('')}</tr></thead><tbody>${ABIL.map(([k, l, c]) => `<tr><td>${ic(c, 'faint')}${l}</td>${Object.keys(ROLES).map((r) => { const own = r === 'beds' && k === 'access'; return `<td><button class="sw" role="switch" aria-checked="${S.can[k].has(r)}" aria-label="${RN[r]}: ${l}" data-do="can:${k}:${r}" ${own ? 'disabled title="Someone must keep this"' : ''}></button></td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+  if (tab === 'log') { const L = [['Femi Laurent', 'Nadia Quill', 'Ward 6A', 1], ['Priya Nolan', 'Lotte Ferris', 'Assessment'], ['Dr Amara Lindqvist', 'Rosa Timmer', 'Operating rooms'], ['Signe Aldous', 'Leon Abara', 'Intensive care']], base = [['Karl Ostby', 'Agnes Cole', 'Short stay', 1], ['Tomas Reade', 'Ada Fenwick', 'Ward 4B'], ['Lena Fisk', 'Edwin Sorrel', 'Ward 6B'], ['Dr Mirela Koh', 'Rolf Emmer', 'Operating rooms'], ['Hanna Wirth', 'Tobias Selby', 'Ward 4A']], list = S.inc && S.t >= 890 ? [...L, ...base] : base, odd = list.filter((x) => x[3] && !S.more['ok' + x[0]]);
+    return `<div class="head"><div><h1 tabindex="-1">${odd.length ? `${plural(odd.length, 'page view')} to check` : 'Nothing to check'}</h1></div><div class="acts">${T}</div></div><ul class="rows">${[...odd, ...list.filter((x) => !odd.includes(x))].map((x) => { const [n, p, at, bad] = x, o = odd.includes(x); return `<li data-k="${n}">${face(n)}<span class="two grow"><b>${n}</b><small>${at}</small></span><span class="two col"><span>${p}</span><small class="num">${tm(Math.min(S.t, 1230) - 4 - list.indexOf(x) * 7)}</small>${o ? '<small class="only-s">Not their patient</small>' : ''}</span><span class="end" style="display:flex;gap:10px;justify-content:flex-end;align-items:center">${o ? `<span class="chip hide-s">Not their patient</span><button class="btn" data-do="okay:${n}">Ask why</button>` : bad ? '<span class="soft">Asked</span>' : ''}</span></li>`; }).join('')}</ul>`; }
+  return `<div class="head"><div><h1 tabindex="-1">${S.asks.length ? `${S.asks.length} ${S.asks.length === 1 ? 'person asks' : 'people ask'} for more access` : '125 people have access'}</h1></div><div class="acts">${T}<button class="btn ${S.more.addp || S.asks.length ? '' : 'go'}" data-do="more:addp">${ic(S.more.addp ? 'x' : 'plus')}<span class="long">${S.more.addp ? 'Close' : 'Add a person'}</span></button></div></div>
+  ${S.more.addp ? `<form class="plate" data-form="addp" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px"><input class="field" name="text" style="flex:1;min-width:200px;width:auto" placeholder="Name" aria-label="Name"><select class="field" name="role" style="width:200px" aria-label="Role">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${RN[k]}</option>`).join('')}</select><button class="btn go" style="height:40px">Add</button></form>` : ''}
+  ${S.asks.length ? `<section class="grp"><ul class="rows">${S.asks.map((a, k) => `<li data-k="ask${k}">${face(a.n)}<span class="grow"><b style="font-weight:550">${a.text}</b></span><button class="btn go" data-do="allow:${k}">Allow</button><button class="btn" data-do="deny:${k}">No</button></li>`).join('')}</ul></section>` : ''}
+  <section class="grp">${S.asks.length ? '<h2>Everyone<span class="n">125</span></h2>' : ''}<ul class="rows">${more('team', S.team, 8, (t) => `<li data-k="${t.n}">${face(t.n)}<span class="two grow"><b>${t.n}</b><small>${RN[t.role]}</small></span><span class="soft hide-s col">${t.at}</span><span class="soft hide-s end">${t.seen}</span>${t.n === me().n ? '<span style="width:32px"></span>' : menu('More for ' + t.n, [...Object.entries(ROLES).filter(([k]) => k !== t.role).map(([k, r]) => [RI[k], `Make ${RN[k].toLowerCase()}`, `setrole:${t.n}:${k}`]), ['trash', 'Remove access', 'rmp:' + t.n, 'del']])}</li>`)}</ul></section>`;
+}
+
+/* the porter's phone: one job at a time */
+const LVL = (p) => (p === 'Way out' ? ['Level G', 'Main door'] : p === 'X-ray' || p === 'Lab' ? ['Level G', p] : p === 'Heart scan' ? ['Level 5', p] : S.beds[p] ? [`Level ${WARD[S.beds[p].w].floor}`, bedName(p)] : [`Level ${WARD[p]?.floor ?? 'G'}`, WARD[p] ? wname(p) : p]);
+function vJobs() {
+  const mine = S.moves.filter((m) => m.by === 'Jonah Pell' && m.s !== 'done' && m.s !== 'new').sort((a, b) => (b.s === 'ok' || b.s === 'going') - (a.s === 'ok' || a.s === 'going') || !!b.inc - !!a.inc || a.at - b.at), j = mine[0], done = S.moves.filter((m) => m.by === 'Jonah Pell' && m.s === 'done').length;
+  if (!j) return `<div class="job"><h1 tabindex="-1">No job right now</h1><p class="soft">Your phone buzzes when there is one.</p></div>`;
+  const p = S.pts[j.p], a = LVL(j.from), b = LVL(j.to), kit = { chair: ['chair', 'Bring a wheelchair'], bed: ['bed', 'Moves in the bed'], tube: ['tube', 'Take the cool box'] }[j.kit], [act, lab] = { sent: ['accept', 'Accept'], ok: ['picked', `I have ${p ? p.n.split(' ')[0] : 'them'}`], going: ['arrived', 'Arrived'] }[j.s];
+  return `<div class="split"><div class="job" data-k="${j.id}"><div>${j.inc ? `<span class="chip" style="margin-bottom:12px">${ic('ambulance')}First, for the bus accident</span>` : ''}<h1 tabindex="-1">${p ? p.n : j.what}</h1><p class="soft" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:15px">${ic(kit[0])}${kit[1]}</p></div>
+  <ol class="route"><li class="${j.s === 'going' ? '' : 'on'}"><span class="stop">${ic(j.s === 'going' ? 'check' : 'pin')}</span><b>${a[1]}</b><span class="soft">${a[0]}</span></li>${a[0] !== b[0] ? `<li><span class="stop">${ic('lift')}</span><b>Lift B</b><span class="soft">${a[0]} to ${b[0].replace('Level ', '')}</span></li>` : ''}<li class="${j.s === 'going' ? 'on' : ''}"><span class="stop">${ic(j.to === 'Way out' ? 'home' : 'pin')}</span><b>${b[1]}</b><span class="soft">${b[0]}</span></li></ol>
+  <div class="thumb"><button class="btn go" data-do="job:${j.id}:${act}">${lab}</button>${menu('Something is wrong', [['clock', 'Start 10 min later', `joblate:${j.id}`], ['swap', 'Give to another porter', `jobgive:${j.id}`], ['phone', 'Call the ward', 'callward']], phone() ? 'up right' : '')}</div></div>
+  <aside class="panel"><h2>${mine.length > 1 ? 'After this' : 'Nothing after this'}</h2><ul class="rows">${mine.slice(1).map((m) => `<li data-k="${m.id}"><span class="ink-ic">${ic(m.kit)}</span><span class="two grow"><b>${S.pts[m.p]?.n || m.what}</b><small>${LVL(m.from)[1]} to ${LVL(m.to)[1]}</small></span><span class="num soft">${tm(m.at)}</span></li>`).join('')}</ul>${done ? `<p class="soft sm" style="margin-top:12px">${plural(done, 'job')} done today</p>` : ''}</aside></div>`;
+}
+
+const act = {
+  jump(m) { const role = S.role; jump(+m); if (+m === 3 || +m === 4) S.role = 'beds'; go(S.role === 'beds' || +m === 1 && role !== 'porter' ? LAND[+m] : me().home); },
+  open() { openPlan(); }, show(k) { S.show = S.show === k ? '' : k; }, more(k) { S.more[k] = !S.more[k]; },
+  role(k) { S.role = k; S.sel = null; S.rcase = null; go(me().home); }, theme(k) { k ? (document.documentElement.dataset.theme = k) : delete document.documentElement.dataset.theme; },
+  todo(k, v) { S.more[k] = !!v; }, sheet(k) { S.sel = S.sel === k ? null : k; }, close() { S.sel = null; S.rcase = null; S.note = null; },
+  ask(a) { S.asks.push({ n: me().n, want: a, role: S.role, text: `${me().n} wants to open ${NAV.find((x) => x[3] === a)[1].toLowerCase()}` }); toast('Ines Marlow will see it'); },
+  /* the plan */
+  opt(k) { const o = S.inc.opts; o.has(k) ? o.delete(k) : o.add(k); },
+  hold() { holdBeds(); const n = stepNum('beds')[0]; go('#/now'); toast(`${n} beds kept`); },
+  room(r) { const l = S.inc.rooms; r = +r; if (l.includes(r)) l.splice(l.indexOf(r), 1); else { l.push(r); if (l.length > 2) l.shift(); } l.sort((a, b) => a - b); },
+  async freerooms() { const i = S.inc; if (i.asking) return; if (!can('free')) { i.asking = true; render(); await wait(1400); i.asking = false; if (S.inc !== i) return; } const n = i.rooms.flatMap(mustMove).length; freeRooms(); if (S.role === 'beds') go('#/now'); toast(`${can('free') ? '' : 'Dr Lindqvist agreed. '}Rooms ${i.rooms.join(' and ')} are free, ${plural(n, 'operation')} moved`); },
+  person(n) { const c = S.call.find((x) => x.n === n); c.on = !c.on; },
+  async call() { const i = S.inc; if (i.calling) return; i.calling = true; const l = S.call.filter((c) => c.on); l.forEach((c) => { c.st = 'ring'; }); render(); for (const c of [...l].sort((a, b) => a.min - b.min)) { await wait(260); if (S.inc !== i) return; if (c.st === 'ring') c.st = c.ans ? 'yes' : 'no'; render(); } await wait(300); i.calling = false; callIn(); const sub = S.call.find((c) => c.sub); toast(sub ? `${sub.sub} can’t come, ${sub.n} will` : 'Everyone said yes'); render(); },
+  callview() { S.more.shifts = !S.more.shifts; }, moves() { sendMoves(); go('#/now'); toast(`${incMoves().length} moves sent`); }, porter(id, n) { S.moves.find((m) => m.id === id).by = n; },
+  place(k) { S.inc.place = k; }, families() { tellFamilies(); toast('9 families told'); }, police(id) { S.pts[id].asked = true; toast('The police are asking'); },
+  /* wards */
+  wf(k) { S.wfilter = k; }, bed(id) { S.sel = S.sel === id ? null : id; },
+  pickbed(p, b) { S.more['g' + p] = b; }, give(p, b) { giveBed(p, b); S.sel = null; },
+  gone(id) { const b = S.beds[id], was = { s: b.s, p: b.p, at: b.at }, p = S.pts[b.p]; b.s = b.held ? 'f' : 'c'; b.at = S.t + 40; b.p = null; p.left = 'Went home'; delete p.bed; S.sel = null; toast(`${p.n} went home, cleaning is on the way`, () => { Object.assign(b, was); delete p.left; p.bed = id; }); },
+  ready(id) { const b = S.beds[id], p = S.pts[b.p]; b.s = 'h'; p.ready = true; p.home = S.t; toast(`${p.n} can go home`, () => { b.s = 't'; delete p.ready; p.home = 0; }); },
+  clean(id) { const b = S.beds[id]; b.s = 'f'; toast(`${bedName(id)} is free`, () => { b.s = 'c'; }); }, shut(id) { const b = S.beds[id]; b.s = 'x'; b.reason = 'Closed by ' + me().n; toast(`${bedName(id)} is closed`, () => { b.s = 'f'; }); }, openbed(id) { const b = S.beds[id]; b.s = 'f'; toast(`${bedName(id)} is open`, () => { b.s = 'x'; }); },
+  release(id) { const b = S.beds[id], h = b.held, g = S.inc.got[h]; delete b.held; S.inc.got[h] = null; S.sel = null; toast(`${bedName(id)} is no longer kept`, () => { b.held = h; S.inc.got[h] = g; }); },
+  /* rooms */
+  rday(k) { S.roomDay = k; S.rcase = null; }, rby(k) { S.roomBy = k; }, case(id) { S.rcase = S.rcase === id ? null : id; },
+  movecase(id, day, room, at) { putCase(S.cases.find((c) => c.id === id), day, +room, +at); },
+  addcase() { const c = { id: 'new' + S.cases.length, day: S.roomDay, len: 60, p: 'New patient', op: 'Hernia repair', doc: 'Dr Lindqvist', at: 0, room: 0 }, g = slotAfter({ ...c, day: '' }, null) || gap(60); Object.assign(c, g); S.cases.push(c); S.roomDay = c.day; S.rcase = c.id; toast(`Room ${c.room}, ${tm(c.at)}`, () => { S.cases = S.cases.filter((x) => x !== c); S.rcase = null; }); },
+  /* staff */
+  shift(k) { S.shift = k; }, short(w) { S.staffSel = w; }, cover(w, n) { const k = w + S.shift; (S.cover[k] ||= []).push(n); toast(`${n} goes to ${wname(w)}`, () => { S.cover[k] = S.cover[k].filter((x) => x !== n); }); },
+  /* requests */
+  nreq() { S.nreq = S.nreq ? null : { k: 'clean' }; }, nkind(k) { S.nreq.k = k; }, nudge(id) { S.reqs.find((r) => r.id === id).nudged = true; },
+  answer(id, k) { const r = S.reqs.find((x) => x.id === id), was = { ...r }; r.done = r.a[+k]; r.doneBy = me().n; let undo = () => {}; if (r.bed && k === '1') { const b = S.beds[r.bed], s = b.s; b.s = 'x'; b.reason = 'Call button is broken'; undo = () => { b.s = s; }; } if (r.caseP && k === '0') { const c = S.cases.find((x) => x.p === r.caseP), o = { day: c.day, room: c.room, at: c.at }; Object.assign(c, gap(c.len, c.id), { was: o }); undo = () => { Object.assign(c, o); delete c.was; }; } delete S.more['q' + id]; toast(`${r.from}: ${r.done}`, () => { undo(); delete r.done; Object.assign(r, was); }); },
+  got(k) { S.ho.got[k] = true; }, takeover() { takeOver(); go('#/now'); toast('Karim Odell has the shift'); },
+  /* looking back */
+  day(k) { S.lookDay = k; }, chg(k) { S.chg[k] = S.chg[k] === false; }, change() { S.chg.done = true; scrollTo(0, 0); }, reopen() { S.chg.done = false; }, remind(k) { S.more['rm' + k] = true; }, again() { S.more.again = S.more.again === false; },
+  delnote(id) { const was = S.notes; S.notes = S.notes.filter((n) => n.id !== +id); toast('Note deleted', () => { S.notes = was; }); },
+  copy() { navigator.clipboard?.writeText(location.href).catch(() => {}); S.copied = true; toast('Link copied'); setTimeout(() => { S.copied = false; render(); }, 1500); },
+  download() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['name,arrived,placed,waited,why\n' + hurt().map((p) => { const t = trip(p); return [pname(p), tm(p.arr), tm(t.placed), t.placed - p.arr, t.why].join(','); }).join('\n')], { type: 'text/csv' })); a.download = 'tuesday-bus-accident.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
+  askporter(id) { const p = S.pts[id]; S.moves.push({ id: 'u' + S.moves.length, p: id, from: p.bed || trip(p).bed || 'GA-1', to: 'X-ray', kit: 'chair', by: 'Mira Stoll', s: 'sent', at: S.t + 5 }); toast('Mira Stoll is coming', () => S.moves.pop()); },
+  famnote(id) { toast('The family gets a message to call the ward'); },
+  /* access */
+  can(a, r) { const s = S.can[a], had = s.has(r), flip_ = () => (s.has(r) ? s.delete(r) : s.add(r)); flip_(); toast(`${RNS[r]} ${had ? 'can’t' : 'can now'} ${ABIL.find((x) => x[0] === a)[1].toLowerCase()}`, flip_); },
+  setrole(n, k) { const t = S.team.find((x) => x.n === n), was = t.role; t.role = k; toast(`${n} is now a ${RN[k].toLowerCase()}`, () => { t.role = was; }); }, rmp(n) { const was = S.team; S.team = S.team.filter((x) => x.n !== n); toast(`${n} no longer has access`, () => { S.team = was; }); },
+  allow(k) { const a = S.asks.splice(+k, 1)[0], had = S.can[a.want].has(a.role); S.can[a.want].add(a.role); toast(`${RNS[a.role]} can now do it`, () => { S.asks.splice(+k, 0, a); if (!had) S.can[a.want].delete(a.role); }); }, deny(k) { const a = S.asks.splice(+k, 1)[0]; toast(`${a.n} was told no`, () => S.asks.splice(+k, 0, a)); }, okay(n) { S.more['ok' + n] = true; toast(`${n} was asked why`); },
+  /* porter */
+  job(id, s) { const m = S.moves.find((x) => x.id === id); m.s = { accept: 'ok', picked: 'going', arrived: 'done' }[s]; if (s === 'arrived') { m.at = S.t - 14; const b = S.beds[m.from]; if (m.to === 'Way out' && b?.p === m.p) { const p = S.pts[m.p]; p.left = 'Went home'; b.p = null; b.s = b.held ? 'f' : 'c'; } toast('Thank you. Next one.'); } scrollTo(0, 0); },
+  joblate(id) { S.moves.find((x) => x.id === id).at += 10; toast('The ward knows'); }, jobgive(id) { const m = S.moves.find((x) => x.id === id); m.by = 'Mira Stoll'; if (m.s === 'ok') m.s = 'sent'; toast('Mira Stoll has it', () => { m.by = 'Jonah Pell'; }); }, callward() { toast('Calling the ward'); },
+};
+function putCase(c, day, room, at) { if (!fits(c, day, room, at)) return toast('Another operation is there'); const was = { day: c.day, room: c.room, at: c.at, was: c.was }; Object.assign(c, { day, room, at }); S.rcase = null; toast(`${c.p}: ${day === 'tue' ? 'Tue' : 'Wed'} ${tm(at)}, room ${room}`, () => Object.assign(c, was)); render(); }
+const text = (f) => esc(f.text.value.trim()); // state holds only safe HTML, so pages can print it as it is
+const forms = {
+  nreq(f) { const w = f.w.value, k = S.nreq.k, L = { clean: ['clean', 'Cleaning', 'Olga Brandt', 'Clean '], move: ['swap', 'Porters', 'Bea Collin', 'Move '], fix: ['wrench', 'Engineers', 'Rolf Teague', 'Fix '], ask: ['msg', wname(w), LEAD[w], ''] }[k]; S.reqs.unshift({ id: 'u' + Date.now(), mine: S.role, to: L[1], from: me().r, who: L[2], at: S.t, icon: L[0], text: `${L[3]}${text(f)}${k === 'ask' ? '' : ', ' + wname(w)}` }); S.nreq = null; toast(`Sent to ${L[2]}`); },
+  pnote(f, id) { (S.pts[id].notes ||= []).unshift([text(f), `${me().n}, ${tm(S.t)}`]); }, hoadd(f) { S.ho.extra.push(text(f)); },
+  lnote(f) { S.notes.push({ id: Date.now(), t: S.note.t, text: text(f) }); S.notes.sort((a, b) => a.t - b.t); S.note = null; toast('Noted'); },
+  addp(f) { S.team.unshift({ n: f.text.value.replace(/[<>&":]/g, '').trim(), role: f.role.value, at: 'Whole hospital', seen: 'Invited' }); S.more.addp = false; toast('Invited'); },
+};
+document.addEventListener('submit', (e) => { e.preventDefault(); const f = e.target, [k, a] = f.dataset.form.split(':'), t = f.text; if (!t.value.trim()) { t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); t.placeholder = 'Write something first'; t.focus(); return; } forms[k](f, a); f.reset?.(); if (t.isConnected) t.value = ''; render(); });
+let dragged = false;
+document.addEventListener('click', (e) => {
+  if (dragged) { dragged = false; e.preventDefault(); return; }
+  const d = e.target.closest('[data-do]'), a = e.target.closest('a[href^="#/"]');
+  if (d && !(a && d.contains(a) && a !== d)) { e.preventDefault(); if (d.disabled) return; d.closest('details.menu')?.removeAttribute('open'); const [k, ...x] = d.dataset.do.split(':'); const n = draws; act[k](...x); if (draws === n) render(); return; }
+  if (a) { e.preventDefault(); const c = a.hasAttribute('data-drill') && $('.cells', a); hc.hidden = true; $('#q')?.blur(); go(a.getAttribute('href'), c); return; }
+  const lb = e.target.closest('.lb'); if (lb && !e.target.closest('.note')) { const tr = $('.lax', lb).getBoundingClientRect(), [A, Z] = lb.dataset.lb.split(',').map(Number), x = (e.clientX - tr.left) / tr.width; if (x >= 0) { S.note = { t: Math.round(A + Math.min(1, x) * (Z - A)) }; render(); $('.note textarea').focus(); } }
+});
+document.addEventListener('pointerdown', (e) => {
+  $$('details.menu[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
+  if (S.q && !e.target.closest('.find')) { S.q = ''; render(); }
+  // Drag an operation to another time or room
+  const c = e.target.closest('.case[data-c]'), k = c && S.cases.find((x) => x.id === c.dataset.c); if (!k || k.urgent || !can('free') || e.pointerType === 'touch' || S.roomBy !== 'room' || (k.day === 'tue' && k.at <= S.t)) return;
+  const r = c.getBoundingClientRect(), lane = c.parentElement.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, min = 780 / lane.width; let on = false;
+  const mv = (m) => { const dx = m.clientX - x0, dy = m.clientY - y0; if (!on && Math.hypot(dx, dy) < 5) return; on = true; c.classList.add('drag'); c.style.transform = `translate(${dx}px,${dy}px)`; };
+  const up = (m) => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!on) return; dragged = true; setTimeout(() => { dragged = false; }, 50); c.classList.remove('drag'); c.style.transform = ''; const y = r.top + r.height / 2 + m.clientY - y0, l = $$('.lane').find((q) => { const b = q.getBoundingClientRect(); return y >= b.top - 2 && y <= b.bottom + 2; }); if (l) putCase(k, k.day, +l.dataset.room, Math.round((k.at + (m.clientX - x0) * min) / 15) * 15); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; render(); } });
+addEventListener('keydown', (e) => {
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.nodeName)) { e.preventDefault(); $('#q').focus(); }
+  if (e.target.id === 'q' && S.q && /Arrow(Up|Down)|Enter/.test(e.key)) { e.preventDefault(); const l = $$('.found a'), i = l.findIndex((x) => x.classList.contains('sel')); if (e.key === 'Enter') return l[i]?.click(); l[i]?.classList.remove('sel'); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length]?.classList.add('sel'); }
+  if (e.target.matches?.('.note textarea') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); }
+  if (e.key !== 'Escape') return; hc.hidden = true; const m = $$('details.menu[open]'); if (m.length) return m.forEach((d) => { d.open = false; if (d.contains(document.activeElement)) $('summary', d).focus(); });
+  if (S.q) { S.q = ''; $('#q').value = ''; $('#q').blur(); } else act.close(); render();
+});
+addEventListener('popstate', () => { S.sel = null; S.rcase = null; S.note = null; render(); });
+addEventListener('scroll', () => { $('.top')?.classList.toggle('on', scrollY > 8); hc.hidden = true; }, { passive: true });
+let wasPhone; addEventListener('resize', () => { if (wasPhone !== phone()) { wasPhone = phone(); render(); } });
+
+/* a card on a ward, mouse only */
+let hc, hcT;
+function cardFor(id) {
+  if (id === 'OR') return `<b>Operating rooms</b><dl class="facts" style="margin:8px 0 0"><dt>Busy</dt><dd>${[...Array(12)].filter((_, k) => 'tk'.includes(roomState(k + 1))).length} of 12</dd></dl>`;
+  if (id === 'ER') return `<b>Emergency</b><dl class="facts" style="margin:8px 0 0"><dt>Waiting for a bed</dt><dd>${waiting().length || '—'}</dd>${S.inc ? `<dt>From the bus</dt><dd>${here() || '—'}</dd>` : ''}</dl>`;
+  const l = bedsOf(id); return `<div style="display:flex;gap:10px;align-items:center">${face(LEAD[id])}<span class="two"><b>${wname(id)}</b><small>${LEAD[id]}</small></span></div><dl class="facts" style="margin:10px 0 0">${['f', 'c', 'h', 'k'].filter((k) => count(k, l)).map((k) => `<dt>${SAY[k]}</dt><dd class="num">${count(k, l)}</dd>`).join('') || '<dt>Full</dt><dd></dd>'}</dl>`;
+}
+document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !matchMedia('(hover: hover)').matches) return; const t = e.target.closest('[data-hc]'); if (e.target.closest('#hc')) return clearTimeout(hcT); clearTimeout(hcT);
+  hcT = setTimeout(() => { if (!t || !t.isConnected) { hc.hidden = true; return; } hc.innerHTML = cardFor(t.dataset.hc); hc.hidden = false; const r = t.getBoundingClientRect(), h = hc.offsetHeight; hc.style.left = Math.min(innerWidth - 264, r.left) + 'px'; hc.style.top = (r.bottom + 8 + h > innerHeight ? r.top - h - 8 : r.bottom + 8) + 'px'; }, 300); });
+
+init(); hc = $('#hc'); wasPhone = phone(); render();
+// For screens.json: bring a fresh page to a moment without waiting for clicks.
+window.mock = { act: async (k, ...x) => { const r = act[k](...x); render(); await r; render(); }, at: (m, role) => { if (role) S.role = role; jump(m); render(); }, go: async (h) => { go(h); $('#toast').hidden = true; await wait(450); } };
+</script></body></html>

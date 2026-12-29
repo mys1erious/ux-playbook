@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marigold &amp; Comb — book a haircut</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf7f2;--card:#fff;--ink:#231f1a;--mute:#6d655a;--line:#e5ddd0;--accent:#9a4f12;--on:#fff;--soft:#f7ead9;
+ --s0:#f6e3c8;--s1:#d9ead9;--s2:#dfe3f6}
+@media (prefers-color-scheme:dark){:root{--bg:#161412;--card:#201d1a;--ink:#f1ece4;--mute:#aaa093;--line:#37322c;--accent:#e8a15c;--on:#1c1208;--soft:#33271b;
+ --s0:#4a3820;--s1:#23402a;--s2:#2b3355}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;max-width:1100px;margin:auto;padding:20px 16px 8px}
+h1{font:600 24px Georgia,serif;margin:0}
+h2{font-size:15px;margin:24px 0 8px}
+main{max-width:1100px;margin:auto;padding:0 16px 120px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px}
+button:hover:not(:disabled){border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button[aria-pressed=true] small{color:inherit}
+button:disabled{opacity:.4;cursor:default}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+small{display:block;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.grid button{text-align:left}
+#stylists{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px}
+.days button{flex:0 0 74px}
+.times{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
+.cols{display:grid;gap:32px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+aside{position:sticky;top:12px;align-self:start;margin-top:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-size:14px;margin:10px 0}
+input{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.err{color:var(--accent);font-weight:600;margin:8px 0}
+.daybar{display:flex;gap:8px;align-items:center;margin:16px 0;flex-wrap:wrap}
+.daybar h2{margin:0;flex:1;font-size:18px;min-width:180px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:14px}
+.stats b{display:block;font-size:22px}
+.board{display:grid;grid-template-columns:52px repeat(3,1fr);gap:0 8px}
+.board>strong{padding:0 0 8px}
+.hours,.lane{position:relative;height:620px}
+.hours span{position:absolute;font-size:12px;color:var(--mute);transform:translateY(-50%)}
+.lane{background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px calc(100% / 9));border-bottom:1px solid var(--line)}
+.appt{position:absolute;left:0;right:0;overflow:hidden;text-align:left;padding:2px 8px;min-height:0;font-size:13px;line-height:1.3;border-radius:8px;display:flex;flex-direction:column;justify-content:flex-start}
+.appt>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s0{background:var(--s0)}.s1{background:var(--s1)}.s2{background:var(--s2)}
+.list{display:none}
+.list button{display:flex;gap:12px;width:100%;text-align:left;margin-bottom:8px}
+.list b{width:48px;flex:none}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(340px,92vw);padding:20px}
+dialog::backdrop{background:#0008}
+.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+@media (max-width:760px){
+ .cols{grid-template-columns:minmax(0,1fr);gap:0}
+ aside{position:static}
+ .board{display:none}.list{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Marigold &amp; Comb</h1><small>12 Lantern Lane · Tue–Sat 09:00–18:00</small></div>
+ <nav aria-label="View">
+  <button id="tabBook" aria-pressed="true">Book</button>
+  <button id="tabSalon" aria-pressed="false">Salon day</button>
+ </nav>
+</header>
+<main>
+ <section id="book">
+  <div class="cols" id="flow">
+   <div>
+    <h2>1. Service</h2><div class="grid" id="services"></div>
+    <h2>2. Stylist</h2><div class="grid" id="stylists"></div>
+    <h2>3. Day</h2><div class="days" id="days"></div>
+    <h2>4. Time</h2><div class="times" id="times"></div>
+   </div>
+   <aside>
+    <form class="card" id="form" autocomplete="on">
+     <strong id="summary"></strong>
+     <label>Your name<input name="name" autocomplete="name" required maxlength="40"></label>
+     <label>Phone<input name="phone" type="tel" autocomplete="tel" required maxlength="20" pattern="[0-9 +()\-]{6,20}" title="At least 6 digits"></label>
+     <p class="err" id="err" role="alert" hidden></p>
+     <button class="primary" style="width:100%">Book appointment</button>
+    </form>
+   </aside>
+  </div>
+  <div class="card" id="done" hidden style="max-width:480px;margin:32px auto" tabindex="-1">
+   <h1>You're booked ✓</h1>
+   <p id="doneText"></p>
+   <div class="row"><button class="primary" id="again">Book another</button><button id="undo">Cancel this booking</button></div>
+  </div>
+ </section>
+
+ <section id="salon" hidden>
+  <div class="daybar">
+   <button id="prev" aria-label="Previous day">‹</button>
+   <button id="next" aria-label="Next day">›</button>
+   <button id="today">Today</button>
+   <h2 id="dayTitle" aria-live="polite"></h2>
+  </div>
+  <div class="stats" id="stats"></div>
+  <p id="empty"></p>
+  <div class="board" id="board"></div>
+  <div class="list" id="list"></div>
+ </section>
+</main>
+<dialog id="dlg" aria-labelledby="dlgName">
+ <h2 id="dlgName" style="margin-top:0"></h2>
+ <p id="dlgText" style="white-space:pre-line"></p>
+ <div class="row"><button id="cancel">Cancel appointment</button><button class="primary" id="close">Close</button></div>
+</dialog>
+<script>
+const SERVICES=[['Cut & finish',45,48],['Short cut',30,32],['Kids cut',30,24],['Blow-dry',45,35],['Full colour',120,95],['Root touch-up',90,68]];
+const STYLISTS=['Ines','Tomas','Priya'];
+const OPEN=540,CLOSE=1080,STEP=15,KEY='marigold-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const date=s=>new Date(s+'T12:00');
+const shift=(s,n)=>{const d=date(s);d.setDate(d.getDate()+n);return iso(d)};
+const isOpen=s=>![0,1].includes(date(s).getDay());
+const fmt=(s,o={weekday:'long',day:'numeric',month:'long'})=>date(s).toLocaleDateString('en-GB',o);
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const today=()=>iso(new Date());
+
+const free=(list,day,who,start,len)=>start>=OPEN&&start+len<=CLOSE&&!list.some(b=>b.day===day&&b.who===who&&start<b.start+b.len&&b.start<start+len);
+console.assert(free([],'d',0,540,45)&&!free([],'d',0,1050,45),'opening hours');
+console.assert(!free([{day:'d',who:0,start:600,len:60}],'d',0,630,30)&&free([{day:'d',who:0,start:600,len:60}],'d',0,660,30),'overlap');
+
+function seed(){
+ const names=['Ada Brook','Noor Vale','Ben Okafor','Lena Frost','Marco Reyes','Sofie Lund','Ravi Stone','Juno Park','Ellis Moor'];
+ const out=[];let day=today(),n=0;
+ while(!isOpen(day))day=shift(day,1);
+ [[0,540,0],[0,660,4],[0,840,1],[0,960,3],[1,570,1],[1,630,5],[1,780,0],[2,600,4],[2,900,2]].forEach(([who,start,s])=>{
+  out.push({id:'seed'+n,day,who,start,len:SERVICES[s][1],service:SERVICES[s][0],price:SERVICES[s][2],name:names[n],phone:'555 01'+(10+n)});n++});
+ return out;
+}
+function load(){
+ try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))return v}catch{}
+ const s=seed();save(s);return s;
+}
+function save(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch{return false}}
+let memory=load();
+const bookings=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))return v}catch{}return memory};
+const store=v=>{memory=v;save(v)};
+
+const sel={service:0,who:-1,day:today(),time:null};
+let view=today(),lastId=null,openId=null;
+
+const slotsFor=()=>{
+ const list=bookings(),len=SERVICES[sel.service][1],out=[];
+ for(let t=OPEN;t+len<=CLOSE;t+=STEP){
+  if(sel.day===today()&&t<=nowMin())continue;
+  const who=(sel.who<0?[0,1,2]:[sel.who]).filter(w=>free(list,sel.day,w,t,len));
+  if(who.length){
+   const load=w=>list.filter(b=>b.day===sel.day&&b.who===w).length;
+   out.push({t,who:who.sort((a,b)=>load(a)-load(b))[0]});
+  }
+ }
+ return isOpen(sel.day)?out:[];
+};
+for(let i=0;i<14&&!slotsFor().length;i++)sel.day=shift(sel.day,1);
+
+const opt=(k,v,on,html,dis)=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${on}" ${dis?'disabled':''}>${html}</button>`;
+function renderBook(){
+ const focused=document.activeElement?.dataset?.k&&[document.activeElement.dataset.k,document.activeElement.dataset.v];
+ const scroll=$('days').scrollLeft;
+ $('services').innerHTML=SERVICES.map((s,i)=>opt('service',i,sel.service===i,`${esc(s[0])}<small>${s[1]} min · €${s[2]}</small>`)).join('');
+ $('stylists').innerHTML=['Anyone',...STYLISTS].map((n,i)=>opt('who',i-1,sel.who===i-1,n)).join('');
+ $('days').innerHTML=Array.from({length:21},(_,i)=>shift(today(),i)).map(d=>opt('day',d,sel.day===d,`${fmt(d,{weekday:'short'})}<small>${isOpen(d)?fmt(d,{day:'numeric',month:'short'}):'Closed'}</small>`,!isOpen(d))).join('');
+ $('days').scrollLeft=scroll;
+ const slots=slotsFor();
+ if(!slots.some(s=>s.t===sel.time))sel.time=null;
+ $('times').innerHTML=slots.map(s=>opt('time',s.t,sel.time===s.t,hm(s.t))).join('')||'<p style="grid-column:1/-1">No free times on this day. Try another day or stylist.</p>';
+ const [name,len,price]=SERVICES[sel.service];
+ $('summary').innerHTML=`${esc(name)} · €${price}<small>${fmt(sel.day)}${sel.time===null?' · pick a time':` · ${hm(sel.time)}–${hm(sel.time+len)}`}</small>`;
+ if(focused)document.querySelector(`[data-k="${focused[0]}"][data-v="${focused[1]}"]`)?.focus({preventScroll:true});
+}
+
+function renderSalon(){
+ const list=bookings().filter(b=>b.day===view).sort((a,b)=>a.start-b.start||a.who-b.who);
+ $('dayTitle').textContent=(view===today()?'Today, ':'')+fmt(view);
+ const mins=list.reduce((n,b)=>n+b.len,0);
+ $('stats').innerHTML=[[list.length,'appointments'],['€'+list.reduce((n,b)=>n+b.price,0),'expected'],[Math.round(mins/(3*(CLOSE-OPEN))*100)+'%','of chair time booked']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+ $('empty').textContent=!isOpen(view)?'The salon is closed on this day.':list.length?'':'No appointments yet.';
+ const y=m=>(m-OPEN)/(CLOSE-OPEN)*100;
+ $('board').innerHTML='<span></span>'+STYLISTS.map(n=>`<strong>${n}</strong>`).join('')+
+  '<div class="hours">'+Array.from({length:10},(_,i)=>`<span style="top:${i/9*100}%">${hm(OPEN+i*60)}</span>`).join('')+'</div>'+
+  STYLISTS.map((n,w)=>'<div class="lane">'+list.filter(b=>b.who===w).map(b=>`<button class="appt s${w}" data-id="${esc(b.id)}" style="top:${y(b.start)}%;height:calc(${b.len/(CLOSE-OPEN)*100}% - 2px)"><b>${hm(b.start)} ${esc(b.name)}</b>${b.len>30?`<span>${esc(b.service)}</span>`:''}</button>`).join('')+'</div>').join('');
+ $('list').innerHTML=list.map(b=>`<button class="s${b.who}" data-id="${esc(b.id)}"><b>${hm(b.start)}</b><span>${esc(b.name)}<small>${esc(b.service)} · ${STYLISTS[b.who]} · until ${hm(b.start+b.len)}</small></span></button>`).join('');
+}
+const render=()=>{renderBook();renderSalon()};
+
+function tab(salon){
+ $('book').hidden=salon;$('salon').hidden=!salon;
+ $('tabBook').setAttribute('aria-pressed',!salon);$('tabSalon').setAttribute('aria-pressed',salon);
+ render();
+}
+$('tabBook').onclick=()=>tab(false);
+$('tabSalon').onclick=()=>tab(true);
+$('prev').onclick=()=>{view=shift(view,-1);renderSalon()};
+$('next').onclick=()=>{view=shift(view,1);renderSalon()};
+$('today').onclick=()=>{view=today();renderSalon()};
+$('flow').addEventListener('click',e=>{
+ const b=e.target.closest('[data-k]');if(!b)return;
+ sel[b.dataset.k]=b.dataset.k==='day'?b.dataset.v:+b.dataset.v;
+ $('err').hidden=true;renderBook();
+});
+const fail=m=>{$('err').textContent=m;$('err').hidden=false};
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const f=e.target.elements,name=f.name.value.trim(),phone=f.phone.value.trim();
+ if(sel.time===null)return fail('Pick a time first.');
+ if(!name||phone.replace(/\D/g,'').length<6)return fail('Enter your name and a phone number with at least 6 digits.');
+ const slot=slotsFor().find(s=>s.t===sel.time);
+ if(!slot){renderBook();return fail('That time was just taken. Pick another.')}
+ const [service,len,price]=SERVICES[sel.service];
+ lastId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ store([...bookings(),{id:lastId,day:sel.day,who:slot.who,start:slot.t,len,service,price,name,phone}]);
+ $('doneText').textContent=`${name}, see you ${fmt(sel.day)} at ${hm(slot.t)} for ${service} with ${STYLISTS[slot.who]} (€${price}, pay at the salon).`;
+ view=sel.day;sel.time=null;$('err').hidden=true;
+ $('flow').hidden=true;$('done').hidden=false;$('done').focus();scrollTo(0,0);render();
+};
+const restart=()=>{$('done').hidden=true;$('flow').hidden=false;render()};
+$('again').onclick=restart;
+$('undo').onclick=()=>{store(bookings().filter(b=>b.id!==lastId));restart()};
+$('salon').addEventListener('click',e=>{
+ const el=e.target.closest('[data-id]');if(!el)return;
+ const b=bookings().find(b=>b.id===el.dataset.id);if(!b)return render();
+ openId=b.id;
+ $('dlgName').textContent=b.name;
+ $('dlgText').textContent=`${b.service} with ${STYLISTS[b.who]}\n${fmt(b.day)}, ${hm(b.start)}–${hm(b.start+b.len)}\n€${b.price}\nPhone ${b.phone}`;
+ $('cancel').textContent='Cancel appointment';delete $('cancel').dataset.sure;
+ $('dlg').showModal();
+});
+$('close').onclick=()=>$('dlg').close();
+$('cancel').onclick=e=>{
+ const c=e.currentTarget;
+ if(!c.dataset.sure){c.dataset.sure=1;c.textContent='Yes, cancel it';return}
+ store(bookings().filter(b=>b.id!==openId));$('dlg').close();render();
+};
+addEventListener('storage',render);
+render();
+</script>
+</body>
+</html>

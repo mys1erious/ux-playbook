@@ -1,0 +1,12 @@
+{
+  "name": "ux-playbook",
+  "description": "Product UX rules for coding agents",
+  "owner": { "name": "mys1erious", "url": "https://github.com/mys1erious" },
+  "plugins": [
+    {
+      "name": "ux-playbook",
+      "source": "./skills/ux-playbook",
+      "description": "Makes your coding agent build product screens that are calm, clear and fast"
+    }
+  ]
+}

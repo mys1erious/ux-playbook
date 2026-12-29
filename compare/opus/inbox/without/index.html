@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Inbox · Pell &amp; Harrow</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2317694A'/%3E%3Cpath d='M6 8h12M7.5 8v9M12 8v9M16.500 8v9M12 8V5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light;
+  --judit:#17694a; --owen:#2f55d4; --femke:#8c2f86; --bashir:#8a5300; --on:#fff;
+  --page:#fff; --side:#f5f6f6; --raise:#fff; --text:#17191b; --soft:#5b6367; --line:#e2e5e6; --edge:#c9cecf;
+  --late:#bf2a1d; --note:#fff5d1; --note-edge:#ecd998; --shadow:0 12px 32px rgb(20 28 30/.16),0 2px 6px rgb(20 28 30/.08);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --judit:#5fc79b; --owen:#92afff; --femke:#e6a0e1; --bashir:#e2b052; --on:#101314;
+  --page:#1a1d1e; --side:#131617; --raise:#212526; --text:#e9ebeb; --soft:#a0a9ac; --line:#2c3133; --edge:#434a4d;
+  --late:#ff8f80; --note:#312b16; --note-edge:#554a22; --shadow:0 12px 32px rgb(0 0 0/.5),0 0 0 1px #343a3c;
+}}
+:root[data-me=judit]{--me:var(--judit)} :root[data-me=owen]{--me:var(--owen)}
+:root[data-me=femke]{--me:var(--femke)} :root[data-me=bashir]{--me:var(--bashir)}
+[data-p=judit]{--p:var(--judit)} [data-p=owen]{--p:var(--owen)}
+[data-p=femke]{--p:var(--femke)} [data-p=bashir]{--p:var(--bashir)}
+
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+body,h1,h2,h3,p,ol,ul{margin:0;padding:0} ol,ul{list-style:none}
+body{overflow:hidden;font:15px/1.5 -apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,"Noto Sans",sans-serif;color:var(--text);background:var(--page);-webkit-text-size-adjust:100%}
+button,textarea,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--me);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.av{--s:24px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:inline-grid;place-items:center;background:var(--p);color:var(--on);font-size:calc(var(--s)*.48);font-weight:650;line-height:1}
+.av.none{background:none;border:1.5px dashed var(--soft)}
+
+.app{display:grid;grid-template-columns:228px 384px minmax(0,1fr);height:100dvh;overflow:hidden}
+
+/* rail */
+.rail{display:flex;flex-direction:column;padding:18px 12px 12px;background:color-mix(in oklab,var(--me) 8%,var(--side));min-width:0}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 20px;min-width:0}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b{display:block;font-weight:650;line-height:1.25}
+.brand span{display:block;font-size:12.5px;color:var(--soft);line-height:1.3}
+.nav{display:grid;gap:2px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;height:40px;padding:0 10px;border-radius:9px}
+.nav .slot{width:24px;display:grid;place-items:center}
+.nav .lab{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .n{font-size:13.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.nav [aria-current]{background:color-mix(in oklab,var(--me) 17%,var(--side));font-weight:620}
+.nav [aria-current] .n{color:inherit}
+.mebtn{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px}
+.rail .mebtn{margin-top:auto}
+.mebtn span:nth-child(2){flex:1;line-height:1.25}
+.mebtn small{display:block;font-size:12.5px;color:var(--soft)}
+
+/* list */
+.list{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--side);border-inline:1px solid var(--line)}
+.lhead{padding:18px 18px 12px;display:grid;gap:12px}
+.ltitle{display:flex;align-items:baseline;gap:10px}
+.ltitle h1{font-size:20px;font-weight:680;letter-spacing:-.012em;line-height:1.3}
+.ltitle p{font-size:13px;color:var(--soft);margin-left:auto}
+.lhead .mebtn{display:none}
+.search{position:relative;display:block}
+.search .ic{position:absolute;left:11px;top:10px;width:16px;height:16px;color:var(--soft);pointer-events:none}
+.search input{width:100%;height:36px;padding:0 10px 0 35px;border-radius:9px;border:1px solid var(--line);background:var(--raise);outline-offset:0}
+.search input::placeholder{color:var(--soft)}
+.search input::-webkit-search-cancel-button{filter:grayscale(1);opacity:.7;cursor:pointer}
+.rows{position:relative;overflow:auto;scrollbar-gutter:stable;flex:1;padding-bottom:24px;overscroll-behavior:contain}
+.rows h2{position:sticky;top:0;z-index:1;background:var(--side);font-size:13px;font-weight:620;color:var(--soft);padding:10px 18px 6px}
+.rows h2 span{font-weight:450;margin-left:5px;font-variant-numeric:tabular-nums}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;width:calc(100% - 14px);margin:0 4px 0 10px;padding:9px 10px 10px 16px;border-radius:10px;line-height:1.4}
+.row:focus-visible{outline-offset:-2px}
+.row[aria-current]{background:color-mix(in oklab,var(--me) 13%,var(--raise))}
+.row .who,.row .subj,.row .snip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .who{font-size:13.5px;color:var(--soft)}
+.row .subj{grid-column:1;font-weight:450}
+.row .snip{grid-column:1/-1;font-size:13.5px;color:var(--soft)}
+.row .snip b{font-weight:600;color:var(--p)}
+mark{background:color-mix(in oklab,var(--me) 24%,transparent);color:var(--text);border-radius:3px;padding:0 1px}
+.row .when{font-size:13.5px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .when.late{color:var(--late);font-weight:620}
+.row .own{grid-column:2;justify-self:end;--s:20px}
+.row.unread .who{color:var(--text)} .row.unread .who,.row.unread .subj{font-weight:680}
+.row.unread::before{content:"";position:absolute;left:4px;top:16px;width:7px;height:7px;border-radius:50%;background:var(--me)}
+.void{padding:36px 26px;color:var(--soft);text-align:center;display:grid;gap:12px;justify-items:center}
+.void b{color:var(--text);font-weight:620}
+
+/* thread */
+.thread{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--page)}
+.col{width:100%;max-width:808px;margin-inline:auto;padding-inline:32px}
+.thead,.dock{overflow:hidden;scrollbar-gutter:stable both-edges;flex:none}
+.thead{border-bottom:1px solid var(--line)}
+.thead .col{display:flex;gap:20px;align-items:flex-start;padding-block:18px 16px}
+.thead .ttl{flex:1;min-width:0}
+.thead h2{font-size:21px;font-weight:680;letter-spacing:-.015em;line-height:1.28;text-wrap:balance}
+.thead p{font-size:13.5px;color:var(--soft);margin-top:3px}
+.thead p b{font-weight:600;color:var(--text);margin-right:4px}
+.acts{display:flex;gap:8px;align-items:center;flex:none}
+.back{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--edge);background:var(--raise);font-weight:560;font-size:14px;white-space:nowrap;transition:transform .12s var(--ease),background-color .12s}
+.btn:active{transform:scale(.97)}
+.btn .av{--s:22px;margin-left:-4px} .btn .chev{width:15px;height:15px;margin-right:-3px;color:var(--soft)}
+.btn.pri{background:var(--me);border-color:var(--me);color:var(--on)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.bare{border-color:transparent;background:none;color:var(--soft)}
+.log{position:relative;flex:1;overflow:auto;scrollbar-gutter:stable both-edges;overscroll-behavior:contain}
+.log ol{display:grid;gap:14px;padding-block:22px 26px}
+.msg{border-radius:14px;padding:13px 18px 16px;min-width:0}
+.msg header{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:6px;flex-wrap:wrap}
+.msg header b{font-weight:640} .msg .av{--s:20px}
+.msg time,.msg .send{margin-left:auto;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.msg .send button{color:var(--me);font-weight:640;padding:4px 6px;margin:-4px -6px -4px 2px;border-radius:6px;text-decoration:underline;text-underline-offset:3px}
+.msg .body{white-space:pre-wrap;overflow-wrap:break-word;line-height:1.58}
+.msg .sig{color:var(--soft);margin-top:10px}
+.msg.in{margin-right:112px;border:1px solid var(--line);background:var(--raise)}
+.msg.out{margin-left:112px;background:color-mix(in oklab,var(--p) 9%,var(--page))}
+.msg.note{margin-left:112px;background:var(--note);border:1px solid var(--note-edge);padding-block:10px 12px}
+.msg.note .priv{display:inline-flex;gap:4px;align-items:center;color:var(--soft);font-size:13px}
+.priv .ic{width:13px;height:13px}
+.ev{text-align:center;font-size:13px;color:var(--soft)}
+.new{animation:rise .24s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+/* composer */
+.dock{position:relative;box-shadow:0 -10px 12px -2px var(--page)}
+.dock .col{padding-block:0 20px}
+.comp{border:1px solid var(--edge);border-radius:14px;background:var(--raise)}
+.comp:has(textarea:focus){border-color:var(--me);box-shadow:0 0 0 1px var(--me)}
+.comp.note{background:var(--note);border-color:var(--note-edge)}
+.tabs{display:flex;gap:2px;padding:8px 8px 0}
+.tabs button{height:30px;padding:0 11px;border-radius:8px;font-size:14px;font-weight:560;color:var(--soft);display:flex;align-items:center;gap:6px}
+.tabs [aria-pressed=true]{color:var(--text);background:color-mix(in oklab,var(--text) 8%,transparent)}
+.tabs .ic{width:14px;height:14px}
+.comp textarea{display:block;width:100%;border:0;background:none;resize:none;outline:0;padding:11px 19px 4px;min-height:84px;max-height:38dvh;line-height:1.55}
+.comp textarea::placeholder{color:var(--soft);opacity:1}
+.foot{display:flex;align-items:center;gap:8px;padding:8px 10px 10px 19px;flex-wrap:wrap}
+.foot .hint{font-size:13px;color:var(--soft);margin-right:auto}
+.asks{display:flex;align-items:center;gap:6px;margin-right:auto;font-size:13.5px;color:var(--soft)}
+.asks button{display:flex;align-items:center;gap:6px;height:32px;padding:0 11px 0 6px;border-radius:16px;border:1px solid var(--note-edge);color:var(--text);font-size:13.5px}
+.asks .av{--s:20px}
+.asks [aria-pressed=true]{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p);font-weight:620}
+.live{padding:12px 19px 4px;max-height:34dvh;overflow:auto}
+.live h3{font-size:13.5px;font-weight:640;display:flex;gap:8px;align-items:center;color:var(--p);margin-bottom:5px}
+.live h3 .av{--s:20px}
+.live p{white-space:pre-wrap;line-height:1.55}
+.caret{display:inline-block;width:2px;height:1.1em;vertical-align:-.18em;margin-left:1px;background:var(--p);animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{to{opacity:0}}
+.fin{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--side);border-radius:14px;padding:12px 12px 12px 16px}
+.fin p{flex:1;font-size:14px;color:var(--soft);line-height:1.4} .fin p b{color:var(--text);font-weight:640}
+.fin>.ic{color:var(--me);width:22px;height:22px;stroke-width:2.4}
+
+/* menu */
+#menu{position:fixed;inset:auto;margin:0;border:0;padding:6px;border-radius:13px;background:var(--raise);color:var(--text);box-shadow:var(--shadow);width:264px;max-width:calc(100vw - 16px)}
+#menu:popover-open{animation:pop .14s var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+#menu h3{font-size:13px;font-weight:600;color:var(--soft);padding:7px 10px 6px}
+#menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border-radius:8px}
+#menu button span:nth-child(2){flex:1}
+#menu small{font-size:13px;color:var(--soft)}
+#menu [aria-checked=true]{font-weight:620} #menu .ic{color:var(--me)}
+#menu hr{border:0;border-top:1px solid var(--line);margin:6px 10px}
+#menu p{font-size:13px;color:var(--soft);padding:4px 10px 8px;line-height:1.45}
+
+@media (hover:hover){
+  .nav button:not([aria-current]):hover,.mebtn:hover{background:color-mix(in oklab,var(--me) 9%,var(--side))}
+  .row:not([aria-current]):hover{background:color-mix(in oklab,var(--text) 5%,var(--side))}
+  .btn:not(:disabled,.pri):hover,.tabs button:hover,.asks button:hover{background:color-mix(in oklab,var(--text) 7%,transparent)}
+  .btn.pri:not(:disabled):hover{background:color-mix(in oklab,var(--me) 88%,var(--text))}
+  #menu button:hover{background:color-mix(in oklab,var(--text) 7%,transparent)}
+}
+
+@media (max-width:1140px){
+  .app{grid-template-columns:76px 320px minmax(0,1fr)}
+  .rail{padding-inline:8px} .brand{padding:0 0 18px;justify-content:center} .brand div{display:none}
+  .nav button{flex-direction:column;height:58px;gap:3px;justify-content:center;padding:0;position:relative}
+  .nav .lab{flex:none;font-size:12px;max-width:100%;line-height:1.2}
+  .nav .n{position:absolute;top:4px;left:calc(50% + 12px);font-size:12px;font-weight:620;line-height:1.2}
+  .rail .mebtn{justify-content:center;padding:8px 0} .rail .mebtn>:not(.av){display:none}
+  .col{padding-inline:20px} .msg.in{margin-right:28px} .msg.out,.msg.note{margin-left:28px}
+  .thead .col{flex-wrap:wrap;gap:12px} .thead .ttl{flex-basis:100%}
+}
+@media (max-width:760px){
+  .app{display:flex;flex-direction:column}
+  [data-pane=list] .thread,[data-pane=thread] .list,[data-pane=thread] .rail{display:none}
+  .list{flex:1;border:0} .thread{flex:1;animation:slide .22s var(--ease)}
+  @keyframes slide{from{transform:translateX(28px);opacity:0}}
+  .rail{order:2;padding:4px 6px max(4px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .rail .brand,.rail .mebtn{display:none}
+  .nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px} .nav button{height:54px}
+  .lhead{padding:12px 16px 10px;gap:10px} .ltitle{align-items:center} .ltitle h1{font-size:24px}
+  .lhead .mebtn{display:flex;padding:6px;margin:-6px} .lhead .mebtn>:not(.av){display:none} .lhead .mebtn .av{--s:32px}
+  .search input{height:42px;font-size:16px} .search .ic{top:13px}
+  .row{padding-block:11px 12px} .row .subj{font-size:16px}
+  .col{padding-inline:14px}
+  .thead .col{padding-block:8px 12px;gap:8px 10px}
+  .thead .ttl{order:3} .thead h2{font-size:19px}
+  .thead .mail{display:none}
+  .back{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 0 -10px;border-radius:10px} .back .ic{width:22px;height:22px}
+  .acts{height:44px} .btn{height:42px}
+  .msg.in{margin-right:14px} .msg.out,.msg.note{margin-left:14px} .msg{padding-inline:15px}
+  .log ol{padding-block:14px 16px;gap:12px}
+  .dock .col{padding:0 8px max(8px,env(safe-area-inset-bottom))}
+  .comp textarea{font-size:16px;min-height:46px;padding-inline:15px} .tabs button{height:36px}
+  .foot{padding:6px 8px 8px 15px} .foot .hint{display:none} .foot .btn.pri{margin-left:auto} .foot:not(:has(.asks)){padding-left:8px}
+  .foot:has(.hint) .btn{flex:1}
+  .asks{flex-basis:100%} .asks button{height:38px;border-radius:19px;padding-inline:8px 12px} .live{padding-inline:15px}
+  .fin{flex-wrap:wrap} .fin p{flex-basis:calc(100% - 40px)} .fin .btn{flex:1 1 auto}
+  #menu button{min-height:46px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.500 5.100 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.450-6.900A2 2 0 0 0 16.800 4H7.200a2 2 0 0 0-1.700 1.100z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+</svg>
+
+<div class="app">
+  <nav class="rail" aria-label="Whose emails">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="var(--me)"/><path d="M6 9h12M7.500 9v8M12 6v11M16.500 9v8" stroke="var(--on)" stroke-width="2" stroke-linecap="round"/></svg>
+      <div><b>Pell &amp; Harrow</b><span>hello@pellharrow.example</span></div>
+    </div>
+    <div class="nav" id="nav"></div>
+    <button class="mebtn" data-do="memenu" data-mebtn></button>
+  </nav>
+
+  <section class="list" aria-label="Emails">
+    <div class="lhead">
+      <div class="ltitle"><h1 id="title"></h1><p id="order"></p><button class="mebtn" data-do="memenu" data-mebtn></button></div>
+      <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Search all emails</span><input id="q" type="search" placeholder="Search all emails" autocomplete="off"></label>
+    </div>
+    <div class="rows" id="rows"></div>
+  </section>
+
+  <main class="thread">
+    <div class="thead" id="thead"></div>
+    <div class="log" id="log" tabindex="-1"></div>
+    <div class="dock" id="dock"></div>
+  </main>
+</div>
+<div id="menu" popover role="menu"></div>
+<div id="say" class="sr" aria-live="polite"></div>
+
+<script>
+'use strict';
+const KEY = 'pell-harrow-shared-inbox-w1', MIN = 6e4, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const TEAM = { judit: 'Judit Kertész', owen: 'Owen Pryce', femke: 'Femke Daalder', bashir: 'Bashir Noori' };
+const $ = (id) => document.getElementById(id);
+const first = (p) => TEAM[p].split(' ')[0];
+const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+const ic = (n, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const av = (p, cls = '') => p ? `<span class="av ${cls}" data-p="${p}" aria-hidden="true">${first(p)[0]}</span>` : `<span class="av none ${cls}" aria-hidden="true"></span>`;
+
+function sample() {
+  const now = Date.now(), ago = (h) => now - h * HOUR;
+  const IN = (h, text) => ({ k: 'in', at: ago(h), text });
+  const OUT = (h, by, text) => ({ k: 'out', at: ago(h), by, text });
+  const NOTE = (h, by, text, asks = []) => ({ k: 'note', at: ago(h), by, text, asks });
+  const TOOK = (h, by) => ({ k: 'own', at: ago(h), by, from: null, to: by });
+  const DONE = (h, by) => ({ k: 'done', at: ago(h), by });
+  const seen = () => Object.fromEntries(Object.keys(TEAM).map((p) => [p, ago(2.5)]));
+  const convs = [
+    { name: 'Ruth Calloway', subj: 'Fork handle split on the second day', facts: 'Order 20418, border fork with ash handle, delivered last week', owner: 'judit', log: [
+      IN(52, 'Hello,\n\nThe border fork arrived last week and I was very pleased with it. Yesterday, on only its second outing, the handle split along the grain just above the socket. I was lifting leeks, nothing heroic.\n\nI have had your trowel for eleven years, so I know this is not how your tools usually behave. What should I do with it?\n\nRuth Calloway'),
+      TOOK(50, 'judit'),
+      OUT(49, 'judit', 'Hello Ruth,\n\nI’m sorry, that shouldn’t happen with leeks or with anything else. There is a four-digit number burned into the handle, close to the socket. Could you tell me what it says? It shows us which batch of ash the handle came from.'),
+      IN(27, 'It says 2611. The split runs right through the last 1, but I’m fairly sure.\n\nI would rather have a new handle than a refund, if that is possible. My father-in-law can fit it.'),
+      NOTE(25, 'owen', '2611 is the batch that dried too fast in November. No need to ask for the old handle back. I put a new one on your desk, it can go out with the next parcels.') ] },
+    { name: 'Dieter Vogt', subj: 'Which hoe for heavy clay?', facts: 'No orders yet', owner: 'judit',
+      reply: 'Thank you, that was quick. I have just ordered it.\n\nDieter', log: [
+      IN(5.2, 'Good morning,\n\nWe moved to a house with a garden of pure clay. When it is wet it sticks to everything, and when it is dry I could build a wall with it.\n\nI am choosing between your draw hoe and the narrow field hoe. Which one would you take? I am 1.92 m tall, if that matters for the handle.\n\nKind regards,\nDieter Vogt'), TOOK(4.8, 'judit') ] },
+    { name: 'Lilian Osei', subj: 'VAT number missing on invoice 8842', facts: 'Order 20397, six hand rakes, delivered 2 weeks ago', owner: 'judit',
+      draft: { at: ago(1), text: 'Hello Lilian,\n\nI have added your VAT number to invoice 8842. You can download the new version from the same link as before.' }, log: [
+      IN(2.3, 'Hi there,\n\nOur bookkeeper sent invoice 8842 back to me because our VAT number is not on it. Could you add it and send me a new one? The number is XX 0000 4417.\n\nWe close the books on Friday, so this week would be wonderful.\n\nThank you,\nLilian Osei\nOsei Landscapes'), TOOK(2, 'judit') ] },
+    { name: 'Marguerite Fabre', subj: 'A spring for shears from 1994', facts: 'Last order 6 years ago, whetstone', owner: 'judit', log: [
+      IN(74, 'Dear Pell & Harrow,\n\nMy hedge shears are thirty-odd years old and still cut better than my neighbour’s new ones. Only the spring has given up. Do you still have such a thing in a drawer somewhere?\n\nMarguerite Fabre'), TOOK(71, 'judit'),
+      OUT(70, 'judit', 'Dear Marguerite,\n\nWe may well have that drawer. I’ll look in the workshop and write to you again this week.') ] },
+    { name: 'Nils Aaberg', subj: '40 trowels for a school garden', facts: 'No orders yet', owner: 'bashir', asks: { judit: 'bashir' }, log: [
+      IN(8, 'Hello,\n\nOur school is starting a garden in spring and every child in two classes should get a trowel. That makes 40 small ones.\n\nIs there a price for schools? Our budget is 480 for all of them, and I have to hand in a quote by the end of the month.\n\nBest wishes,\nNils Aaberg'), TOOK(7, 'bashir'),
+      NOTE(1.9, 'bashir', '480 for all 40 means 15% off. I can only give 10% without asking. Is 15% fine for a school?', ['judit']) ] },
+    { name: 'Constance Weir', subj: 'Tracking says delivered, but nothing is here', facts: 'Order 20431, secateurs and holster, marked delivered yesterday', owner: null, log: [
+      IN(7.4, 'Hello,\n\nThe tracking page says my parcel was handed over yesterday at 14:10. I was at home all day and nobody rang. My neighbours don’t have it either.\n\nIt is a birthday present for Saturday, so I’m getting a little nervous.\n\nConstance Weir') ] },
+    { name: 'Theo Brandvold', subj: 'Please change my delivery address', facts: 'Order 20440, bulb planter, leaves today at 16:00', owner: null, log: [
+      IN(3.1, 'Hi,\n\nI ordered this morning and used my old address by mistake. Could you send it to Lindgatan 9 instead? The rest stays the same.\n\nSorry for the trouble,\nTheo') ] },
+    { name: 'Aiko Morishita', subj: 'Do you sharpen secateurs?', facts: 'Last order 3 years ago, secateurs No. 8', owner: null, log: [
+      IN(1.2, 'Hello,\n\nMy No. 8 secateurs have become blunt and I don’t trust myself with a file. Can I send them to you for sharpening? What does it cost and how long would I be without them?\n\nThank you,\nAiko Morishita') ] },
+    { name: 'Gwen Tillery', subj: 'Just a thank you', facts: 'Order 20405, children’s spade, delivered last week', owner: null, log: [
+      IN(.4, 'No question, only a thank you. My grandson has dug three holes and a canal with his new spade and will not come in for dinner.\n\nGwen') ] },
+    { name: 'Pascal Renner', subj: 'Two left gloves', facts: 'Order 20422, leather gloves, delivered today', owner: null, arrives: now + 4e4, log: [
+      { k: 'in', at: now + 4e4, text: 'Hello,\n\nMy parcel came this morning. The gloves are lovely, but there are two left ones in the bag. Unless you know somebody with the opposite problem, could you send me a right one?\n\nPascal Renner' }] },
+    { name: 'Leopold Stass', subj: 'Rust after one winter', facts: 'Order 19877, digging spade, delivered last spring', owner: 'owen', log: [
+      IN(9, 'Good evening,\n\nMy spade spent the winter in the shed and now has brown spots all over the blade. I thought it was stainless. Is this normal, and can I get it off?\n\nLeopold Stass'), TOOK(8.2, 'owen') ] },
+    { name: 'Harriet Lund', subj: 'Where is my refund?', facts: 'Order 20366, sent back, refund of 64.00 paid 4 days ago', owner: 'owen',
+      bot: { by: 'owen', text: 'Hello Harriet,\n\nI checked with our bank. The 64.00 left us four days ago, and cards can take up to five working days, so you should see it tomorrow or the day after.\n\nIf it isn’t there by then, just answer this email and I’ll send you the bank reference.' }, log: [
+      IN(4, 'Hello,\n\nI sent the loppers back two weeks ago and you wrote that the money was on its way. There is still nothing on my card. Could you please look into it?\n\nHarriet Lund'), TOOK(3.5, 'owen') ] },
+    { name: 'Yvonne Castellan', subj: 'Selling your tools in our shop', facts: 'No orders yet', owner: 'femke', log: [
+      IN(20, 'Dear team,\n\nWe run a small garden shop and customers keep asking for your trowels. Do you sell to shops, and what is the smallest order?\n\nYvonne Castellan'), TOOK(18, 'femke') ] },
+    { name: 'Ilse Baumann', subj: 'Do you make a left-handed pruner?', facts: 'Order 20120, kneeling pad, delivered in autumn', owner: 'femke', log: [
+      IN(6, 'Hi,\n\nI’m left-handed and every pruner I try hurts after ten minutes. Do you have one made for the left hand?\n\nIlse'), TOOK(5.5, 'femke') ] },
+    { name: 'Marek Dolny', subj: 'My order arrived twice', facts: 'Order 20377, watering can, delivered yesterday', owner: 'femke', log: [
+      IN(2, 'Hello,\n\nYesterday I got two watering cans, but I ordered and paid for one. How do I get the second one back to you?\n\nMarek Dolny'), TOOK(1.8, 'femke') ] },
+    { name: 'Clement Achard', subj: 'Photos for our spring issue', facts: 'No orders yet', owner: 'bashir', log: [
+      IN(11, 'Dear Pell & Harrow,\n\nWe are writing about tools that last. May we print two photos from your website? We would need them in a larger size by the 15th.\n\nClement Achard'), TOOK(10, 'bashir') ] },
+    { name: 'Rosalind Peake', subj: 'Can you wrap it as a gift?', facts: 'Order 20402, hand fork, delivered', owner: 'owen', state: 'done', log: [
+      IN(29, 'Hello, the hand fork is for my sister. Could you wrap it and leave the invoice out?\n\nRosalind'), TOOK(28.5, 'owen'),
+      OUT(28, 'owen', 'Hello Rosalind,\n\nDone. It’s in brown paper with a green ribbon, and the invoice comes to you by email.') ] },
+    { name: 'Anton Virtanen', subj: 'Handle length for a tall gardener', facts: 'Order 20389, long-handled rake, delivered', owner: 'judit', state: 'done', log: [
+      IN(33, 'Hi! I’m almost two metres tall. Is the 170 cm rake handle long enough for me?\n\nAnton'), TOOK(32, 'judit'),
+      OUT(31, 'judit', 'Hi Anton,\n\nTake the 185 cm one. With 170 you would be bending all afternoon.') ] },
+    { name: 'Beatrix Holm', subj: 'One bolt missing from the wheelbarrow', facts: 'Order 20371, wheelbarrow, delivered', owner: 'femke', state: 'done', log: [
+      IN(50, 'Hello, the wheelbarrow came with seven bolts instead of eight. Could you send me one more?\n\nBeatrix Holm'), TOOK(48, 'femke'),
+      OUT(47, 'femke', 'Hello Beatrix,\n\nTwo bolts are on their way to you, one of them as a spare.') ] },
+    { name: 'Jonah Whitlock', subj: 'My card was charged twice', facts: 'Order 20360, apron, delivered', owner: 'bashir', state: 'done', log: [
+      IN(75, 'Hi, I see the same amount twice on my card for one apron.\n\nJonah'), TOOK(74, 'bashir'),
+      NOTE(73.5, 'judit', 'I saw this once before. The second line is only a reservation and drops off after two days.'),
+      OUT(73, 'bashir', 'Hi Jonah,\n\nYou paid once. The second line is a reservation by your bank and disappears within two days.') ] },
+    { name: 'Sunniva Eide', subj: 'May I visit the workshop?', facts: 'Order 20288, grafting knife, delivered', owner: 'femke', state: 'done', log: [
+      IN(98, 'Hello, I’m in town next week. Can I come by and see how the knives are made?\n\nSunniva'), TOOK(97, 'femke'),
+      OUT(96, 'femke', 'Hello Sunniva,\n\nVery welcome. We light the forge on Thursdays at ten, and there is coffee.'), DONE(96, 'femke') ] },
+  ];
+  convs.forEach((c, i) => {
+    Object.assign(c, { id: 'e' + (i + 1), state: c.state || 'open', asks: c.asks || {}, seen: seen(), notes: {} });
+    c.mail = c.name.toLowerCase().replace(' ', '.') + '@post.example';
+  });
+  convs[2].seen.judit = now;
+  return { convs };
+}
+
+/* ---------- state: one record in localStorage, shared by every open window ---------- */
+let S, me = 'judit', view = 'inbox', openId = null, undo = null, memory = null;
+const mode = {}, picked = {};
+const store = {
+  get(area, k) { try { return window[area].getItem(k); } catch { return null; } },
+  set(area, k, v) { try { window[area].setItem(k, v); } catch { /* private window: the page keeps working from memory */ } },
+};
+function load() { const raw = store.get('localStorage', KEY) || memory; S = raw ? JSON.parse(raw) : null; }
+function save() { S.saved = Date.now(); memory = JSON.stringify(S); store.set('localStorage', KEY, memory); }
+// shortcut: whole record is rewritten on each change, move to a server with per-email writes for real mail
+function change(fn) { load(); fn(); save(); }
+function act(fn, id = openId) { change(() => fn(conv(id))); render(); }
+
+const conv = (id) => S.convs.find((c) => c.id === id && !c.arrives);
+const here = () => S.convs.filter((c) => !c.arrives);
+const N = (p, start) => p === me ? (start ? 'You' : 'you') : first(p);
+const mails = (c) => c.log.filter((m) => m.k === 'in' || m.k === 'out');
+const lastMail = (c) => mails(c).at(-1);
+/* when the customer started waiting: the first of their emails that has no answer after it */
+const waiting = (c) => { const m = mails(c), i = m.findLastIndex((x) => x.k === 'out'); return m[i + 1]?.at ?? null; };
+const unread = (c) => c.log.some((m) => m.k !== 'own' && m.k !== 'done' && m.k !== 'open' && m.by !== me && m.at > (c.seen[me] || 0));
+const byWait = (a, b) => (waiting(a) ?? Infinity) - (waiting(b) ?? Infinity) || a.log[0].at - b.log[0].at;
+const openOf = (p) => here().filter((c) => c.state === 'open' && c.owner === p).sort(byWait);
+const asked = () => here().filter((c) => c.asks[me] && c.owner !== me).sort(byWait);
+const inbox = () => [['Yours', openOf(me)], ['Asked you', asked()], ['Nobody has these yet', openOf(null).filter((c) => !c.asks[me])]].filter(([, l]) => l.length);
+const inboxAll = () => inbox().flatMap(([, l]) => l);
+const typed = (b) => b.text.slice(0, b.start ? 16 + Math.max(0, Date.now() - b.start) / 42 : 16);
+const draftOf = (c) => c.bot ? typed(c.bot) : c.draft?.text || '';
+const writing = (c) => c.owner && c.owner !== me && !!(c.bot ? c.bot.start : c.draft && Date.now() - c.draft.at < 6e3);
+const who = (c) => c.name.split(' ')[0];
+
+const dur = (ms) => { const h = Math.floor(ms / HOUR); return h < 1 ? Math.max(1, Math.round(ms / MIN)) + ' min' : h < 24 ? h + ' h' : `${Math.floor(h / 24)} d ${h % 24} h`; };
+function stamp(at) {
+  if (Date.now() - at < MIN) return 'Just now';
+  const d = new Date(at), day = (x) => new Date(x).setHours(0, 0, 0, 0), t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const gone = Math.round((day(Date.now()) - day(at)) / DAY);
+  return (gone === 0 ? 'Today' : gone === 1 ? 'Yesterday' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) + ' ' + t;
+}
+
+/* ---------- drawing ---------- */
+const drawn = new WeakMap(), phone = matchMedia('(max-width:760px)');
+function put(el, html) {
+  if (drawn.get(el) === html) return false;
+  const k = el.contains(document.activeElement) && document.activeElement.dataset.k;
+  el.innerHTML = html; drawn.set(el, html);
+  if (k) el.querySelector(`[data-k="${k}"]`)?.focus({ preventScroll: true });
+  return true;
+}
+
+function matchHtml(c, q) {
+  const text = [...c.log.map((m) => m.text || ''), c.facts, c.mail].find((t) => t.toLowerCase().includes(q));
+  if (!text) return null;
+  const i = text.toLowerCase().indexOf(q), from = i < 24 ? 0 : text.indexOf(' ', i - 24) + 1 || i;
+  return (from ? '…' : '') + esc(text.slice(from, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length, i + 90));
+}
+function rowHtml(c, showOwner) {
+  const w = waiting(c), now = Date.now(), last = lastMail(c), ask = c.asks[me] && c.log.findLast((m) => m.k === 'note' && m.asks.includes(me));
+  const when = c.state === 'done' ? (view === 'done' && !query() ? stamp(last.at) : 'Done') : w ? dur(now - w) : 'Follow up';
+  const snip = (query() && matchHtml(c, query())) || (ask ? `<b data-p="${ask.by}">${first(ask.by)}:</b> ${esc(ask.text)}`
+    : c.state === 'open' && writing(c) ? `<b data-p="${c.owner}">${first(c.owner)} is writing a reply</b>`
+    : c.state === 'open' && draftOf(c).trim() ? `<b data-p="${c.owner}">Draft:</b> ${esc(draftOf(c))}`
+    : (last.k === 'out' ? N(last.by, true) + ': ' : '') + esc(last.text.replace(/^(hello|hi|dear|good (morning|evening))[^\n]*\n+/i, '')));
+  return `<li><button class="row ${unread(c) ? 'unread' : ''}" data-do="open" data-id="${c.id}" data-k="r-${c.id}" ${c.id === openId ? 'aria-current="true"' : ''}>
+    <span class="who">${esc(c.name)}${unread(c) ? '<span class="sr">, new</span>' : ''}</span>
+    <span class="when ${c.state === 'open' && w && now - w > DAY ? 'late' : ''}">${c.state === 'open' && w ? '<span class="sr">waiting </span>' : ''}${when}</span>
+    <span class="subj">${esc(c.subj)}</span>${showOwner ? `${av(c.owner, 'own')}<span class="sr">${c.owner ? N(c.owner) : 'nobody'}</span>` : ''}
+    <span class="snip">${snip}</span></button></li>`;
+}
+const query = () => $('q').value.trim().toLowerCase();
+const ul = (list, showOwner) => `<ul>${list.map((c) => rowHtml(c, showOwner)).join('')}</ul>`;
+
+function drawNav() {
+  const item = (v, icon, label, n) => `<button data-do="view" data-v="${v}" data-k="v-${v}" ${view === v && !query() ? 'aria-current="page"' : ''}><span class="slot">${icon}</span><span class="lab">${label}</span>${n ? `<span class="n">${n}<span class="sr"> open</span></span>` : ''}</button>`;
+  const mine = inboxAll().length;
+  put($('nav'), item('inbox', ic('inbox'), 'Inbox', mine)
+    + Object.keys(TEAM).filter((p) => p !== me).map((p) => item(p, av(p), first(p), openOf(p).length)).join('')
+    + item('done', ic('check'), 'Done', 0));
+  document.querySelectorAll('[data-mebtn]').forEach((b) => put(b, `${av(me)}<span>${TEAM[me]}<small>You</small></span>${ic('chev')}`));
+  document.title = `${mine ? `(${mine}) ` : ''}Inbox · Pell & Harrow`;
+}
+
+function drawList() {
+  const q = query();
+  let title = 'Inbox', order = 'Longest wait first', html;
+  if (q) {
+    const hits = here().filter((c) => [c.name, c.mail, c.subj, c.facts, ...c.log.map((m) => m.text || '')].join(' ').toLowerCase().includes(q)).sort((a, b) => lastMail(b).at - lastMail(a).at);
+    title = 'Search'; order = hits.length === 1 ? '1 email' : hits.length + ' emails';
+    html = hits.length ? ul(hits, true) : `<div class="void"><p><b>No email contains “${esc(q)}”.</b></p><button class="btn" data-do="clear">Clear search</button></div>`;
+  } else if (view === 'done') {
+    title = 'Done'; order = 'Newest first';
+    const done = here().filter((c) => c.state === 'done').sort((a, b) => b.log.at(-1).at - a.log.at(-1).at);
+    html = done.length ? ul(done, true) : '<div class="void"><p>Answered emails land here.</p></div>';
+  } else if (view === 'inbox') {
+    html = inbox().map(([t, l]) => `<section><h2>${t}<span>${l.length}</span></h2>${ul(l)}</section>`).join('')
+      || (() => {
+        const busy = Object.keys(TEAM).filter((p) => p !== me && openOf(p).length).sort((a, b) => openOf(b).length - openOf(a).length)[0];
+        return `<div class="void"><p><b>${busy ? 'Your inbox is empty.' : 'Everybody has an answer.'}</b><br>${busy ? `${first(busy)} still has ${openOf(busy).length} open.` : 'New emails show up here by themselves.'}</p>${busy ? `<button class="btn" data-do="view" data-v="${busy}">See ${first(busy)}’s emails</button>` : ''}</div>`;
+      })();
+  } else {
+    title = first(view) + '’s emails';
+    const l = openOf(view);
+    html = l.length ? ul(l) : `<div class="void"><p>${first(view)} has nothing open.</p></div>`;
+  }
+  put($('title'), title); put($('order'), order); put($('rows'), html);
+}
+
+function entryHtml(m, c) {
+  const isNew = Date.now() - m.at < 900 ? 'new' : '', t = `<time datetime="${new Date(m.at).toISOString()}">${stamp(m.at)}</time>`;
+  if (m.k === 'in') return `<li class="msg in ${isNew}"><header><b>${esc(c.name)}</b>${t}</header><div class="body">${esc(m.text)}</div></li>`;
+  if (m.k === 'out') {
+    const held = undo && undo.id === c.id && undo.at === m.at && Date.now() < undo.until;
+    return `<li class="msg out ${isNew}" data-p="${m.by}"><header>${av(m.by)}<b>${N(m.by, true)}</b>${held ? '<span class="send">Sending <button data-do="undo" data-k="undo">Undo</button></span>' : t}</header><div class="body">${esc(m.text)}</div><div class="sig">${TEAM[m.by]}, Pell &amp; Harrow</div></li>`;
+  }
+  if (m.k === 'note') return `<li class="msg note ${isNew}"><header>${av(m.by)}<b>${N(m.by, true)}${m.asks.length ? ' asked ' + m.asks.map((p) => N(p)).join(' and ') : ''}</b><span class="priv">${ic('lock')}Team only</span>${t}</header><div class="body">${esc(m.text)}</div></li>`;
+  const by = N(m.by, true);
+  const what = m.k === 'done' ? `${by} marked this as done` : m.k === 'open' ? `${by} opened this again`
+    : !m.to ? `${by} put this back for anyone to take`
+    : m.to !== m.by ? `${by} gave this to ${N(m.to)}` : m.from ? `${by} took this over from ${N(m.from)}` : `${by} took this`;
+  return `<li class="ev ${isNew}">${what}, ${stamp(m.at).replace(/^(Just|Today|Yesterday)/, (s) => s.toLowerCase())}</li>`;
+}
+
+let shown = { id: null, n: 0 };
+function drawThread(c) {
+  if (!c) {
+    put($('thead'), ''); put($('dock'), ''); shown = { id: null, n: 0 };
+    put($('log'), phone.matches ? '' : '<div class="void" style="padding-top:30vh"><p>Pick an email on the left to read it.</p></div>');
+    return;
+  }
+  const mine = c.owner === me, open = c.state === 'open';
+  put($('thead'), `<div class="col"><button class="back" data-do="back" aria-label="Back to the list">${ic('back')}</button>
+    <div class="ttl"><h2>${esc(c.subj)}</h2><p><b>${esc(c.name)}</b> <span class="mail">${esc(c.mail)}</span></p><p>${esc(c.facts)}</p></div>
+    <div class="acts">
+      ${open && (mine || !c.owner) ? `<button class="btn" data-do="done" data-k="done" title="No reply needed">${ic('check')}Done</button>` : ''}
+      <button class="btn" data-do="ownmenu" data-k="own" aria-haspopup="menu">${av(c.owner)}<span class="sr">Answered by </span>${c.owner ? N(c.owner, true) : 'Give to'}${ic('chev', 'chev')}</button>
+      ${open && !c.owner ? '<button class="btn pri" data-do="take" data-k="take">Take it</button>' : ''}
+    </div></div>`);
+
+  const switched = shown.id !== c.id;
+  const grew = put($('log'), `<ol class="col">${c.log.map((m) => entryHtml(m, c)).join('')}</ol>`) && c.log.length > shown.n;
+  put($('dock'), `<div class="col">${dockHtml(c)}</div>`);
+  sync(c, switched);
+  if (switched) {
+    const last = [...$('log').querySelectorAll('.msg.in')].at(-1);
+    $('log').scrollTop = c.asks[me] ? 1e6 : last ? last.offsetTop - 14 : 0;
+  } else if (grew) $('log').scrollTo({ top: 1e6, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  shown = { id: c.id, n: c.log.length };
+}
+
+const modeOf = (c) => mode[c.id] || (c.owner && c.owner !== me && (!draftOf(c) || c.asks[me]) ? 'note' : 'reply');
+function dockHtml(c) {
+  if (c.state === 'done') {
+    const next = inboxAll().find((x) => x.id !== c.id);
+    return `<div class="fin">${ic('check')}<p><b>Done.</b> If ${esc(who(c))} writes again, this comes back to ${c.owner ? N(c.owner) : 'the inbox'}.</p>
+      <button class="btn" data-do="reopen" data-k="reopen">Reopen</button>
+      ${next ? `<button class="btn pri" data-do="open" data-id="${next.id}" data-go="inbox" data-k="next">Next: ${esc(next.name)}${ic('next')}</button>` : ''}</div>`;
+  }
+  const m = modeOf(c), tab = (k, label) => `<button data-do="mode" data-m="${k}" data-k="m-${k}" aria-pressed="${m === k}">${label}</button>`;
+  const tabs = `<div class="tabs">${tab('reply', 'Reply')}${tab('note', ic('lock') + 'Note to the team')}</div>`;
+  if (m === 'note') return `<div class="comp note">${tabs}<textarea id="ta" data-k="ta" rows="1" aria-label="Note to the team"></textarea>
+    <div class="foot"><div class="asks" role="group" aria-label="Ask somebody">Ask ${Object.keys(TEAM).filter((p) => p !== me).map((p) => `<button data-do="ask" data-p="${p}" data-k="a-${p}">${av(p)}${first(p)}</button>`).join('')}</div>
+    <button class="btn pri" data-do="addnote" data-k="go" title="Ctrl + Enter"></button></div></div>`;
+  if (c.owner && c.owner !== me) {
+    const o = first(c.owner), text = draftOf(c);
+    return `<div class="comp">${tabs}<div class="live" data-p="${c.owner}"><h3>${av(c.owner)}${writing(c) ? `${o} is writing this reply` : text ? `${o} started this reply` : `${o} has this email`}</h3>
+      <p>${text ? esc(text) + (writing(c) ? '<i class="caret"></i>' : '') : 'No reply started yet.'}</p></div>
+      <div class="foot"><span class="hint">One person writes at a time, so nobody answers twice.</span><button class="btn" data-do="take" data-k="over">Take over${text ? ' this reply' : ''}</button></div></div>`;
+  }
+  return `<div class="comp">${tabs}<textarea id="ta" data-k="ta" rows="1" aria-label="Reply to ${esc(c.name)}"></textarea>
+    <div class="foot"><span class="hint">Signed ${TEAM[me]}, Pell &amp; Harrow</span>
+    <button class="btn bare" data-do="send" data-keep="1" data-k="keep" title="Sends the reply and leaves the email in your list">Send, keep open</button>
+    <button class="btn pri" data-do="send" data-k="go" title="Ctrl + Enter">Send to ${esc(who(c))}</button></div></div>`;
+}
+
+const asking = (c) => Object.keys(TEAM).filter((p) => p !== me && (picked[c.id]?.has(p) || new RegExp('@' + p + '\\b', 'i').test($('ta').value)));
+/* keeps the text box in step without redrawing it, so the cursor never jumps */
+function sync(c, force) {
+  const ta = $('ta'); if (!ta) return;
+  const note = modeOf(c) === 'note', text = note ? c.notes[me] || '' : draftOf(c);
+  if (ta.value !== text && (force || document.activeElement !== ta)) ta.value = text;
+  ta.placeholder = note ? (c.asks[me] ? `Answer ${first(c.asks[me])}…` : 'Write something only the team can read…') : c.owner ? `Write to ${who(c)}…` : `Write to ${who(c)}. The email becomes yours when you start.`;
+  ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px';
+  const empty = !ta.value.trim();
+  document.querySelectorAll('#dock .foot .btn').forEach((b) => { b.disabled = empty; });
+  if (note) {
+    const a = asking(c);
+    document.querySelectorAll('.asks button').forEach((b) => b.setAttribute('aria-pressed', a.includes(b.dataset.p)));
+    document.querySelector('[data-do=addnote]').textContent = a.length ? 'Ask ' + a.map(first).join(' and ') : 'Add note';
+  }
+}
+
+function render() {
+  if (!openId && !phone.matches && !query()) {
+    const l = view === 'inbox' ? inboxAll() : view === 'done' ? here().filter((c) => c.state === 'done').sort((a, b) => b.log.at(-1).at - a.log.at(-1).at) : openOf(view);
+    if (l[0]) { openId = l[0].id; mark(true); }
+  }
+  if (openId && !conv(openId)) openId = null;
+  if (openId && document.visibilityState === 'visible') {
+    const c = conv(openId);
+    if (unread(c) || (c.bot && !c.bot.start && c.bot.by !== me)) change(() => { const x = conv(openId); x.seen[me] = Date.now(); if (x.bot && x.bot.by !== me) x.bot.start ||= Date.now() + 1200; });
+  }
+  document.documentElement.dataset.me = me;
+  document.documentElement.dataset.pane = openId ? 'thread' : 'list';
+  drawNav(); drawList(); drawThread(openId && conv(openId));
+}
+
+/* ---------- moving around: #view/email, so Back and reload work ---------- */
+function mark(replace) {
+  const h = '#' + view + (openId ? '/' + openId : '');
+  try { history[replace ? 'replaceState' : 'pushState']({ deep: !!openId && (!replace || !!history.state?.deep) }, '', h); } catch { /* embedded page without history */ }
+}
+function readHash() {
+  const [v, id] = location.hash.slice(1).split('/');
+  view = v === 'done' || (TEAM[v] && v !== me) ? v : 'inbox'; openId = id || null;
+}
+/* on a phone Back always returns to the list, also after stepping through several emails */
+function go(v, id) { const fromList = !openId; view = v; openId = id; mark(!(phone.matches && id && fromList)); render(); }
+
+/* ---------- what people do ---------- */
+const says = (t) => { $('say').textContent = t; };
+const handOver = (c) => { if (c.bot) { c.draft = { text: typed(c.bot), at: 0 }; delete c.bot; } };
+/* the played teammate stops as soon as a real person uses the inbox under that name */
+const becomeReal = () => change(() => S.convs.filter((c) => c.bot?.by === me).forEach(handOver));
+function give(c, to) {
+  if (c.owner === to) return;
+  handOver(c);
+  c.log.push({ k: 'own', by: me, from: c.owner, to, at: Date.now() });
+  c.owner = to; delete c.asks[to]; delete mode[c.id];
+}
+function send(keep) {
+  const text = $('ta').value.trim(); if (!text) return;
+  act((c) => {
+    if (c.state !== 'open' || (c.owner && c.owner !== me)) return;
+    c.draft = { text, at: 0 };
+    const at = Date.now();
+    undo = { id: c.id, at, until: at + 8000, snap: JSON.stringify(c) };
+    if (!c.owner) c.owner = me;
+    c.draft = null; delete c.asks[me];
+    c.log.push({ k: 'out', by: me, text, at });
+    if (!keep) { c.state = 'done'; c.asks = {}; }
+    if (c.reply) c.due = at + 15e3;
+    says('Sent to ' + c.name);
+  });
+  sync(conv(openId), true);
+  document.querySelector('[data-k=next]')?.focus();
+}
+function addNote() {
+  const text = $('ta').value.trim(); if (!text) return;
+  act((c) => {
+    const asks = asking(c);
+    c.log.push({ k: 'note', by: me, text, asks, at: Date.now() });
+    asks.forEach((p) => { if (p !== c.owner) c.asks[p] = me; });
+    delete c.asks[me]; delete c.notes[me]; delete picked[c.id]; mode[c.id] = 'note';
+    says(asks.length ? 'Asked ' + asks.map(first).join(' and ') : 'Note added');
+  });
+  sync(conv(openId), true);
+}
+
+let menuWasOpen = false;
+addEventListener('pointerdown', () => { menuWasOpen = $('menu').matches(':popover-open'); }, true);
+function menu(btn, html) {
+  if (menuWasOpen) { menuWasOpen = false; return; }
+  const m = $('menu'); m.innerHTML = html; m.showPopover();
+  const r = btn.getBoundingClientRect(), h = m.offsetHeight, up = r.bottom + h + 12 > innerHeight;
+  const w = m.offsetWidth, side = r.left + w > innerWidth - 8;
+  m.style.left = Math.max(8, Math.min(side ? r.right - w : r.left, innerWidth - w - 8)) + 'px';
+  m.style.top = Math.max(8, up ? r.top - h - 6 : r.bottom + 6) + 'px';
+  m.style.transformOrigin = (up ? 'bottom ' : 'top ') + (side ? 'right' : 'left');
+  (m.querySelector('[aria-checked=true]') || m.querySelector('button')).focus();
+}
+const choice = (act, p, label, on, extra = '') => `<button role="menuitemradio" aria-checked="${on}" data-do="${act}" data-to="${p || ''}">${av(p)}<span>${label}</span>${on ? ic('check') : extra}</button>`;
+
+const DO = {
+  view: (b) => { $('q').value = ''; go(b.dataset.v, null); $('rows').scrollTop = 0; },
+  open: (b) => { if (b.dataset.go) $('q').value = ''; go(b.dataset.go || view, b.dataset.id); if (phone.matches) $('log').focus({ preventScroll: true }); },
+  back: () => history.state?.deep ? history.back() : go(view, null),
+  clear: () => { $('q').value = ''; $('q').focus(); render(); },
+  take: () => { act((c) => { give(c, me); mode[c.id] = 'reply'; }); const ta = $('ta'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); },
+  done: () => { act((c) => { c.owner ||= me; c.state = 'done'; c.asks = {}; c.log.push({ k: 'done', by: me, at: Date.now() }); }); document.querySelector('[data-k=next]')?.focus(); },
+  reopen: () => act((c) => { c.state = 'open'; delete c.due; c.log.push({ k: 'open', by: me, at: Date.now() }); }),
+  send: (b) => send(!!b.dataset.keep),
+  undo: () => {
+    if (!undo || Date.now() > undo.until) return;
+    // shortcut: undo restores the whole email, a note a teammate adds in the same 8 seconds is lost; undo on a server instead
+    change(() => { S.convs = S.convs.map((c) => c.id === undo.id ? JSON.parse(undo.snap) : c); });
+    undo = null; render(); sync(conv(openId), true); $('ta')?.focus(); says('Not sent');
+  },
+  mode: (b) => { mode[openId] = b.dataset.m; render(); sync(conv(openId), true); $('ta')?.focus(); },
+  ask: (b) => { const s = picked[openId] ||= new Set(), p = b.dataset.p; s.has(p) ? s.delete(p) : s.add(p); sync(conv(openId)); },
+  addnote: addNote,
+  ownmenu: (b) => {
+    const c = conv(openId), load = (p) => `<small>${openOf(p).length} open</small>`;
+    menu(b, '<h3>Who answers this?</h3>' + Object.keys(TEAM).sort((a, z) => (z === me) - (a === me)).map((p) => choice('give', p, N(p, true), c.owner === p, load(p))).join('') + (c.owner ? choice('give', null, 'Nobody yet', false) : ''));
+  },
+  give: (b) => { $('menu').hidePopover(); act((c) => give(c, b.dataset.to || null)); },
+  memenu: (b) => menu(b, '<h3>Use the inbox as</h3>' + Object.keys(TEAM).map((p) => choice('be', p, TEAM[p], p === me)).join('')
+    + '<hr><p>Open this page in a second window as somebody else, and both stay in step.</p><button role="menuitem" data-do="reset"><span>Start over with the sample emails</span></button>'),
+  be: (b) => { $('menu').hidePopover(); me = b.dataset.to; store.set('sessionStorage', KEY, me); becomeReal(); undo = null; for (const k in mode) delete mode[k]; $('q').value = ''; shown.id = null; go('inbox', null); },
+  reset: (b) => {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.lastChild.textContent = 'Click again to delete your changes'; return; }
+    $('menu').hidePopover(); S = sample(); save(); becomeReal(); undo = null; for (const k in mode) delete mode[k]; shown.id = null; go('inbox', null);
+  },
+};
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) DO[b.dataset.do](b); });
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'q') { if (phone.matches) openId = null; render(); $('rows').scrollTop = 0; }
+  if (e.target.id !== 'ta') return;
+  const text = e.target.value;
+  act((c) => {
+    if (modeOf(c) === 'note') { c.notes[me] = text; return; }
+    if (c.owner && c.owner !== me) return;
+    if (!c.owner) { give(c, me); mode[c.id] = 'reply'; }
+    c.draft = text ? { text, at: Date.now() } : null;
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.id === 'ta') { e.preventDefault(); modeOf(conv(openId)) === 'note' ? addNote() : send(); }
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], group = step && e.target.closest('#menu,#rows');
+  if (group && e.target.matches('button')) { const all = [...group.querySelectorAll('button')]; all[all.indexOf(e.target) + step]?.focus(); e.preventDefault(); }
+});
+addEventListener('popstate', () => { readHash(); render(); });
+addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { load(); render(); } });
+document.addEventListener('visibilitychange', render);
+phone.addEventListener('change', render);
+
+/* ---------- sample life: one email arrives, one customer writes back, Owen finishes a reply ---------- */
+function live() {
+  const now = Date.now();
+  const due = (c) => c.arrives < now || c.due < now || (c.bot?.start && c.bot.by !== me && typed(c.bot).length >= c.bot.text.length && now > c.bot.start + c.bot.text.length * 42 + 1500);
+  if (S.convs.some(due)) change(() => S.convs.filter(due).forEach((c) => {
+    if (c.arrives) { delete c.arrives; says('New email from ' + c.name); }
+    else if (c.due) { c.log.push({ k: 'in', at: now, text: c.reply }); c.state = 'open'; delete c.due; delete c.reply; says(c.name + ' wrote back'); }
+    else { c.log.push({ k: 'out', by: c.bot.by, text: c.bot.text, at: now }); c.state = 'done'; c.asks = {}; delete c.bot; }
+  }));
+  render();
+  setTimeout(live, openId && conv(openId)?.bot?.start && conv(openId).bot.by !== me ? 90 : 1000);
+}
+
+me = TEAM[store.get('sessionStorage', KEY)] ? store.get('sessionStorage', KEY) : 'judit';
+load();
+if (!S) { S = sample(); save(); }
+else if (Date.now() - S.saved > 6 * HOUR) { // sample emails keep their age when the page is opened days later
+  const gap = Date.now() - S.saved; S = JSON.parse(JSON.stringify(S), (k, v) => typeof v === 'number' && v > 1e12 ? v + gap : v); save();
+}
+becomeReal(); readHash(); live();
+</script>
+</body>
+</html>

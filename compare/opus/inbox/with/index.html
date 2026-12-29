@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Brambleroost mail</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='8' fill='%230b0d10'/%3E%3Cpath d='M13 5c3 0 6 5 6 9a6 6 0 0 1-12 0c0-4 3-9 6-9z' fill='%23fff'/%3E%3C/svg%3E">
+<style>:root {
+  color-scheme: light dark;
+  --bg: light-dark(#eff1f2, #0d0e10);
+  --panel: light-dark(#fff, #191b1e);
+  --plate: light-dark(#f3f4f5, #24272b);
+  --press: light-dark(#e2e5e7, #2a2d32);
+  --hair: light-dark(#e3e6e8, #2c3035);
+  --ink: light-dark(#0b0d10, #f2f3f4);
+  --soft: light-dark(#43484d, #bfc3c8);
+  --faint: light-dark(#63686d, #959aa1);
+  --on-ink: light-dark(#fff, #0d0e10);
+  --note: light-dark(#fff3c4, #352d14);
+  --note-press: light-dark(#f7e6a4, #463c1c);
+  --note-soft: light-dark(#6a5313, #dcc98a);
+  --green: light-dark(#298646, #5fc680);
+  --danger: light-dark(#b42318, #ff9385);
+  --danger-tint: light-dark(rgba(180, 35, 24, .08), rgba(255, 147, 133, .12));
+  --hover: light-dark(rgba(11, 13, 16, .045), rgba(255, 255, 255, .055));
+  --shadow: 0 1px 2px light-dark(rgba(8, 9, 12, .05), rgba(0, 0, 0, .4)), 0 8px 28px light-dark(rgba(8, 9, 12, .06), rgba(0, 0, 0, .3));
+  --lift: 0 2px 6px light-dark(rgba(8, 9, 12, .08), rgba(0, 0, 0, .5)), 0 16px 48px light-dark(rgba(8, 9, 12, .16), rgba(0, 0, 0, .55));
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+  --d1: 120ms; --d2: 200ms; --d3: 320ms;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font: 14px/1.45 "Segoe UI Variable Text", -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif;
+  color: var(--ink); background: var(--bg); overflow: hidden; -webkit-font-smoothing: antialiased; }
+@supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: var(--press) transparent; } }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: light-dark(#d3d7da, #33373d); border: 3px solid transparent; background-clip: padding-box; border-radius: 5px; }
+button, input, textarea, select { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+button, summary, a { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; padding: 0; }
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.face { border-radius: 50%; flex: none; display: block; }
+.face.none { border: 1.5px dashed var(--faint); }
+
+/* frame */
+#app { height: 100dvh; display: grid; grid-template: 56px minmax(0, 1fr) / 388px minmax(0, 1fr) 288px; }
+#top { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr minmax(0, 460px) 1fr; align-items: center; gap: 16px; padding: 0 16px 0 20px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+.brand svg { width: 26px; height: 26px; }
+.tools { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+#find { position: relative; display: flex; align-items: center; }
+#find > svg { position: absolute; left: 14px; color: var(--faint); pointer-events: none; }
+#q { width: 100%; height: 36px; border-radius: 18px; padding: 0 40px; background: light-dark(#e4e7e9, #1d2023); transition: background-color var(--d1) var(--ease-out); }
+#q::placeholder, textarea::placeholder, .line input::placeholder { color: var(--faint); opacity: 1; }
+#q:focus { background: var(--panel); outline: 2px solid var(--ink); outline-offset: 0; }
+#q::-webkit-search-cancel-button { display: none; }
+input::-webkit-calendar-picker-indicator { display: none !important; }
+#clear { position: absolute; right: 3px; }
+#q:placeholder-shown ~ #clear { display: none; }
+
+#list { display: flex; flex-direction: column; min-height: 0; padding-left: 8px; }
+#rows { overflow-y: auto; min-height: 0; flex: 1; padding: 0 8px 16px 0; overscroll-behavior: contain; }
+#panel { background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); margin: 0 0 12px; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+#side { padding: 22px 20px 20px 24px; overflow-y: auto; min-height: 0; }
+
+/* buttons */
+.b { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 17px; background: var(--plate); font-weight: 560; font-size: 13.5px; white-space: nowrap;
+  transition: transform var(--d1) var(--ease-out), background-color var(--d1) var(--ease-out); user-select: none; }
+.b:active, .ib:active { transform: scale(.97); }
+.b:hover { background: var(--press); }
+.b.on-bg { background: light-dark(#e4e7e9, #1d2023); }
+.b.on-bg:hover { background: var(--press); }
+.b.main { background: var(--ink); color: var(--on-ink); }
+.b.main:hover { background: light-dark(#2d3136, #d5d8db); }
+.own > .b { padding-left: 6px; }
+.ib { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--soft); flex: none; transition: transform var(--d1) var(--ease-out), background-color var(--d1) var(--ease-out); }
+.ib:hover, details[open] > .ib { background: var(--hover); color: var(--ink); }
+.chev { transition: transform var(--d2) var(--ease-out); }
+details[open] > summary .chev { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) {
+  .b .go { transition: transform var(--d2) var(--ease-out); }
+  .b:hover .go { transform: translateX(3px); }
+}
+
+/* tabs */
+#tabs { display: flex; align-items: center; gap: 2px; padding: 4px 8px 6px 4px; }
+#tabs a { height: 32px; padding: 0 12px; border-radius: 16px; display: inline-flex; align-items: center; gap: 6px; font-weight: 560; font-size: 13.5px; color: var(--soft); transition: background-color var(--d1) var(--ease-out); }
+#tabs a:not([aria-current]):hover { background: var(--hover); }
+#tabs a[aria-current] { background: light-dark(#fff, #282c31); color: var(--ink); box-shadow: 0 1px 2px light-dark(rgba(8, 9, 12, .08), rgba(0, 0, 0, .4)); }
+#tabs a span { font-variant-numeric: tabular-nums; color: var(--faint); font-weight: 500; }
+#tabs .ib { margin-left: auto; }
+
+/* rows */
+.gh { display: flex; align-items: baseline; gap: 7px; padding: 14px 12px 6px; font-size: 13px; font-weight: 650; }
+.gh span { color: var(--faint); font-weight: 500; font-variant-numeric: tabular-nums; }
+.none-line { padding: 4px 12px 8px; color: var(--faint); font-size: 13.5px; }
+.row { position: relative; border-radius: 12px; }
+.row .hit { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 7px 12px 8px; border-radius: 12px; transition: background-color var(--d1) var(--ease-out); }
+.row:not([data-on]) .hit:hover { background: var(--hover); }
+.row[data-on] .hit { background: var(--panel); box-shadow: var(--shadow); }
+.row .hit:focus-visible { outline-offset: -2px; }
+.row .nm { font-weight: 560; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+.row[data-new] .nm { font-weight: 700; }
+.row[data-new] .nm::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); flex: none; }
+.row time { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; align-self: center; justify-self: end; white-space: nowrap; }
+.row time.long { color: var(--ink); font-weight: 600; background: light-dark(#dfe3e5, #30343a); border-radius: 10px; padding: 1px 8px; margin-right: -4px; }
+.row .sj, .row .sn { grid-column: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+.row .sj { color: var(--ink); }
+.row .sn { color: var(--faint); font-size: 13px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.row .sn > span { overflow: hidden; text-overflow: ellipsis; }
+.row .end { grid-column: 2; grid-row: 2 / span 2; align-self: end; justify-self: end; }
+.row[data-take] .end { width: 58px; }
+.row .take { position: absolute; right: 8px; bottom: 8px; height: 28px; padding: 0 13px; font-size: 13px; }
+.row .menu { position: absolute; right: 8px; top: 5px; opacity: 0; }
+.row .menu > .ib { width: 28px; height: 28px; background: var(--bg); color: var(--ink); }
+.row[data-on] .menu > .ib { background: var(--panel); }
+.row .menu > .ib:hover { background: var(--press); }
+.row .menu:focus-within, .row .menu[open] { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .row:hover .menu { opacity: 1; } }
+@media (hover: none) { .row .menu { display: none; } }
+mark { background: var(--note); color: inherit; border-radius: 3px; }
+
+.mate { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; border-radius: 12px; text-align: left; min-height: 46px; transition: background-color var(--d1) var(--ease-out); }
+.mate:hover { background: var(--hover); }
+.mate .who { flex: 1; min-width: 0; line-height: 1.3; }
+.mate b { font-weight: 560; display: block; }
+.mate small { display: block; font-size: 12.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mate .n { color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; }
+.mate[aria-expanded=true] .chev { transform: rotate(180deg); }
+.mate svg.i { color: var(--faint); }
+.on-line { position: relative; flex: none; }
+.on-line::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--green); border: 2px solid var(--bg); box-sizing: content-box; }
+.mate-rows { padding-left: 14px; }
+
+/* conversation */
+#head { display: flex; align-items: flex-start; gap: 6px; padding: 16px 16px 12px 28px; border-bottom: 1px solid transparent; transition: border-color var(--d1) var(--ease-out); }
+#head[data-line] { border-color: var(--hair); }
+#head h1 { flex: 1; min-width: 0; font-size: 22px; line-height: 1.25; font-weight: 640; letter-spacing: -.018em; padding-top: 3px; text-wrap: balance; }
+#head .acts { display: flex; align-items: center; gap: 6px; flex: none; }
+#head .on-line::after { border-color: var(--plate); }
+.back, .cust, #search-b { display: none; }
+[hidden] { display: none !important; }
+#msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 28px 20px; display: flex; flex-direction: column; gap: 18px; overscroll-behavior: contain; }
+#msgs > * { flex: none; }
+.m .by { display: flex; align-items: center; gap: 9px; font-weight: 620; margin-bottom: 5px; }
+.m .by time { margin-left: auto; font-weight: 400; font-size: 12.5px; color: var(--faint); }
+.m .tx { font-size: 15px; line-height: 1.58; white-space: pre-line; max-width: 66ch; overflow-wrap: anywhere; }
+.m.out, .m.note { border-radius: 14px; padding: 13px 16px 14px; margin: 0 -16px; }
+.m.out { background: var(--plate); }
+.m.note { background: var(--note); }
+.m.note .by time, .m.note .by .i { color: var(--note-soft); }
+.m.note .by .i { width: 14px; height: 14px; margin-left: -3px; display: block; }
+.m.note .tx b { font-weight: 650; }
+.m.note .got { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 13px; color: var(--note-soft); }
+.m.note .b { background: var(--note-press); margin-top: 10px; height: 30px; }
+.cc { font-size: 13px; color: var(--faint); margin-bottom: 4px; }
+.log { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--faint); }
+.log time { margin-left: auto; font-size: 12.5px; }
+.files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.files:empty { display: none; }
+.file { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 16px; background: var(--press); font-size: 13px; max-width: 100%; }
+.file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file small { color: var(--faint); font-size: 12.5px; flex: none; }
+.file .ib { width: 24px; height: 24px; margin-right: -8px; }
+.pic { width: 212px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--hair); display: block; transition: transform var(--d1) var(--ease-out); }
+.pic:active { transform: scale(.99); }
+.pic svg { display: block; width: 100%; height: auto; }
+
+/* writing */
+#comp { padding: 10px 16px 16px; }
+.ed { background: var(--plate); border-radius: 18px; padding: 12px 10px 10px 16px; transition: background-color var(--d2) var(--ease-out); }
+.ed:focus-within { box-shadow: inset 0 0 0 1.5px light-dark(#c3c8cc, #474c53); }
+.ed.note { background: var(--note); }
+.ed.note:focus-within { box-shadow: inset 0 0 0 1.5px light-dark(#dcc25c, #75652f); }
+.ed.note textarea::placeholder { color: var(--note-soft); }
+.ed textarea { display: block; width: 100%; min-height: 52px; max-height: 38vh; resize: none; font-size: 15px; line-height: 1.55; padding-right: 8px; field-sizing: content; }
+.ed textarea:focus-visible, .line input:focus-visible { outline: none; }
+.bar { display: flex; align-items: center; gap: 2px; margin: 6px 0 0 -6px; }
+.bar .gap { flex: 1; }
+.seg { display: flex; background: light-dark(#e3e6e8, #17191c); border-radius: 17px; padding: 3px; margin-right: 6px; }
+.seg button { height: 28px; padding: 0 12px; border-radius: 14px; font-size: 13px; font-weight: 560; color: var(--soft); display: inline-flex; align-items: center; gap: 6px; transition: background-color var(--d1) var(--ease-out); }
+.seg button[aria-checked=true] { background: light-dark(#fff, #363b41); color: var(--ink); box-shadow: 0 1px 2px rgba(8, 9, 12, .12); }
+.ed.note .seg { background: var(--note-press); }
+.ed.note .ib { color: var(--note-soft); }
+.tell { height: 30px; padding: 0 11px 0 4px; border-radius: 15px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 560; }
+.tell:hover { background: var(--note-press); }
+.split { display: flex; gap: 1px; margin-left: 8px; }
+.split > .b { border-radius: 17px 6px 6px 17px; padding: 0 14px 0 18px; }
+.split > details > .b { border-radius: 6px 17px 17px 6px; padding: 0 11px 0 9px; }
+.line { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--hair); margin-bottom: 10px; }
+.line label { color: var(--faint); font-size: 13.5px; }
+.line input { flex: 1; min-width: 0; height: 40px; font-size: 15px; }
+.ed .line { border-color: light-dark(#dfe2e4, #34383e); margin-right: 8px; }
+.ed .line input { height: 32px; }
+.err { color: var(--danger); font-size: 13.5px; padding: 4px 0 2px; }
+.err:empty { display: none; }
+.whose { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--soft); margin-bottom: 6px; }
+.lock { background: var(--plate); border-radius: 18px; padding: 14px 16px 12px; }
+.lock .by { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.lock .tx { font-size: 15px; line-height: 1.55; white-space: pre-line; color: var(--soft); margin: 8px 0 10px; max-height: 24vh; overflow-y: auto; max-width: 66ch; }
+.lock .tx:empty { display: none; }
+.lock .bar { margin: 0; gap: 8px; }
+.lock .b { background: var(--press); }
+.rest { display: flex; align-items: center; gap: 8px; background: var(--plate); border-radius: 18px; padding: 12px 12px 12px 16px; }
+.rest .st { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; font-weight: 560; }
+.rest .st svg { color: var(--faint); }
+.rest .st.ok svg { color: var(--green); }
+.rest .b:not(.main) { background: var(--press); }
+.idle { display: flex; gap: 8px; }
+.idle button { height: 46px; border-radius: 23px; background: var(--plate); }
+.idle .r { flex: 1; text-align: left; padding: 0 20px; color: var(--faint); font-size: 15px; }
+.idle .n { padding: 0 18px; background: var(--note); font-weight: 560; display: flex; align-items: center; gap: 7px; }
+
+/* new email */
+#new { padding: 0 28px 16px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+#new textarea { flex: 1; min-height: 120px; width: 100%; resize: none; font-size: 15px; line-height: 1.58; padding: 6px 0; }
+#new textarea:focus-visible { outline: none; }
+.all-done { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 17px; font-weight: 600; }
+.all-done svg { width: 30px; height: 30px; color: var(--green); }
+
+/* customer */
+#side h2 { font-size: 16px; font-weight: 640; letter-spacing: -.01em; }
+#side .mail { color: var(--faint); font-size: 13.5px; overflow-wrap: anywhere; text-align: left; }
+#side .mail:hover { color: var(--ink); }
+#side h3 { font-size: 13px; font-weight: 640; margin: 28px 0 8px; }
+#side dl { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 5px 8px; font-size: 13.5px; }
+#side dt { color: var(--faint); }
+#side dd { margin: 0; font-variant-numeric: tabular-nums; }
+.old { display: flex; align-items: center; gap: 10px; padding: 7px 8px; margin: 0 -8px; border-radius: 10px; font-size: 13.5px; transition: background-color var(--d1) var(--ease-out); }
+.old:hover { background: var(--hover); }
+.old .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.old small { color: var(--faint); font-size: 12.5px; flex: none; }
+.old svg.i { width: 14px; height: 14px; color: var(--faint); }
+.known { margin-top: 12px; }
+.known .old { width: calc(100% + 16px); text-align: left; }
+.known small { display: block; overflow: hidden; text-overflow: ellipsis; }
+.labels { display: flex; flex-wrap: wrap; gap: 6px; }
+.labels .b { height: 30px; padding: 0 12px 0 10px; font-size: 13px; }
+.labels .b svg { width: 14px; height: 14px; }
+.labels .ib { width: 30px; height: 30px; }
+#side .shut { display: none; }
+#scrim { display: none; }
+
+/* menus */
+.menu { position: relative; }
+.pop { position: fixed; z-index: 30; background: light-dark(#fff, #24272b); border-radius: 12px; box-shadow: var(--lift); padding: 4px; width: max-content; max-width: min(320px, calc(100vw - 16px)); max-height: min(520px, 80vh); overflow: hidden auto; animation: pop var(--d2) var(--ease-out); }
+@keyframes pop { from { opacity: 0; transform: scale(.97) translateY(var(--from, -4px)); } }
+.pop > button, .pop > .two > button:first-child { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 5px 12px 5px 8px; border-radius: 8px; font-size: 13px; font-weight: 520; text-align: left; margin-bottom: 1px; }
+.pop button svg.i { width: 15px; height: 15px; color: var(--faint); }
+.pop > button:hover, .pop > button:focus-visible, .pop > .two:hover { background: var(--hover); }
+.pop button:focus-visible { outline-offset: -2px; }
+.pop .r { margin-left: auto; padding-left: 20px; color: var(--faint); font-weight: 400; font-variant-numeric: tabular-nums; }
+.pop .del:hover, .pop .del:focus-visible { background: var(--danger-tint); color: var(--danger); }
+.pop .del:hover svg.i, .pop .del:focus-visible svg.i { color: var(--danger); }
+.pop hr { border: 0; height: 1px; background: var(--hair); margin: 4px 8px; }
+.pop p { font-size: 12px; color: var(--faint); padding: 7px 8px 4px; }
+.pop .two { display: flex; align-items: center; border-radius: 8px; }
+.pop .two .ib { width: 28px; height: 28px; margin-right: 4px; }
+@media (hover: hover) and (pointer: fine) { .pop .two:not(:hover, :focus-within) .ib { opacity: 0; } }
+.pop .tt { min-width: 0; }
+.pop .tt small { display: block; font-size: 12px; font-weight: 400; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
+.pop .theme { display: flex; padding: 4px; gap: 2px; }
+.pop .theme button { flex: 1; height: 32px; border-radius: 8px; display: grid; place-items: center; }
+.pop .theme button[aria-checked=true] { background: var(--hover); }
+.pop .theme button[aria-checked=true] svg { color: var(--ink); }
+
+#toast { position: fixed; left: 16px; bottom: 20px; z-index: 40; }
+#toast > div { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 6px 0 18px; border-radius: 22px; background: var(--ink); color: var(--on-ink); font-weight: 540; box-shadow: var(--lift); animation: pop var(--d2) var(--ease-out); --from: 6px; }
+#toast > div:not(:has(button)) { padding-right: 18px; }
+#toast button { height: 32px; padding: 0 13px; border-radius: 16px; font-weight: 640; display: inline-flex; gap: 6px; align-items: center; }
+#toast button:hover { background: light-dark(rgba(255, 255, 255, .15), rgba(0, 0, 0, .1)); }
+#toast button:focus-visible { outline-color: var(--on-ink); outline-offset: -2px; }
+
+dialog { border: 0; padding: 0; margin: auto; border-radius: 16px; background: var(--panel); color: var(--ink); box-shadow: var(--lift); max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); }
+dialog[open] { animation: pop var(--d2) var(--ease-out); }
+dialog::backdrop { background: rgba(8, 9, 12, .45); }
+dialog .ib { position: absolute; right: 10px; top: 10px; }
+dialog.pict { background: #fff; }
+dialog.pict .ib { color: #43484d; }
+dialog.pict svg.sheet { display: block; width: min(860px, calc(100vw - 32px)); height: auto; }
+.keys { padding: 22px 24px 24px; width: 340px; }
+.keys h2 { font-size: 17px; margin-bottom: 14px; }
+.keys dl { display: grid; grid-template-columns: 1fr auto; gap: 9px; font-size: 14px; }
+.keys dd { margin: 0; }
+kbd { font: inherit; font-size: 12.5px; background: var(--plate); border-radius: 6px; padding: 2px 8px; }
+
+.text-working { background: linear-gradient(90deg, currentColor 0%, currentColor 40%, color-mix(in oklab, currentColor 30%, transparent) 50%, currentColor 60%, currentColor 100%) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: work-sheen 2s linear infinite; }
+@keyframes work-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.shake { animation: shake 300ms var(--ease-out); }
+@keyframes shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
+
+@media (max-width: 1199px) {
+  #app { grid-template-columns: 340px minmax(0, 1fr); }
+  #panel { margin-right: 12px; }
+  #side { position: fixed; z-index: 21; right: 0; top: 0; bottom: 0; width: 320px; background: var(--panel); box-shadow: var(--lift); visibility: hidden; transform: translateX(100%); transition: transform var(--d2) var(--ease-drawer), visibility 0s var(--d2); }
+  #side[data-open] { visibility: visible; transform: none; transition: transform var(--d3) var(--ease-drawer); }
+  #side .shut { display: grid; position: absolute; right: 12px; top: 14px; }
+  #scrim[data-open] { display: block; position: fixed; inset: 0; z-index: 20; background: rgba(8, 9, 12, .35); }
+  .cust { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--faint); margin-top: 3px; min-height: 28px; }
+}
+@media (max-width: 979px) {
+  #head .acts .word { width: 34px; padding: 0; }
+  #head .acts .word > span { display: none; }
+  .seg .i { display: none; }
+}
+@media (max-width: 767px) {
+  #app { grid-template: 56px minmax(0, 1fr) / minmax(0, 1fr); }
+  #app[data-page=thread] { grid-template-rows: 0 minmax(0, 1fr); }
+  #app[data-page=thread] #top, #app[data-page=thread] #list, #app[data-page=list] #panel { display: none; }
+  #app[data-page=thread] #panel { grid-row: 2; }
+  #top { display: flex; padding: 0 8px 0 16px; justify-content: space-between; gap: 4px; }
+  .tools { gap: 2px; }
+  #search-b { display: inline-grid; }
+  #new-b { width: 44px; padding: 0; background: none; }
+  #new-b span { display: none; }
+  .ib { width: 44px; height: 44px; }
+  #find { display: none; }
+  #app[data-find] #find { display: flex; flex: 1; }
+  #app[data-find] .brand, #app[data-find] .tools { display: none; }
+  #q { height: 44px; border-radius: 22px; font-size: 16px; }
+  #app[data-find] #clear { display: inline-grid; right: 0; }
+  #list { padding: 0; }
+  #tabs { padding: 0 8px 4px 12px; }
+  #tabs a { height: 38px; border-radius: 19px; padding: 0 13px; font-size: 14px; }
+  #rows { padding: 0 8px 24px; }
+  .row .hit { padding: 11px 10px 12px; }
+  .row .nm { font-size: 15.5px; }
+  .row .sj { font-size: 14.5px; }
+  .row .sn { font-size: 14px; }
+  .row .take { height: 36px; border-radius: 18px; padding: 0 16px; right: 8px; bottom: 10px; }
+  .row[data-take] .end { width: 68px; }
+  .row time { font-size: 13px; }
+  .mate { min-height: 54px; padding: 8px 10px; }
+  .gh { padding: 16px 10px 6px; font-size: 14px; }
+  #panel { border-radius: 0; margin: 0; box-shadow: none; }
+  #head { flex-direction: column; gap: 0; padding: 6px 18px 8px; }
+  #head .acts { order: -1; width: calc(100% + 24px); margin: 0 -12px; gap: 0; }
+  #head .acts .own { margin-left: auto; }
+  #head .acts .own > .b { height: 40px; border-radius: 20px; }
+  #head .acts .word { width: 44px; height: 44px; background: none; }
+  #head h1 { font-size: 21px; padding-top: 6px; }
+  .back { display: inline-grid; }
+  #msgs { padding: 6px 18px 18px; gap: 16px; }
+  .m.out, .m.note { margin: 0 -8px; padding: 12px 14px 13px; }
+  .m .tx { font-size: 16px; }
+  #comp { padding: 8px 10px max(10px, env(safe-area-inset-bottom)); }
+  .ed { padding: 10px 8px 8px 14px; }
+  .ed textarea, .line input, #new textarea { font-size: 16px; }
+  .ed textarea { min-height: 96px; }
+  .ed .bar { flex-wrap: wrap; }
+  .ed .bar .ib { width: 40px; height: 40px; }
+  .ed .b { height: 40px; border-radius: 20px; }
+  .ed .split > .b { border-radius: 20px 6px 6px 20px; }
+  .ed .split > details > .b { border-radius: 6px 20px 20px 6px; padding: 0 13px 0 11px; }
+  .ed .top { display: flex; align-items: center; justify-content: space-between; margin: -2px 0 8px -6px; }
+  .seg { border-radius: 20px; }
+  .seg button { height: 34px; border-radius: 17px; padding: 0 16px; font-size: 14px; }
+  .tell { height: 40px; }
+  #new { padding: 0 18px 12px; }
+  .rest { flex-wrap: wrap; }
+  .rest .st { flex-basis: 100%; min-height: 24px; }
+  .rest .b { height: 42px; border-radius: 21px; flex: 1; min-width: 0; }
+  .rest .b span { overflow: hidden; text-overflow: ellipsis; }
+  .lock .b { height: 42px; border-radius: 21px; flex: 1; }
+  #side { top: auto; left: 0; width: auto; max-height: 82dvh; border-radius: 20px 20px 0 0; transform: translateY(100%); padding: 22px 20px 28px; }
+  #side .shut { top: 10px; right: 8px; }
+  #side .mail, .old, #side dl { font-size: 15px; }
+  .old { min-height: 44px; }
+  .labels .b, .labels .ib { height: 40px; border-radius: 20px; }
+  .labels .ib { width: 40px; }
+  .pop > button, .pop > .two > button:first-child { min-height: 44px; font-size: 15px; padding-right: 16px; }
+  .pop .tt small { font-size: 13px; }
+  .pop p { font-size: 13px; }
+  .pop .two .ib { width: 40px; height: 40px; }
+  .pop .theme button { height: 44px; }
+  #toast { left: 10px; right: 10px; bottom: 126px; pointer-events: none; display: flex; justify-content: center; }
+  #toast > div { pointer-events: auto; }
+  #app[data-fresh] #head { flex-direction: row; padding-right: 8px; }
+  #app[data-fresh] #head .acts { order: 0; width: auto; margin: 0; }
+  .pic { width: 100%; max-width: 300px; }
+}
+@media (max-width: 359px) { #tabs a { padding: 0 7px; } .ed.note .b { margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0s !important; animation: none !important; }
+  .text-working { background: none; -webkit-text-fill-color: currentColor; }
+}
+</style>
+</head>
+<body>
+<div id="app" data-page="list">
+  <header id="top">
+    <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8" fill="var(--ink)"/><path d="M13 5c3 0 6 5 6 9a6 6 0 0 1-12 0c0-4 3-9 6-9z" fill="var(--on-ink)"/></svg>Brambleroost</div>
+    <div id="find" role="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Search all mail" aria-label="Search all mail" autocomplete="off"><button type="button" class="ib" id="clear" data-do="clear" aria-label="Clear the search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="tools" id="tools"></div>
+  </header>
+  <nav id="list" aria-label="Mail"><div id="tabs"></div><div id="rows"></div></nav>
+  <main id="panel"><div id="head"></div><div id="msgs" tabindex="0" aria-label="Conversation"></div><div id="comp"></div><form id="new" data-form="new" novalidate hidden></form></main>
+  <div id="scrim"></div>
+  <aside id="side" aria-label="Customer"></aside>
+</div>
+<div id="toast" role="status"></div>
+<dialog id="box"></dialog>
+<input id="pick" type="file" multiple hidden>
+<script>
+const TEAM = { mara: 'Mara', ida: 'Ida', tobias: 'Tobias', noor: 'Noor' };
+const LABELS = { Delivery: 'truck', Parts: 'wrench', Payment: 'card', 'Before buying': 'bag' };
+
+function seed(now = Date.now()) {
+  const MIN = 6e4, DAY = 1440;
+  const m = (k, by, ago, text, files) => ({ k, by, t: now - ago * MIN, text, ...(files && { files }) });
+  const people = {}, c = {};
+  const P = (id, name, mail, town, order) => { people[id] = { name, mail, town, order: order && { ...order, t: now - order.ago * DAY * MIN } }; };
+  const C = (id, who, subj, status, owner, labels, msgs, more) => { c[id] = { id, who, subj, status, owner, labels, msgs, ...more }; };
+
+  P('per', 'Per Lindqvist', 'per.lindqvist@post.example', 'Norrvik', { no: 4127, what: 'Nook, 4 hens', extra: 'Dusk door', st: 'Delivered', ago: 24, sum: '€529' });
+  P('celeste', 'Celeste Amadi', 'celeste@amadi.example', 'Port Ellery', { no: 4098, what: 'Longhouse, 8 hens', extra: 'Ramp', st: 'Delivered', ago: 38, sum: '€887' });
+  P('hanne', 'Hanne Vos', 'hanne.vos@brief.example', 'Oudemeer', { no: 4163, what: 'Nook, 4 hens', st: 'Ordered', ago: 3, sum: '€449' });
+  P('jonah', 'Jonah Whitlock', 'jonah@whitlock.example', 'Tarn End', { no: 4149, what: 'Longhouse, 8 hens', st: 'Delivered', ago: 2, sum: '€849' });
+  P('dov', 'Dov Kessler', 'dov.kessler@post.example', 'Hollenbach', { no: 4141, what: 'Nook, 4 hens', st: 'Delivered', ago: 2, sum: '€449' });
+  P('amina', 'Amina Rahal', 'amina.rahal@mailbox.example', 'Saint-Oriel');
+  P('greta', 'Greta Sund', 'greta@littlefernschool.example', 'Little Fern School');
+  P('marguerite', 'Marguerite Toll', 'm.toll@brief.example', 'Eastering', { no: 4102, what: 'Nook, 4 hens', st: 'Delivered', ago: 35, sum: '€449' });
+  P('felix', 'Felix Oyelaran', 'felix@oyelaranfarm.example', 'Oyelaran Farm', { no: 4155, what: '3 Longhouses', st: 'Ordered', ago: 5, sum: '€2,547' });
+  P('sunniva', 'Sunniva Krog', 'sunniva.krog@post.example', 'Haugsund', { no: 4160, what: 'Perch, 2 hens', st: 'Ordered', ago: 4, sum: '€289' });
+  P('bram', 'Bram Achterberg', 'bram@achterberg.example', 'Dijkzicht', { no: 4033, what: 'Nook, 4 hens', extra: 'Dusk door', st: 'Delivered', ago: 74, sum: '€529' });
+  P('leonie', 'Leonie Falk', 'leonie.falk@mailbox.example', 'Bergau', { no: 4138, what: 'Longhouse, 8 hens', st: 'Delivered', ago: 3, sum: '€849' });
+  P('owen', 'Owen Tranter', 'owen.tranter@brief.example', 'Coldmoor', { no: 4159, what: 'Perch, 2 hens', st: 'Ordered', ago: 4, sum: '€289' });
+  P('yuki', 'Yuki Arden', 'yuki@arden.example', 'Millbrook Vale');
+  P('astrid', 'Astrid Holm', 'astrid.holm@post.example', 'Vesterlund', { no: 4117, what: 'Nook, 4 hens', st: 'Delivered', ago: 28, sum: '€449' });
+  P('marcus', 'Marcus Bell', 'marcus.bell@mailbox.example', 'Quarry Hill', { no: 4161, what: 'Longhouse, 8 hens', extra: 'Dusk door', st: 'Ordered', ago: 4, sum: '€929' });
+  P('lotte', 'Lotte Dreyer', 'lotte@dreyer.example', 'Oberstein');
+  P('ramon', 'Ramon Ibarra', 'ramon.ibarra@post.example', 'Vallserra', { no: 3987, what: 'Nook, 4 hens', extra: 'Dusk door', st: 'Delivered', ago: 96, sum: '€529' });
+  P('ingrid', 'Ingrid Solberg', 'ingrid@solberg.example', 'Fjellheim');
+  P('pavel', 'Pavel Novotny', 'pavel.novotny@brief.example', 'Dolni Brod', { no: 4071, what: 'Perch, 2 hens', st: 'Delivered', ago: 52, sum: '€289' });
+  P('tomasz', 'Tomasz Brodzki', 'tomasz.brodzki@post.example', 'Zielonka', { no: 4146, what: 'Perch, 2 hens', st: 'Delivered', ago: 0, sum: '€289' });
+
+  C('per', 'per', 'The door closes too early', 'open', 'mara', ['Parts'], [
+    m('in', 'per', 2 * DAY + 190, 'Hello,\n\nThe Dusk door on our Nook closed at half past three yesterday. It was still light, and two hens were left outside until I came home.\n\nCan I set the time myself?\n\nPer Lindqvist'),
+    m('out', 'mara', 2 * DAY + 60, 'Hi Per,\n\nI’m sorry, that is a bad surprise to come home to. I hope both hens are fine.\n\nThe door goes by light, not by the clock. A small sensor decides when it is dusk. Could you check where yours sits?\n\nMara'),
+    m('in', 'per', DAY + 95, 'Hi Mara,\n\nBoth are fine, thank you. I circled the part that I think is the sensor. It sits right under the roof, on the side facing north.\n\nIs that the problem?\n\nPer', [{ name: 'nook-sheet-3.png', size: '212 KB', pic: 1 }]),
+    m('note', 'mara', 130, '@Tobias is that the light sensor? And can Per move it without a new cable?'),
+    m('note', 'tobias', 38, 'Yes, that’s the one. Under the roof it sits in the shade by three. It has to go on the corner post on the south side. Two screws, and the cable is long enough.'),
+  ]);
+  C('celeste', 'celeste', 'Charged twice for the ramp', 'open', 'mara', ['Payment'], [
+    m('in', 'celeste', 330, 'Hi,\n\nI ordered one ramp with order 4098 and one ramp came. But I paid for two, so €38 too much.\n\nCould you send that back to my card?\n\nThank you,\nCeleste Amadi'),
+    m('note', 'ida', 72, '@Mara I checked, it was charged twice. Can you send the €38 back?'),
+  ], { ask: ['mara'], unread: true });
+  C('hanne', 'hanne', 'New delivery address', 'open', 'mara', ['Delivery'], [
+    m('in', 'hanne', 118, 'Good morning,\n\nWe are moving house this week. Please bring order 4163 to the new address:\n\nKvarnlaan 8\nOudemeer\n\nIs it still in time?\n\nHanne Vos'),
+    m('note', 'tobias', 84, 'It’s still here. I can change the address until the truck leaves tomorrow morning.'),
+  ]);
+  C('jonah', 'jonah', 'Can I paint it?', 'open', 'mara', [], [
+    m('in', 'jonah', 41, 'Hello!\n\nWe want our Longhouse in dark green, and we would like to paint it before we put it together.\n\nCan I paint the inside too, or is that bad for the hens?\n\nJonah'),
+  ], { unread: true });
+
+  C('dov', 'dov', 'Roof panel arrived cracked', 'open', null, ['Parts'], [
+    m('in', 'dov', DAY + 160, 'Hi,\n\nThe left roof panel has a crack right through it, about 30 cm long. The box had a dent on that side. Everything else is fine.\n\nIt will rain at the weekend. Can you send a new panel before then?\n\nDov Kessler'),
+  ], { unread: true });
+  C('amina', 'amina', 'Do five hens fit in a Nook?', 'open', null, ['Before buying'], [
+    m('in', 'amina', 205, 'Hello,\n\nWe have five small hens. The Nook says four, the Longhouse says eight, and our garden is not big.\n\nWould five fit in a Nook, or is that unkind?\n\nAmina Rahal'),
+  ], { unread: true });
+  C('greta', 'greta', 'Price for a school garden', 'open', null, ['Before buying'], [
+    m('in', 'greta', 66, 'Dear all,\n\nOur school would like two Longhouses for the garden, in spring.\n\nIs there a price for schools? And could somebody help us put them up? The children are six to nine years old and very keen.\n\nKind regards,\nGreta Sund\nLittle Fern School'),
+  ], { unread: true });
+
+  C('marguerite', 'marguerite', 'The latch does not close', 'open', 'ida', ['Parts'], [
+    m('in', 'marguerite', 142, 'Good afternoon,\n\nThe latch on the nest box does not catch any more. I have to put a stone on the lid.\n\nThe hook seems to sit a little too low. Can that be fixed?\n\nMarguerite Toll'),
+  ], { draft: { by: 'ida', text: '', t: now } });
+  C('felix', 'felix', 'Invoice with our VAT number', 'open', 'ida', ['Payment'], [
+    m('in', 'felix', 96, 'Hello,\n\nCould you send the invoice for order 4155 again, with our VAT number on it? It is XX 5550 1200.\n\nFelix Oyelaran'),
+  ]);
+  C('sunniva', 'sunniva', 'One delivery for two orders?', 'open', 'ida', ['Delivery'], [
+    m('in', 'sunniva', 52, 'Hi,\n\nMy sister ordered from you as well, order 4162. We live next door to each other. Can both come on the same day?\n\nSunniva Krog'),
+  ], { unread: true });
+  C('bram', 'bram', 'Motor hums, door stays shut', 'open', 'tobias', ['Parts'], [
+    m('in', 'bram', 171, 'Hi there,\n\nSince the frost last night the Dusk door only hums. It does not open. I let the hens out through the nest box this morning.\n\nWhat can I do?\n\nBram Achterberg'),
+  ]);
+  C('leonie', 'leonie', 'Which screws for step 7?', 'open', 'tobias', ['Parts'], [
+    m('in', 'leonie', 78, 'Hello,\n\nStep 7 shows a long screw, but I only have short ones left. Did I use the long ones too early?\n\nLeonie Falk'),
+  ]);
+  C('owen', 'owen', 'Please cancel order 4159', 'open', 'noor', ['Payment'], [
+    m('in', 'owen', DAY + 40, 'Hi,\n\nI’m afraid I have to cancel order 4159. Our landlord said no.\n\nWhen will I have the money back?\n\nOwen Tranter'),
+  ], { unread: true });
+  C('yuki', 'yuki', 'Gift card for my father', 'open', 'noor', ['Before buying'], [
+    m('in', 'yuki', 356, 'Hello,\n\nDo you have gift cards? My father has talked about hens for ten years and I think it is time.\n\nYuki Arden'),
+  ], { unread: true });
+
+  C('ramon', 'ramon', 'Which battery for the door?', 'waiting', 'tobias', ['Parts'], [
+    m('in', 'ramon', 5 * DAY + 300, 'Hi, the light on the door blinks red. Is that the battery? Which one do I need?\n\nRamon Ibarra'),
+    m('out', 'tobias', 5 * DAY + 120, 'Hi Ramon,\n\nYes, blinking red means the battery is low. It takes four AA batteries, behind the lid on the right.\n\nDoes the light turn green when you change them?\n\nTobias'),
+  ]);
+  C('lotte', 'lotte', 'A coop on a slope', 'waiting', 'ida', ['Before buying'], [
+    m('in', 'lotte', 2 * DAY + 400, 'Good evening,\n\nOur garden slopes quite a lot. Can the Nook stand on a hill?\n\nLotte Dreyer'),
+    m('out', 'ida', 2 * DAY + 30, 'Hi Lotte,\n\nIt can, up to about 10 cm from one end to the other. The legs can be set higher or lower.\n\nCould you measure how much yours drops over 1.2 m?\n\nIda'),
+  ]);
+  C('marcus', 'marcus', 'Delivery before ten', 'waiting', 'mara', ['Delivery'], [
+    m('in', 'marcus', DAY + 420, 'Hello, I start work at ten. Can order 4161 come before that?\n\nMarcus Bell'),
+    m('out', 'mara', DAY + 200, 'Hi Marcus,\n\nThe driver can be with you between 8 and 9:30 on Friday. Does that work?\n\nMara'),
+  ]);
+  C('astrid', 'astrid', 'Left hinge or right hinge?', 'waiting', 'tobias', ['Parts'], [
+    m('in', 'astrid', 460, 'Hi, both hinges look the same to me. Which one is the left one?\n\nAstrid Holm'),
+    m('out', 'tobias', 270, 'Hi Astrid,\n\nThey are the same, so you can’t go wrong. The flat side goes on the door.\n\nDid that do it?\n\nTobias'),
+  ]);
+
+  const nine = (d) => { const x = new Date(now); x.setDate(x.getDate() + d); x.setHours(9, 0, 0, 0); return +x; };
+  C('pavel', 'pavel', 'Spare ramp for a Perch', 'later', 'mara', ['Parts'], [
+    m('in', 'pavel', DAY + 700, 'Hello, do you sell the Perch ramp on its own? The dog ate ours.\n\nPavel Novotny'),
+    m('note', 'tobias', DAY + 300, 'New ramps come in the day after tomorrow. Write to Pavel then.'),
+  ], { until: nine(1) });
+  C('ingrid', 'ingrid', 'Two coops in spring', 'later', 'ida', ['Before buying'], [
+    m('in', 'ingrid', 4 * DAY, 'Hello,\n\nWe will need two Nooks in March. Is it better to order now?\n\nIngrid Solberg'),
+  ], { until: nine(6) });
+
+  const done = (id, who, subj, owner, labels, ago, q, a) => C(id, who, subj, 'done', owner, labels, [m('in', who, ago + 180, q), m('out', owner, ago, a)]);
+  done('per0', 'per', 'Drawings for the Nook', 'tobias', ['Parts'], 22 * DAY, 'Hello, one page of the drawings is missing in our box. Could you send it?\n\nPer Lindqvist', 'Hi Per,\n\nThe missing page is in the post. It reaches you in two days.\n\nTobias');
+  C('celeste0', 'celeste', 'When does it arrive?', 'done', 'noor', ['Delivery'], [
+    m('in', 'celeste', 41 * DAY, 'Hi, do you know the day yet?\n\nCeleste Amadi'), m('out', 'noor', 41 * DAY - 90, 'Hi Celeste,\n\nIt comes on Tuesday. The driver calls you half an hour before.\n\nNoor'), m('in', 'celeste', 38 * DAY, 'It’s here, thank you!')]);
+  done('rosa', 'yuki', 'Do you have a shop?', 'ida', ['Before buying'], 6 * DAY, 'Hello, can I see the coops somewhere?\n\nYuki Arden', 'Hi Yuki,\n\nYes, all three stand in our yard. We are there on Saturdays from ten to four.\n\nIda');
+  done('hanne0', 'hanne', 'Is the wood treated?', 'mara', ['Before buying'], 5 * DAY, 'Is the wood safe if the hens peck at it?\n\nHanne Vos', 'Hi Hanne,\n\nYes. It is larch with linseed oil and nothing else.\n\nMara');
+  done('sunniva0', 'sunniva', 'Ramp angle', 'tobias', ['Parts'], 3 * DAY, 'Our old hen can’t manage a steep ramp. How steep is the Perch?\n\nSunniva Krog', 'Hi Sunniva,\n\nVery gentle: the floor is only 25 cm up. Old hens walk it well.\n\nTobias');
+  done('leonie0', 'leonie', 'Paid by bank, did it arrive?', 'noor', ['Payment'], 9 * DAY, 'I paid on Monday. Did it arrive?\n\nLeonie Falk', 'Hi Leonie,\n\nIt did, thank you. Your Longhouse leaves this week.\n\nNoor');
+
+  const back = new Date(now + 2 * DAY * MIN); back.setHours(9, 0, 0, 0);
+  return {
+    c, people, away: { noor: +back }, live: { ida: { c: 'marguerite', w: 1, t: now }, tobias: { c: 'bram', w: 0, t: now } }, sim: { i: 0, n: 7 },
+    saved: [
+      { name: 'Sensor in the shade', icon: 'wrench', text: 'Hi {name},\n\nThat is the problem. In that place the sensor sits in the shade, so the door thinks it is evening.\n\nPlease move it to the corner post on the south side. It is held by two screws, and the cable is long enough.\n\nFrom then on the door closes at dusk.\n\n{me}' },
+      { name: 'New part on its way', icon: 'wrench', text: 'Hi {name},\n\nI’m sorry about that. A new part leaves here today, free of charge. It should be with you in two days.\n\nYou don’t need to send the old one back.\n\n{me}' },
+      { name: 'Money is on its way back', icon: 'card', text: 'Hi {name},\n\nYou are right, and I’m sorry. I sent the money back today. It takes up to three working days to reach your card.\n\n{me}' },
+      { name: 'Address changed', icon: 'truck', text: 'Hi {name},\n\nYes, that is in time. I changed the address, and the driver will call you half an hour before.\n\n{me}' },
+      { name: 'Which coop fits', icon: 'bag', text: 'Hi {name},\n\nThe Perch is right for 2 hens, the Nook for 4 and the Longhouse for 8. One small hen more is fine if they can go outside all day.\n\n{me}' },
+    ],
+  };
+}
+
+// What the teammates do by themselves: seconds since the last step, or a text typed live
+const SCRIPT = [
+  { who: 'ida', c: 'marguerite', type: 'Hi Marguerite,\n\nThank you for looking so closely, you are right about the hook. On some early Nooks it sits 3 mm too low.\n\nA new hook goes in the post today, free of charge. It uses the same two holes, so all you need is a screwdriver.\n\nIda' },
+  { who: 'ida', c: 'marguerite', send: 1 },
+  { wait: 7 }, { arrive: 1 },
+  { who: 'tobias', c: 'bram', type: 'Hi Bram,\n\nA hum without movement is nearly always ice in the rail. Pour a cup of warm water along it, not hot, and press the button once.\n\nIf it still hums after that, write to me and I’ll send you a new motor.\n\nTobias' },
+  { who: 'tobias', c: 'bram', send: 1 },
+];
+const ARRIVAL = { id: 'tomasz', who: 'tomasz', subj: 'It says delivered, but nothing is here', status: 'open', owner: null, labels: ['Delivery'], unread: true,
+  text: 'Hello,\n\nThe message says order 4146 was delivered at noon. I was at home all day and nothing came. My neighbours don’t have it either.\n\nCan you find out where it is?\n\nTomasz Brodzki' };
+
+const ICONS = {
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  pen: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  checked: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  left: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  right: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  clip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  forward: '<path d="m15 17 5-5-5-5"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/>',
+  reply: '<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  saved: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  rise: '<path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
+  day: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  days: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  screen: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  sort: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  keys: '<path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/>',
+  undo: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  wait: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+  truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+  bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+};
+const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+const smile = '<circle cx="16.9" cy="19.6" r="1"/><circle cx="23.1" cy="19.6" r="1"/><path d="M17.4 23.3q2.6 2.1 5.2 0" fill="none" stroke="#3b2a22" stroke-width="1.1" stroke-linecap="round"/>';
+const FACES = {
+  mara: `<path fill="#c5dbcd" d="M0 0h40v40H0z"/><path fill="#3d2a22" d="M8.500 19C8.500 10.500 13 6 20 6s11.500 4.500 11.500 13v7.500q0 3-3 3h-17q-3 0-3-3z"/><path fill="#dca387" d="M16.800 23h6.400v9h-6.400z"/><path fill="#2f5d4a" d="M5.500 41c0-7 5-11 11-11 1.200 2 5.800 2 7 0 6 0 11 4 11 11z"/><ellipse cx="20" cy="19.200" rx="7.300" ry="8.300" fill="#f1c4a6"/><path fill="#3d2a22" d="M12 19.500C12 12 15 9 20 9s8 3 8 10.500c-1.500-1-2.500-3-3-5-3.500 1.500-8 1.500-10.500.300-.300 1.700-1 3.200-2.500 4.700z"/>${smile}`,
+  ida: `<path fill="#f3d2bf" d="M0 0h40v40H0z"/><path fill="#b0522b" d="M7.500 18.500C7.500 10 12.500 5.500 20 5.500S32.500 10 32.500 18.500V33q0 2-2 2h-21q-2 0-2-2z"/><path fill="#e2ae95" d="M16.800 23h6.400v9h-6.400z"/><path fill="#6d3327" d="M6 41c0-7 5-11 10.500-11 1.200 2 5.800 2 7 0C29 30 34 34 34 41z"/><ellipse cx="20" cy="19.200" rx="7.200" ry="8.300" fill="#f9dac6"/><path fill="#b0522b" d="M12 20c-.500-7 2.500-11.500 8.500-11.500 5 0 8 4 7.500 11-2-1.500-6.500-4-8-8-1 3.500-4 6.500-8 8.500z"/>${smile}<g fill="none" stroke="#3b2a22" stroke-width=".9"><circle cx="16.900" cy="19.700" r="2.700"/><circle cx="23.100" cy="19.700" r="2.700"/><path d="M19.600 19.400h.8"/></g>`,
+  tobias: `<path fill="#c3d4e6" d="M0 0h40v40H0z"/><path fill="#d49c7c" d="M16.500 23h7v9h-7z"/><path fill="#2e4a69" d="M5 41c0-7 5-11 11.300-11 1.200 2 6.200 2 7.400 0C30 30 35 34 35 41z"/><path fill="#7a5230" d="M12 17.500C11 10 14 6.500 20.500 6.500S29 10 28 17.500l-1 3H13z"/><ellipse cx="20" cy="19" rx="7.400" ry="8.300" fill="#edbd9c"/><path fill="#7a5230" d="M12.500 19c1 2 2.200 2.300 4 2.200 2-.200 5-.200 7 0 1.800.100 3-.200 4-2.200.500 6-2.500 10.500-7.500 10.500S12 25 12.500 19z"/><path fill="#7a5230" d="M12.300 17.500c-.300-5 1.700-8 7.700-8s8 3 7.700 8c-1-1.500-1.700-2.500-2-4-3.400 1-8 1-11.400 0-.300 1.500-1 2.500-2 4z"/><circle cx="17" cy="18.700" r="1"/><circle cx="23" cy="18.700" r="1"/><path d="M17.800 24q2.200 1.700 4.400 0" fill="none" stroke="#f6dccb" stroke-width="1.200" stroke-linecap="round"/>`,
+  noor: `<path fill="#dccfe9" d="M0 0h40v40H0z"/><circle cx="20" cy="6.500" r="4.600" fill="#231b1d"/><path fill="#231b1d" d="M10.500 20c0-7.500 3.500-12 9.500-12s9.500 4.500 9.500 12c0 3-1 5-2 6h-15c-1-1-2-3-2-6z"/><path fill="#a96f4c" d="M16.800 23h6.400v9h-6.400z"/><path fill="#cf9a35" d="M5.500 41c0-7 5-11 11-11 1.200 2 5.800 2 7 0 6 0 11 4 11 11z"/><ellipse cx="20" cy="19.400" rx="7.200" ry="8.200" fill="#c88b63"/><path fill="#231b1d" d="M12.300 19c0-6 3-9 7.700-9s7.700 3 7.700 9c-2-1-4.200-3.200-5-5.500-1.500 2.500-6 5-10.400 5.500z"/>${smile}`,
+};
+const face = (id, size = 24) => id
+  ? `<svg class="face" viewBox="0 0 40 40" width="${size}" height="${size}" role="img" aria-label="${TEAM[id]}" fill="#3b2a22">${FACES[id]}</svg>`
+  : `<span class="face none" style="width:${size}px;height:${size}px"></span>`;
+
+// An isometric drawing of the coop, computed so every line is true to the projection
+function sheet() {
+  const iso = (x, y, z) => [(x - y) * .866 + 232, (x + y) * .5 - z + 190];
+  const pt = (p) => iso(...p).map((n) => n.toFixed(1)).join(' ');
+  const poly = (pts, fill = '#fff', w = 1.5) => `<path d="M${pts.map(pt).join('L')}Z" fill="${fill}" stroke="#2b3036" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const line = (a, b, w = .8, col = '#8a9197') => `<path d="M${pt(a)}L${pt(b)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const L = 170, D = 96, z0 = 44, z1 = 126, top = 178, o = '';
+  let s = o;
+  const post = (x, y) => poly([[x, y, 0], [x + 8, y, 0], [x + 8, y, z0], [x, y, z0]].map(([a, b, c]) => [a, b, c])) + poly([[x + 8, y, 0], [x + 8, y - 8, 0], [x + 8, y - 8, z0], [x + 8, y, z0]], '#e9ecee');
+  s += post(0, 8) + post(L - 8, 8) + post(0, D) + post(L - 8, D);
+  s += poly([[0, D, z0], [L, D, z0], [L, D, z1], [0, D, z1]]);
+  for (let x = 14; x < L; x += 14) s += line([x, D, z0], [x, D, z1]);
+  s += poly([[L, D, z0], [L, 0, z0], [L, 0, z1], [L, D / 2, top], [L, D, z1]], '#f1f3f4');
+  for (let y = 12; y < D; y += 12) s += line([L, y, z0], [L, y, z1 + (top - z1) * (1 - Math.abs(y - D / 2) / (D / 2))]);
+  s += poly([[L, 66, 70], [L, 32, 70], [L, 32, 106], [L, 66, 106]], '#fff', 1.3);
+  for (let i = 1; i < 6; i++) s += line([L, 32 + i * 5.7, 70], [L, 32 + i * 5.7, 106], .7) + line([L, 32, 70 + i * 6], [L, 66, 70 + i * 6], .7);
+  s += poly([[52, D, z0 + 4], [86, D, z0 + 4], [86, D, 104], [52, D, 104]], '#dfe3e6', 1.4) + poly([[48, D + 2, 104], [90, D + 2, 104], [90, D + 2, 111], [48, D + 2, 111]], '#fff', 1.2);
+  for (let z = 60; z < 104; z += 12) s += line([52, D, z], [86, D, z]);
+  s += poly([[54, D, z0 + 2], [84, D, z0 + 2], [84, D + 78, 0], [54, D + 78, 0]], '#fff', 1.4);
+  for (let i = 1; i < 8; i++) { const k = i / 8; s += line([54, D + 78 * k, (z0 + 2) * (1 - k)], [84, D + 78 * k, (z0 + 2) * (1 - k)], 1.4, '#2b3036'); }
+  const e = 12, ry = D + e, rz = z1 - (top - z1) * e / (D / 2);
+  s += poly([[-e, D / 2, top + 6], [L + e, D / 2, top + 6], [L + e, ry, rz + 6], [-e, ry, rz + 6]]);
+  s += poly([[L + e, D / 2, top + 6], [L + e, ry, rz + 6], [L + e, ry, rz], [L + e, D / 2, top]], '#dfe3e6', 1.2) + poly([[L + e, D / 2, top + 6], [L + e, -e, rz + 6], [L + e, -e, rz], [L + e, D / 2, top]], '#dfe3e6', 1.2);
+  s += poly([[-e, ry, rz + 6], [L + e, ry, rz + 6], [L + e, ry, rz], [-e, ry, rz]], '#dfe3e6', 1.2);
+  for (let i = 1; i < 6; i++) { const k = i / 6; s += line([-e, D / 2 + (ry - D / 2) * k, top + 6 + (rz - top) * k], [L + e, D / 2 + (ry - D / 2) * k, top + 6 + (rz - top) * k]); }
+  s += poly([[128, D + 4, 100], [142, D + 4, 100], [142, D + 4, 110], [128, D + 4, 110]], '#2b3036', 1.2);
+  const [sx, sy] = iso(135, D + 4, 105), [cx, cy] = iso(110, D, 100);
+  const tag = (n, a, x, y) => { const [px, py] = iso(...a); return `<path d="M${px.toFixed(1)} ${py.toFixed(1)}L${x} ${y}" stroke="#2b3036" stroke-width=".9" fill="none"/><circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#2b3036" stroke-width="1.100"/><text x="${x}" y="${y + 3.800}" text-anchor="middle" font-size="11" fill="#2b3036">${n}</text>`; };
+  s += tag(1, [70, 74, 154], 128, 34) + tag(2, [60, D, 80], 62, 176) + tag(3, [L, 20, 90], 420, 190) + tag(4, [69, D + 60, 10], 82, 288);
+  s += `<path d="M${sx - 25} ${sy + 3}c-3-19 14-27 29-23 17 4 24 19 15 32-9 13-34 13-42-3-3-7-1-14 5-20" fill="none" stroke="#d1301f" stroke-width="3" stroke-linecap="round"/><path d="M${sx + 78} ${sy + 62}q-26 0-46-33m-1 14 1-14 12 7" fill="none" stroke="#d1301f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg class="sheet" viewBox="0 0 480 340" role="img" aria-label="Drawing of the Nook with the door sensor circled in red" font-family="inherit"><path fill="#fff" d="M0 0h480v340H0z"/><rect x="10" y="10" width="460" height="320" fill="none" stroke="#c9ced2"/>${s}<path d="M352 292h118M352 292v38" stroke="#c9ced2"/><text x="364" y="309" font-size="12" font-weight="600" fill="#2b3036">Nook</text><text x="364" y="323" font-size="10" fill="#6b7177">Sheet 3 of 8</text></svg>`;
+}
+
+const EASE_OUT = 'cubic-bezier(.23, 1, .32, 1)', REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PHONE = matchMedia('(max-width: 767px)'), WIDE = matchMedia('(min-width: 1200px)'), KEY = 'brambleroost-mail', TAB = Math.random().toString(36).slice(2);
+const DAY = 864e5, HOUR = 36e5;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+
+// Storage may be blocked (private window, embedded page): then everything lives in memory
+const keep = (box) => ({ get(k) { try { return window[box].getItem(k); } catch { return null; } }, set(k, v) { try { window[box].setItem(k, v); } catch { /* in memory only */ } } });
+const disk = keep('localStorage'), seat = keep('sessionStorage');
+
+let S = JSON.parse(disk.get(KEY) || 'null') || seed();
+const U = { me: seat.get('me') || 'mara', tab: 'open', id: null, q: '', mode: 'out', open: {}, newest: false, fresh: null, again: false, write: false, side: false, still: false };
+let seen = { id: null, n: 0 }, toastTimer, saveTimer;
+
+// Every change starts from what is on disk, so a second window never loses a colleague's work
+function change(fn) {
+  const raw = disk.get(KEY); if (raw) S = JSON.parse(raw);
+  fn(S); disk.set(KEY, JSON.stringify(S)); render();
+}
+
+/* ---------- what is true ---------- */
+const st = (c) => c.status === 'later' && c.until <= Date.now() ? 'open' : c.status;
+const all = () => Object.values(S.c);
+const P = (c) => S.people[c.who], first = (c) => c.who === 'greta' ? 'Greta' : P(c).name.split(' ')[0];
+const asked = (c, who = U.me) => !!c.ask?.includes(who);
+const away = (id) => S.away[id] > Date.now();
+const free = (c) => st(c) === 'open' && (!c.owner || (away(c.owner) && c.owner !== U.me));
+const talk = (c) => c.msgs.filter((m) => m.k !== 'log');
+function since(c) {
+  const lastOut = c.msgs.findLastIndex((m) => m.k === 'out');
+  if (st(c) === 'waiting') return c.msgs[lastOut]?.t ?? c.msgs[0].t;
+  return (c.msgs.slice(lastOut + 1).find((m) => m.k === 'in') || c.msgs.at(-1)).t;
+}
+const byWait = (a, b) => (since(a) - since(b)) * (U.newest ? -1 : 1);
+const openOnes = () => all().filter((c) => st(c) === 'open').sort(byWait);
+const mine = (who = U.me) => openOnes().filter((c) => c.owner === who || asked(c, who));
+const nobodys = () => openOnes().filter((c) => !c.owner && !asked(c));
+const here = (id) => id !== U.me && S.live[id] && (!S.live[id].tab || Date.now() - S.live[id].t < 3e5) && !away(id) ? S.live[id] : null;
+const writing = (id) => { const l = here(id); return l?.w && Date.now() - l.t < 15e3 ? l : null; };
+const writer = (c) => Object.keys(TEAM).find((id) => writing(id)?.c === c.id);
+const nextUp = (not) => [...mine(), ...nobodys()].find((c) => c.id !== not && !writer(c));
+
+const clock = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const dayDiff = (t) => Math.round((new Date(t).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / DAY);
+function when(t, short) {
+  const d = dayDiff(t), D = new Date(t);
+  if (!d) return clock(t);
+  if (d === -1) return short ? 'Yesterday' : 'Yesterday ' + clock(t);
+  if (d === 1) return 'Tomorrow ' + clock(t);
+  if (Math.abs(d) < 7) return D.toLocaleDateString('en-GB', { weekday: 'short' }) + (short ? '' : ' ' + clock(t));
+  return D.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+function ago(t) {
+  const m = Math.max(0, Math.floor((Date.now() - t) / 6e4));
+  if (m < 1) return 'Now'; if (m < 60) return m + ' min'; if (m < 1440) return Math.floor(m / 60) + ' h';
+  const d = Math.floor(m / 1440); return d + (d === 1 ? ' day' : ' days');
+}
+function laterTimes() {
+  const at = (d, h) => { const x = new Date(); x.setDate(x.getDate() + d); x.setHours(h, 0, 0, 0); return +x; };
+  const h = new Date().getHours(), mon = (8 - new Date().getDay()) % 7 || 7, out = [];
+  if (h < 14) out.push(['sun', 'This afternoon', at(0, 15)]); else if (h < 18) out.push(['moon', 'This evening', at(0, 19)]);
+  out.push(['rise', 'Tomorrow', at(1, 9)]);
+  if (mon > 1) out.push(['day', 'Monday', at(mon, 9)]);
+  if (mon !== 7) out.push(['days', 'In a week', at(7, 9)]);
+  return out;
+}
+
+/* ---------- drawing ---------- */
+function set(el, html) {
+  if (el._html === html || $('details[open]', el)) return false;
+  const k = el.contains(document.activeElement) && document.activeElement.dataset.f;
+  el.innerHTML = el._html = html;
+  if (k) $(`[data-f="${k}"]`, el)?.focus({ preventScroll: true });
+  return true;
+}
+const attrs = (o) => Object.entries(o).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
+const item = (ic, label, data, { cls = '', right = '', on } = {}) =>
+  `<button type="button" class="${cls}"${attrs(data)}${on == null ? '' : ` role="menuitemradio" aria-checked="${on}"`}>${ICONS[ic] ? icon(ic) : ic}<span class="tt">${label}</span>${right || on ? `<span class="r">${on ? icon('check') : right}</span>` : ''}</button>`;
+const menu = (button, title, body, { cls = 'ib', wrap = '', f = '' } = {}) =>
+  `<details class="menu ${wrap}"><summary class="${cls}" title="${esc(title)}" aria-label="${esc(title)}"${f && ` data-f="${f}"`}>${button}</summary><div class="pop">${body}</div></details>`;
+
+function moreItems(c) {
+  const id = c.id, s = st(c);
+  return (s === 'open' ? '' : item('undo', 'Open again', { do: 'reopen', id }))
+    + item('mail', 'Mark as unread', { do: 'unread', id }) + item('forward', 'Forward', { do: 'forward', id }) + item('link', 'Copy link', { do: 'link', id })
+    + (s === 'bin' ? '' : item('ban', 'Spam', { do: 'spam', id }) + item('trash', 'Delete', { do: 'del', id }, { cls: 'del' }));
+}
+const laterItems = (id) => laterTimes().map(([ic, name, t]) => item(ic, name, { do: 'later', id, t }, { right: dayDiff(t) ? new Date(t).toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + clock(t) : clock(t) })).join('');
+function ownerItems(c) {
+  const row = (id, name) => item(face(id, 22), name, { do: 'give', id: c.id, to: id || '' }, { on: (c.owner || '') === (id || ''), right: id && away(id) ? 'Away' : id ? String(openOnes().filter((x) => x.owner === id).length || '') : '' });
+  return row(U.me, 'You') + mates().map((id) => row(id, TEAM[id])).join('') + row(null, 'Nobody');
+}
+const mates = () => Object.keys(TEAM).filter((id) => id !== U.me);
+
+const hl = (s) => { const t = esc(s), q = esc(U.q.trim()); if (!q) return t; const i = t.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? t : `${t.slice(0, i)}<mark>${t.slice(i, i + q.length)}</mark>${t.slice(i + q.length)}`; };
+function snippet(c) {
+  const q = U.q.trim().toLowerCase(), say = (m) => m.text.replace(/\s+/g, ' ');
+  if (q) { const hit = talk(c).find((m) => m.text.toLowerCase().includes(q)); if (hit) { const t = say(hit), i = Math.max(0, t.toLowerCase().indexOf(q)); return `<span>${hl((i > 24 ? '…' : '') + t.slice(i > 24 ? i - 20 : 0))}</span>`; } }
+  if (c.draft?.by === U.me && c.draft.text) return `${icon('pen')}<span>${esc(c.draft.text.replace(/\s+/g, ' '))}</span>`;
+  const m = talk(c).at(-1), t = say(m).replace(/^(hi|hello|good \w+|dear all)( \w+)?[,!]? /i, '');
+  return (m.k === 'in' ? '' : face(m.by, 16)) + `<span>${esc(t)}</span>`;
+}
+function row(c, { owner } = {}) {
+  const s = st(c), take = s === 'open' && free(c) && !writer(c), t = s === 'later' ? when(c.until) : s === 'done' || s === 'bin' ? when(c.msgs.at(-1).t, 1) : ago(since(c));
+  const long = (s === 'open' && Date.now() - since(c) > DAY) || (s === 'waiting' && Date.now() - since(c) > 4 * DAY);
+  const w = mates().find((id) => here(id)?.c === c.id && c.owner !== id);
+  const end = take ? '<span class="end"></span>' : w ? `<span class="end on-line" title="${TEAM[w]} is looking at this">${face(w, 22)}</span>` : owner && c.owner && (U.q || talk(c).at(-1).by !== c.owner) ? `<span class="end">${face(c.owner, 22)}</span>` : '';
+  return `<li class="row" data-k="${c.id}"${c.id === U.id && !U.fresh ? ' data-on' : ''}${c.unread && s !== 'bin' ? ' data-new' : ''}${take ? ' data-take' : ''}>
+    <a class="hit" href="#${s === 'bin' ? 'done' : s}/${c.id}" data-do="open" data-id="${c.id}" data-f="r-${c.id}"${c.id === U.id ? ' aria-current="true"' : ''}>
+      <span class="nm"><span style="overflow:hidden;text-overflow:ellipsis">${hl(P(c).name)}</span></span><time class="${long ? 'long' : ''}"${s === 'open' || s === 'waiting' ? ` title="Waiting since ${when(since(c))}"` : ''}>${t}</time>
+      <span class="sj">${hl(c.subj)}</span><span class="sn">${snippet(c)}</span>${end}</a>
+    ${take ? `<button type="button" class="b on-bg take" data-do="take" data-id="${c.id}" aria-label="Take ${esc(P(c).name)}">Take</button>` : ''}
+    ${menu(icon('more'), 'More', (s === 'open' ? item('check', 'Done', { do: 'done', id: c.id }) : '') + moreItems(c))}</li>`;
+}
+const group = (title, list, o = {}) => `<h2 class="gh" data-k="g-${esc(title)}">${title}${list.length ? ` <span>${list.length}</span>` : ''}</h2>${list.length ? `<ul>${list.map((c) => row(c, o)).join('')}</ul>` : `<p class="none-line">${o.none}</p>`}`;
+
+function mate(id) {
+  const list = openOnes().filter((c) => c.owner === id), w = writing(id), l = here(id), open = !!U.open[id];
+  const line = away(id) ? `Back on ${new Date(S.away[id]).toLocaleDateString('en-GB', { weekday: 'long' })}`
+    : w && S.c[w.c] ? `<span class="text-working">Writing to ${esc(P(S.c[w.c]).name)}</span>` : l && S.c[l.c] ? `Reading ${esc(P(S.c[l.c]).name)}` : '';
+  return `<div data-k="m-${id}"><button type="button" class="mate" data-do="group" data-id="${id}" data-f="m-${id}" aria-expanded="${open}">
+    <span class="${l ? 'on-line' : ''}">${face(id, 30)}</span><span class="who"><b>${TEAM[id]}</b>${line && `<small>${line}</small>`}</span><span class="n">${list.length || ''}</span>${icon('down', 'chev')}</button></div>
+    ${open ? `<ul class="mate-rows">${list.map((c) => row(c)).join('') || '<li class="none-line">Nothing open</li>'}</ul>` : ''}`;
+}
+
+function rows() {
+  const q = U.q.trim().toLowerCase();
+  if (q) {
+    const hit = all().filter((c) => [P(c).name, P(c).mail, P(c).order?.no, c.subj, ...c.labels, ...talk(c).map((m) => m.text)].join('\n').toLowerCase().includes(q)).sort((a, b) => b.msgs.at(-1).t - a.msgs.at(-1).t);
+    return hit.length ? group('Found', hit, { owner: 1 }) : `<p class="none-line" style="padding-top:18px">Nothing found for “${esc(U.q.trim())}”</p>`;
+  }
+  if (U.tab === 'open') return group('Yours', mine(), { none: 'Nothing for you right now' }) + (nobodys().length ? group('Nobody’s yet', nobodys()) : '') + `<h2 class="gh" data-k="g-team">Team</h2>` + mates().map(mate).join('');
+  const list = all().filter((c) => st(c) === U.tab).sort(U.tab === 'waiting' ? byWait : U.tab === 'later' ? (a, b) => a.until - b.until : (a, b) => b.msgs.at(-1).t - a.msgs.at(-1).t);
+  const flat = list.length ? `<ul style="padding-top:8px">${list.map((c) => row(c, { owner: 1 })).join('')}</ul>` : `<p class="none-line" style="padding-top:18px">${{ waiting: 'No answers to wait for', later: 'Nothing put off', done: 'Nothing finished yet' }[U.tab]}</p>`;
+  const bin = U.tab === 'done' ? all().filter((c) => c.status === 'bin') : [];
+  return flat + (bin.length ? group('Spam and deleted', bin, { owner: 1 }) : '');
+}
+
+// FLIP: measure, change the list, then slide each row from where it was
+function flip(root, draw) {
+  const was = new Map($$('[data-k]', root).map((e) => [e.dataset.k, e.getBoundingClientRect().top]));
+  if (!draw()) return;
+  const now = $$('[data-k]', root); if (REDUCED || U.still || !was.size || now.length > 40) return;
+  for (const e of now) {
+    const y = was.get(e.dataset.k), dy = y == null ? 0 : y - e.getBoundingClientRect().top;
+    if (y == null) e.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: EASE_OUT });
+    else if (Math.abs(dy) > 1) e.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 280, easing: EASE_OUT });
+  }
+}
+
+function headHTML(c) {
+  const id = c.id, s = st(c), who = mates().filter((m) => m !== c.owner && here(m)?.c === id), there = c.owner && here(c.owner)?.c === id;
+  return `<h1 tabindex="-1">${esc(c.subj)}<button type="button" class="cust" data-do="side" data-f="cust">${esc(P(c).name)}${icon('info')}</button></h1>
+    <div class="acts"><a class="ib back" href="#${U.tab}" data-do="back" aria-label="Back to the list" title="Back">${icon('left')}</a>
+    ${who.map((m) => `<span class="on-line" title="${TEAM[m]} is looking at this">${face(m, 26)}</span>`).join('')}
+    ${s === 'bin' ? '' : menu(`<span class="${there ? 'on-line' : ''}">${face(c.owner, 24)}</span><span>${c.owner === U.me ? 'You' : c.owner ? TEAM[c.owner] : 'Nobody'}</span>${icon('down', 'chev')}`, 'Who answers', ownerItems(c), { cls: 'b', wrap: 'own', f: 'own' })}
+    ${s === 'open' ? menu(`${icon('clock')}<span>Later</span>`, 'Later', laterItems(id), { cls: 'b word', f: 'later' }) + `<button type="button" class="b word" data-do="done" data-id="${id}" data-f="done" title="Done (E)" aria-label="Done">${icon('check')}<span>Done</span></button>` : ''}
+    ${menu(icon('more'), 'More', moreItems(c), { f: 'more' })}</div>`;
+}
+
+const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const fileChip = (f, x = '') => `<span class="file">${icon('clip')}<span>${esc(f.name)}</span><small>${esc(f.size)}</small>${x}</span>`;
+function msg(m, c, i) {
+  if (m.k === 'log') return `<p class="log">${face(m.by, 18)}<span>${esc(TEAM[m.by])} ${esc(m.text)}</span><time>${when(m.t)}</time></p>`;
+  const note = m.k === 'note', name = m.k === 'in' ? P(c).name : TEAM[m.by];
+  const text = note ? esc(m.text).replace(/@(Mara|Ida|Tobias|Noor)\b/g, '<b>@$1</b>') : esc(m.text);
+  const forMe = note && m.by !== U.me && m.text.includes('@' + TEAM[U.me]) && !m.got?.includes(U.me) && asked(c);
+  return `<article class="m ${m.k}"><header class="by">${m.k === 'in' ? '' : face(m.by, 24)}<span>${esc(name)}</span>${note ? `<span title="Only the team sees this">${icon('lock')}</span>` : ''}<time>${when(m.t)}</time></header>
+    ${m.cc ? `<p class="cc">Copy to ${esc(m.cc)}</p>` : ''}<div class="tx">${text}</div>
+    ${m.files?.length ? `<div class="files">${m.files.map((f) => f.pic ? `<button type="button" class="pic" data-do="pic" aria-label="Open ${esc(f.name)}" title="${esc(f.name)}">${sheet()}</button>` : fileChip(f)).join('')}</div>` : ''}
+    ${m.got?.length ? `<p class="got">${icon('check')}${m.got.map((g) => TEAM[g]).join(', ')}</p>` : ''}
+    ${forMe ? `<button type="button" class="b" data-do="got" data-id="${c.id}" data-i="${i}">${icon('check')}Got it</button>` : ''}</article>`;
+}
+
+function sideHTML(c) {
+  const p = P(c), o = p.order, old = all().filter((x) => x.who === c.who && x.id !== c.id && x.status !== 'bin').sort((a, b) => b.msgs[0].t - a.msgs[0].t);
+  const oSt = o && (o.st === 'Delivered' ? ['Delivered', when(o.t, 1)] : ['Ordered', when(o.t, 1)]);
+  return `<button type="button" class="ib shut" data-do="side" aria-label="Close">${icon('x')}</button>
+    <h2>${esc(p.name)}</h2><button type="button" class="mail" data-do="mail" title="Copy address">${esc(p.mail)}</button>
+    ${o ? `<h3>Order ${o.no}</h3><dl><dt>Coop</dt><dd>${esc(o.what)}</dd>${o.extra ? `<dt>With</dt><dd>${esc(o.extra)}</dd>` : ''}<dt>${oSt[0]}</dt><dd>${oSt[1]}</dd><dt>Paid</dt><dd>${o.sum}</dd><dt>To</dt><dd>${esc(p.town)}</dd></dl>` : ''}
+    ${old.length ? `<h3>Also from ${esc(first(c))}</h3>${old.map((x) => `<a class="old" href="#${x.status}/${x.id}" data-do="open" data-id="${x.id}">${x.owner ? face(x.owner, 20) : ''}<span class="t">${esc(x.subj)}</span><small>${when(x.msgs[0].t, 1)}</small></a>`).join('')}` : ''}
+    <h3>Labels</h3><div class="labels">${c.labels.map((l) => `<button type="button" class="b on-bg" data-do="find" data-q="${esc(l)}" title="Show all with this label">${icon(LABELS[l])}${esc(l)}</button>`).join('')}
+    ${menu(icon('plus'), 'Add or remove a label', Object.entries(LABELS).map(([l, ic]) => item(ic, l, { do: 'label', id: c.id, l }, { on: c.labels.includes(l) })).join(''), { f: 'label' })}</div>`;
+}
+
+const tools = () => menu(icon('saved'), 'Saved replies', '', { wrap: 'savedm' }) + `<button type="button" class="ib" data-do="attach" title="Attach a file" aria-label="Attach a file">${icon('clip')}</button>`;
+function drawComposer(c) {
+  const el = $('#comp'), s = st(c), w = writer(c), d = c.draft, own = d?.text && d.by === U.me;
+  let kind = 'edit';
+  if (s === 'bin') kind = 'bin'; else if (U.mode === 'note' && (U.write || !PHONE.matches)) kind = 'note';
+  else if (w && !own) kind = 'lock'; else if (s !== 'open' && !U.again) kind = 'rest'; else if (PHONE.matches && !U.write) kind = 'idle';
+  const nx = kind === 'rest' || kind === 'bin' ? nextUp(c.id) : null;
+  const key = [c.id, kind, U.me, w, s, c.until, nx?.id, kind === 'edit' && d?.text && !own && d.by, U.cc, PHONE.matches].join();
+  const lockText = $('.live-text', el);
+  if (el._key === key) { if (lockText) { const stick = lockText.scrollTop + lockText.clientHeight > lockText.scrollHeight - 30; if (lockText.textContent !== (d?.text || '')) { lockText.textContent = d?.text || ''; if (stick) lockText.scrollTop = 1e6; } } return; }
+  const old = $('#ta', el), caret = old === document.activeElement && old && el._key?.startsWith(c.id + ',') && old.selectionEnd;
+  el._key = key;
+  const seg = `<div class="seg" role="radiogroup" aria-label="Who reads it">${[['out', 'Reply', 'reply'], ['note', 'Note', 'lock']].map(([m, l, ic]) => `<button type="button" role="radio" aria-checked="${(kind === 'note' ? 'note' : 'out') === m}" data-do="mode" data-m="${m}">${icon(ic)}${l}</button>`).join('')}</div>`;
+  const topRow = PHONE.matches ? `<div class="top">${seg}<button type="button" class="ib" data-do="fold" aria-label="Close">${icon('x')}</button></div>` : '';
+  const nextB = nx ? `<button type="button" class="b main" data-do="open" data-id="${nx.id}" data-f="next"><span>Next: ${esc(P(nx).name)}</span>${icon('right', 'go')}</button>` : '';
+  if (kind === 'idle') el.innerHTML = `<div class="idle"><button type="button" class="r" data-do="mode" data-m="out">${own ? 'Go on with your reply' : `Reply to ${esc(first(c))}`}</button><button type="button" class="n" data-do="mode" data-m="note">${icon('lock')}Note</button></div>`;
+  else if (kind === 'lock') el.innerHTML = `<div class="lock"><p class="by">${face(w, 24)}<span class="text-working">${TEAM[w]} is writing the reply</span></p><div class="tx live-text">${esc(d?.text || '')}</div><div class="bar"><button type="button" class="b" data-do="mode" data-m="note">${icon('lock')}Add a note</button><button type="button" class="b" data-do="takeover" data-id="${c.id}">Take over</button></div></div>`;
+  else if (kind === 'rest') {
+    const [ic, line] = s === 'waiting' ? ['wait', `Waiting for ${esc(first(c))}`] : s === 'later' ? ['clock', `Back ${when(c.until).replace('Tomorrow', 'tomorrow')}`] : ['checked', 'Done'];
+    el.innerHTML = `<div class="rest"><p class="st ${s === 'done' ? 'ok' : ''}">${icon(ic)}${line}</p><button type="button" class="b" data-do="again" data-id="${c.id}">${s === 'waiting' ? 'Write again' : 'Open again'}</button>${nextB}</div>`;
+  } else if (kind === 'bin') el.innerHTML = `<div class="rest"><p class="st">${icon('trash')}Deleted</p><button type="button" class="b" data-do="reopen" data-id="${c.id}">Put back</button>${nextB}</div>`;
+  else if (kind === 'note') {
+    el.innerHTML = `<form class="ed note" data-form="note">${topRow}<label class="sr" for="ta">Note for the team</label><textarea id="ta" placeholder="A note for the team. ${esc(first(c))} never sees it.">${esc(c.nd?.[U.me] || '')}</textarea><p class="err" role="alert"></p>
+      <div class="bar">${topRow ? '' : seg}${mates().map((id) => `<button type="button" class="tell" data-do="tell" data-id="${id}" title="Ask ${TEAM[id]}">${face(id, 22)}${TEAM[id]}</button>`).join('')}<span class="gap"></span><button class="b main">Add note</button></div></form>`;
+  } else {
+    el.innerHTML = `<form class="ed" data-form="out">${topRow}${d?.text && d.by !== U.me ? `<p class="whose">${face(d.by, 20)}${TEAM[d.by]} started this</p>` : ''}
+      ${U.cc ? `<div class="line"><label for="cc">Copy to</label><input id="cc" type="email" multiple autocomplete="off" value="${esc(d?.cc || '')}"></div>` : ''}
+      <label class="sr" for="ta">Reply to ${esc(P(c).name)}</label><textarea id="ta" placeholder="Reply to ${esc(first(c))}">${esc(d?.text || '')}</textarea><div class="files"></div><p class="err" role="alert"></p>
+      <div class="bar">${topRow ? '' : seg}${tools()}<button type="button" class="ib" data-do="cc" title="Copy to somebody else" aria-label="Copy to somebody else" aria-pressed="${!!U.cc}" style="font-size:13px;font-weight:600">Cc</button><span class="gap"></span>
+      <div class="split"><button class="b main" title="Send (Ctrl Enter)">Send</button>${menu(icon('down', 'chev'), 'Other ways to send', item('check', 'Send and mark done', { do: 'send', then: 'done' }) + item('clock', 'Send, remind me in 3 days', { do: 'send', then: 'later' }), { cls: 'b main' })}</div></div></form>`;
+    drawFiles();
+  }
+  const ta = $('#ta', el); grow(ta);
+  if (ta && Number.isInteger(caret)) { ta.focus(); ta.setSelectionRange(caret, caret); }
+}
+const files = {};
+const box = () => U.fresh ? 'new' : U.id;
+function drawFiles() { const el = $('#panel form .files'); if (el) el.innerHTML = (files[box()] || []).map((f, i) => fileChip(f, `<button type="button" class="ib" data-do="unfile" data-i="${i}" aria-label="Remove ${esc(f.name)}">${icon('x')}</button>`)).join(''); }
+function grow(ta) { if (!ta || CSS.supports('field-sizing', 'content')) return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }
+
+function drawNew() {
+  const f = U.fresh, el = $('#panel');
+  if (el._new === f) return; el._new = f;
+  set($('#head'), `<h1 tabindex="-1">${f.from ? 'Forward' : 'New email'}</h1><div class="acts" style="justify-content:flex-end"><button type="button" class="ib" data-do="unnew" aria-label="Close" title="Close">${icon('x')}</button></div>`);
+  $('#msgs').hidden = true; $('#comp').hidden = true; $('#new').hidden = false;
+  $('#new').innerHTML = `<div class="line"><label for="to">To</label><input id="to" type="email" ${WIDE.matches ? '' : 'list="known" '}autocomplete="off" value="${esc(f.to || '')}"></div>
+    <div class="line"><label for="sj">Subject</label><input id="sj" autocomplete="off" value="${esc(f.subj || '')}"></div><p class="err" role="alert"></p>
+    <label class="sr" for="ta">Email</label><textarea id="ta" placeholder="Write your email">${esc(f.text || '')}</textarea><div class="files"></div>
+    <div class="bar">${tools()}<span class="gap"></span><button class="b main">Send</button></div>
+    <datalist id="known">${Object.values(S.people).map((p) => `<option value="${esc(p.mail)}">${esc(p.name)}</option>`).join('')}</datalist>`;
+  drawFiles();
+}
+
+function drawKnown() {
+  const q = $('#to').value.trim().toLowerCase(), hit = Object.values(S.people).filter((p) => (p.name + ' ' + p.mail).toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 14);
+  set($('#side'), hit.length ? `<h2>Customers</h2><div class="known">${hit.map((p) => `<button type="button" class="old" data-do="to" data-mail="${esc(p.mail)}"><span class="t">${esc(p.name)}<small>${esc(p.mail)}</small></span></button>`).join('')}</div>` : '');
+}
+function render() {
+  if (!TEAM[U.me]) U.me = 'mara';
+  if (U.id && !S.c[U.id]) U.id = null;
+  if (!PHONE.matches && !U.id && !U.fresh) U.id = nextUp()?.id || null;
+  const n = (s) => all().filter((c) => st(c) === s).length, c = S.c[U.id];
+  set($('#tabs'), [['open', 'Open'], ['waiting', 'Waiting'], ['later', 'Later'], ['done', 'Done']].map(([k, l]) => `<a href="#${k}" data-do="tab" data-t="${k}" data-f="t-${k}"${U.tab === k && !U.q ? ' aria-current="page"' : ''}>${l}${k !== 'done' && n(k) ? `<span>${n(k)}</span>` : ''}</a>`).join('')
+    + (U.tab === 'open' || U.tab === 'waiting' ? `<button type="button" class="ib" data-do="sort" data-f="sort" title="${U.newest ? 'Newest first' : 'Longest wait first'}" aria-label="Order: ${U.newest ? 'newest first' : 'longest wait first'}">${icon('sort')}</button>` : ''));
+  flip($('#rows'), () => set($('#rows'), rows()));
+  set($('#me'), menu(face(U.me, 32), 'You: ' + TEAM[U.me], `<p>You are</p>${Object.keys(TEAM).map((id) => item(face(id, 22), TEAM[id], { do: 'be', id }, { on: id === U.me })).join('')}<hr>
+    ${item('screen', `Second window as ${TEAM[mates()[0]]}`, { do: 'second' })}${item('keys', 'Keyboard shortcuts', { do: 'keys' })}${item('undo', 'Start over with sample mail', { do: 'reset' })}<hr>
+    <div class="theme" role="radiogroup" aria-label="Colours">${[['', 'screen', 'Like the device'], ['light', 'sun', 'Light'], ['dark', 'moon', 'Dark']].map(([t, ic, l]) => `<button type="button" role="radio" aria-checked="${(disk.get('theme') || '') === t}" data-do="theme" data-t="${t}" title="${l}" aria-label="${l}">${icon(ic)}</button>`).join('')}</div>`, { f: 'me' }));
+  $('#app').toggleAttribute('data-fresh', !!U.fresh); $('#app').dataset.page = U.id || U.fresh ? 'thread' : 'list';
+  document.title = `${mine().length ? `(${mine().length}) ` : ''}Brambleroost mail`;
+  $('#side').toggleAttribute('data-open', U.side); $('#scrim').toggleAttribute('data-open', U.side);
+  $('#side').hidden = U.fresh ? !WIDE.matches : !c;
+  if (U.fresh) { seen = { id: null, n: 0 }; $('#comp')._key = null; drawNew(); return drawKnown(); }
+  if ($('#panel')._new) { $('#panel')._new = null; $('#new').hidden = true; $('#new').innerHTML = ''; $('#msgs').hidden = false; $('#comp').hidden = false; }
+  if (!c) { seen = { id: null, n: 0 }; set($('#head'), ''); set($('#msgs'), `<p class="all-done">${icon('checked')}All answered</p>`); $('#comp').innerHTML = ''; $('#comp')._key = null; return; }
+  set($('#head'), headHTML(c)); set($('#side'), sideHTML(c)); drawComposer(c);
+  const box = $('#msgs'), low = box.scrollTop + box.clientHeight > box.scrollHeight - 80;
+  set(box, c.msgs.map((m, i) => msg(m, c, i)).join(''));
+  if (seen.id !== c.id) {
+    const last = $$('.m.in', box).at(-1);
+    box.scrollTop = last ? last.offsetTop - box.offsetTop - 8 : 1e6;
+    if (seen.id && !REDUCED && !U.still) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: EASE_OUT });
+  } else if (c.msgs.length > seen.n) {
+    if (low || c.msgs.at(-1).by === U.me) box.scrollTop = 1e6;
+    if (!REDUCED) box.lastElementChild.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: EASE_OUT });
+  }
+  seen = { id: c.id, n: c.msgs.length };
+}
+
+/* ---------- doing ---------- */
+function toast(text, undo) {
+  clearTimeout(toastTimer);
+  const el = $('#toast'); el.innerHTML = `<div>${esc(text)}${undo ? `<button type="button">${icon('undo')}Undo</button>` : ''}</div>`;
+  if (undo) $('button', el).onclick = () => { el.innerHTML = ''; undo(); };
+  toastTimer = setTimeout(() => { el.innerHTML = ''; }, undo ? 5000 : 2200);
+}
+function undoable(id, text, fn) {
+  const before = JSON.stringify(S.c[id]);
+  change((s) => fn(s.c[id]));
+  toast(text, () => { change((s) => { s.c[id] = JSON.parse(before); }); $('#comp')._key = null; render(); });
+}
+const log = (c, text) => c.msgs.push({ k: 'log', by: U.me, t: Date.now(), text });
+const settle = (c) => { if (c.ask) c.ask = c.ask.filter((x) => x !== U.me); };
+
+function be(patch) { Object.assign(S.live[U.me] ||= {}, { c: U.id, w: 0 }, patch, { t: Date.now(), tab: TAB }); }
+function go(tab, id, push = true) {
+  flush();
+  Object.assign(U, { tab, id: id || null, fresh: null, mode: 'out', again: false, write: false, side: false, cc: S.c[id]?.draft?.by === U.me && S.c[id].draft.cc });
+  change((s) => { if (id && s.c[id]) s.c[id].unread = false; be(); });
+  if (push) try { history.pushState(null, '', `#${tab}${id ? '/' + id : ''}`); } catch { /* embedded page */ }
+}
+function route() {
+  const [tab, id, as] = location.hash.slice(1).split('/');
+  if (TEAM[as]) { U.me = as; seat.set('me', as); }
+  go(['open', 'waiting', 'later', 'done'].includes(tab) ? tab : 'open', S.c[id] ? id : null, false);
+}
+
+// A reply being written is shared with the team, a note is not until it is added
+function flush() {
+  clearTimeout(saveTimer); saveTimer = null;
+  const ta = $('#comp #ta'), id = seen.id; if (!ta || !S.c[id]) return;
+  const text = ta.value, note = ta.form.dataset.form === 'note', cc = $('#cc')?.value;
+  const old = S.c[id];
+  if (note ? (old.nd?.[U.me] || '') === text : (old.draft?.text || '') === text && (old.draft?.cc || '') === (cc || '')) return;
+  change((s) => {
+    const c = s.c[id];
+    if (note) (c.nd ||= {})[U.me] = text;
+    else { c.draft = text || cc ? { by: U.me, text, cc, t: Date.now() } : null; be({ c: id, w: text ? 1 : 0 }); }
+  });
+}
+function wrong(form, text, field) {
+  $('.err', form).textContent = text; field?.focus();
+  if (!REDUCED) { form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); }
+}
+const okMail = (s) => /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(s);
+
+function send(then = 'waiting') {
+  const form = $('#comp form'), ta = $('#ta'), text = ta.value.trim(), cc = $('#cc')?.value.trim(), id = U.id;
+  if (!text) return wrong(form, 'Write a reply first', ta);
+  if (cc && !cc.split(/[,\s]+/).every(okMail)) return wrong(form, 'This address is not complete', $('#cc'));
+  flush();
+  const sent = files[id] || []; delete files[id];
+  U.again = U.write = false; U.cc = false;
+  undoable(id, then === 'done' ? 'Sent and done' : 'Sent', (c) => {
+    if (!c.owner || away(c.owner)) c.owner = U.me;
+    c.msgs.push({ k: 'out', by: U.me, t: Date.now(), text, ...(cc && { cc }), ...(sent.length && { files: sent }) });
+    c.draft = null; c.status = then; if (then === 'later') c.until = new Date(Date.now() + 3 * DAY).setHours(9, 0, 0, 0);
+    settle(c); be();
+  });
+  $('[data-f=next]')?.focus({ preventScroll: true });
+}
+function addNote() {
+  const form = $('#comp form'), ta = $('#ta'), text = ta.value.trim(), id = U.id;
+  if (!text) return wrong(form, 'Write a note first', ta);
+  const ask = Object.keys(TEAM).filter((w) => w !== U.me && new RegExp('@' + TEAM[w] + '\\b').test(text));
+  U.mode = 'out'; U.write = false; ta.value = '';
+  change((s) => { const c = s.c[id]; if (c.nd) delete c.nd[U.me]; settle(c); c.msgs.push({ k: 'note', by: U.me, t: Date.now(), text }); c.ask = [...new Set([...(c.ask || []), ...ask])]; });
+}
+function sendNew() {
+  const form = $('#new'), to = $('#to').value.trim(), subj = $('#sj').value.trim(), text = $('#ta').value.trim(), from = U.fresh.from;
+  if (!okMail(to)) return wrong(form, to ? 'This address is not complete' : 'Who is it for?', $('#to'));
+  if (!text) return wrong(form, 'Write something first', $('#ta'));
+  const id = 'n' + Date.now(), sent = files.new || []; delete files.new;
+  change((s) => {
+    let who = Object.keys(s.people).find((k) => s.people[k].mail === to.toLowerCase());
+    if (!who) { who = id; s.people[id] = { name: to, mail: to, town: '' }; }
+    s.c[id] = { id, who, subj: subj || 'No subject', status: 'waiting', owner: U.me, labels: [], msgs: [{ k: 'out', by: U.me, t: Date.now(), text, ...(sent.length && { files: sent }) }] };
+    if (from) log(s.c[from], 'forwarded this to ' + to);
+  });
+  go('waiting', id);
+  toast('Sent', () => { change((s) => { delete s.c[id]; if (from) s.c[from].msgs.pop(); }); U.id = null; U.fresh = { to, subj, text, from }; render(); });
+}
+function show(html, cls) {
+  const d = $('#box'); d.className = cls; d.innerHTML = `<button type="button" class="ib" data-do="shut" aria-label="Close">${icon('x')}</button>${html}`; d.showModal();
+}
+async function copy(text, said) {
+  try { await navigator.clipboard.writeText(text); toast(said); } catch { toast('Could not copy. ' + text); }
+}
+
+const DO = {
+  tab: (d) => { U.q = $('#q').value = ''; go(d.t, PHONE.matches ? null : U.id); },
+  open: (d) => go(U.tab, d.id),
+  back: () => go(U.tab),
+  group: (d) => { U.open[d.id] = !U.open[d.id]; render(); if (U.open[d.id]) $(`[data-k=m-${d.id}] + ul`).scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' }); },
+  sort: () => { U.newest = !U.newest; render(); toast(U.newest ? 'Newest first' : 'Longest wait first'); },
+  take: (d) => undoable(d.id, 'It’s yours', (c) => { log(c, c.owner ? `took it from ${TEAM[c.owner]}` : 'took it'); c.owner = U.me; }),
+  give: (d) => {
+    const to = d.to || null; if (S.c[d.id].owner === to) return;
+    undoable(d.id, to === U.me ? 'It’s yours' : to ? `${TEAM[to]} has it` : 'Back to the team', (c) => { c.owner = to; settle(c); log(c, to === U.me ? 'took it' : to ? `gave it to ${TEAM[to]}` : 'put it back for the team'); });
+  },
+  later: (d) => undoable(d.id, 'Back ' + when(+d.t).replace('Tomorrow', 'tomorrow'), (c) => { c.status = 'later'; c.until = +d.t; c.owner ||= U.me; settle(c); }),
+  done: (d) => { if (d.id === U.id) { flush(); U.again = U.write = false; } undoable(d.id, 'Done', (c) => { c.status = 'done'; c.owner ||= U.me; settle(c); c.unread = false; }); },
+  reopen: (d) => undoable(d.id, 'Open again', (c) => { c.status = 'open'; }),
+  again: (d) => { if (S.c[d.id].status === 'waiting') { U.again = U.write = true; render(); $('#ta')?.focus(); } else DO.reopen(d); },
+  unread: (d) => { if (PHONE.matches && d.id === U.id) go(U.tab); change((s) => { s.c[d.id].unread = true; }); },
+  spam: (d) => undoable(d.id, 'Moved to spam', (c) => { c.status = 'bin'; }),
+  del: (d) => undoable(d.id, 'Deleted', (c) => { c.status = 'bin'; }),
+  link: (d) => copy(location.href.split('#')[0] + `#${S.c[d.id].status === 'bin' ? 'done' : S.c[d.id].status}/${d.id}`, 'Link copied'),
+  mail: () => copy(P(S.c[U.id]).mail, 'Address copied'),
+  got: (d) => change((s) => { const c = s.c[d.id]; (c.msgs[d.i].got ||= []).push(U.me); settle(c); }),
+  mode: (d) => { flush(); U.mode = d.m; U.write = true; if (d.m === 'out' && st(S.c[U.id]) !== 'open') U.again = true; render(); const ta = $('#ta'); if (ta) { ta.focus(); ta.setSelectionRange(1e6, 1e6); } },
+  fold: () => { flush(); U.write = false; U.mode = 'out'; render(); },
+  tell: (d) => { const ta = $('#ta'); ta.focus(); ta.setRangeText(`${ta.value && !/\s$/.test(ta.value.slice(0, ta.selectionStart)) ? ' ' : ''}@${TEAM[d.id]} `, ta.selectionStart, ta.selectionEnd, 'end'); grow(ta); },
+  takeover: (d) => { U.mode = 'out'; U.write = true; undoable(d.id, 'It’s yours', (c) => { log(c, `took it from ${TEAM[c.owner] || TEAM[c.draft?.by]}`); c.owner = U.me; c.draft = { ...c.draft, by: U.me }; for (const l of Object.values(S.live)) if (l.c === c.id) l.w = 0; }); $('#ta')?.focus(); },
+  cc: () => { flush(); U.cc = !U.cc; render(); $(U.cc ? '#cc' : '#ta')?.focus(); },
+  send: (d) => send(d.then),
+  attach: () => $('#pick').click(),
+  unfile: (d) => { files[box()].splice(d.i, 1); drawFiles(); },
+  use: (d) => {
+    const r = S.saved[d.i], ta = $('#ta'), name = U.id ? first(S.c[U.id]) : S.people[Object.keys(S.people).find((k) => S.people[k].mail === $('#to')?.value)]?.name.split(' ')[0] || 'there';
+    const text = r.text.replaceAll('{name}', name).replaceAll('{me}', TEAM[U.me]);
+    ta.focus(); if (ta.value.trim()) ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); else ta.value = text;
+    grow(ta); flush();
+  },
+  keepit: () => { const text = $('#ta').value.trim(); change((s) => s.saved.push({ name: text.split('\n').filter((l) => l && !/^(hi|hello|dear)\b/i.test(l))[0]?.slice(0, 36) || text.slice(0, 36), icon: 'saved', text })); toast('Saved for the team'); },
+  unsave: (d) => { const r = S.saved[d.i]; change((s) => s.saved.splice(d.i, 1)); toast('Removed', () => change((s) => s.saved.splice(d.i, 0, r))); },
+  label: (d) => change((s) => { const c = s.c[d.id]; c.labels = c.labels.includes(d.l) ? c.labels.filter((x) => x !== d.l) : [...c.labels, d.l]; }),
+  find: (d) => { U.q = $('#q').value = d.q; U.side = false; if (PHONE.matches) { U.id = null; $('#app').dataset.find = ''; } render(); },
+  search: () => { $('#app').dataset.find = ''; $('#q').focus(); },
+  clear: () => { U.q = $('#q').value = ''; delete $('#app').dataset.find; render(); if (!PHONE.matches) $('#q').focus(); },
+  to: (d) => { $('#to').value = d.mail; drawKnown(); $($('#sj').value ? '#ta' : '#sj').focus(); },
+  side: () => { U.side = !U.side; render(); $(U.side ? '#side .shut' : '#head .cust')?.focus(); },
+  pic: () => show(sheet(), 'pict'),
+  shut: () => $('#box').close(),
+  fresh: () => { flush(); U.fresh = {}; U.id = null; U.side = false; render(); $('#to').focus(); },
+  forward: (d) => { const c = S.c[d.id], m = talk(c).findLast((x) => x.k === 'in') || talk(c)[0]; flush(); U.fresh = { from: d.id, subj: 'Fwd: ' + c.subj, text: `\n\n${P(c).name} wrote:\n\n${m.text}` }; U.id = null; render(); $('#to').focus(); },
+  unnew: () => { const f = U.fresh, text = $('#ta').value, to = $('#to').value, subj = $('#sj').value; go(U.tab, f.from); if (text.trim() && text !== f.text) toast('Email thrown away', () => { U.id = null; U.fresh = { ...f, to, subj, text }; render(); }); },
+  be: (d) => { flush(); U.me = d.id; seat.set('me', d.id); U.open = {}; $('#comp')._key = null; go('open'); },
+  second: () => { const w = window.open(`${location.href.split('#')[0]}#open/${U.id || ''}/${mates()[0]}`, '_blank', `width=${Math.min(1200, screen.availWidth)},height=${Math.min(800, screen.availHeight)}`); if (!w) toast('The browser blocked the window'); },
+  keys: () => show(`<h2>Keyboard shortcuts</h2><dl>${[['Next, previous', 'J  K'], ['Reply', 'R'], ['Note', 'N'], ['Take', 'T'], ['Done', 'E'], ['Send', 'Ctrl Enter'], ['New email', 'C'], ['Search', '/']].map(([a, b]) => `<dt>${a}</dt><dd>${b.split('  ').map((k) => `<kbd>${k}</kbd>`).join(' ')}</dd>`).join('')}</dl>`, 'keys'),
+  reset: () => { const old = disk.get(KEY) || JSON.stringify(S); S = seed(); disk.set(KEY, JSON.stringify(S)); $('#comp')._key = null; U.id = null; go('open'); toast('Fresh sample mail', () => { S = JSON.parse(old); disk.set(KEY, old); $('#comp')._key = null; change(() => {}); }); },
+  theme: (d) => { disk.set('theme', d.t); theme(); $('#me')._html = null; $('#me details').open = false; render(); },
+};
+const theme = () => { const t = disk.get('theme'); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+
+/* ---------- menus ---------- */
+function openMenu(d) {
+  closeMenus();
+  const pop = $('.pop', d), b = $('summary', d).getBoundingClientRect();
+  if (d.classList.contains('savedm')) {
+    const text = $('#ta').value.trim();
+    pop.innerHTML = S.saved.map((r, i) => `<div class="two">${item(r.icon, `${esc(r.name)}<small>${esc(r.text.split('\n').filter(Boolean)[1] || r.text)}</small>`, { do: 'use', i })}<button type="button" class="ib" data-do="unsave" data-i="${i}" aria-label="Remove ${esc(r.name)}" title="Remove">${icon('x')}</button></div>`).join('')
+      + (text ? `<hr>${item('plus', 'Save what you wrote', { do: 'keepit' })}` : '');
+  }
+  d.open = true;
+  const w = pop.offsetWidth, h = pop.offsetHeight, up = b.bottom + h + 14 > innerHeight && b.top > innerHeight - b.bottom, toRight = b.left + w + 8 > innerWidth || b.left > innerWidth / 2;
+  pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, toRight ? b.right - w : b.left)) + 'px';
+  pop.style.top = (up ? Math.max(8, b.top - h - 6) : b.bottom + 6) + 'px';
+  pop.style.transformOrigin = `${toRight ? 'right' : 'left'} ${up ? 'bottom' : 'top'}`; pop.style.setProperty('--from', up ? '4px' : '-4px');
+}
+function closeMenus(focus) { $$('details.menu[open]').forEach((d) => { d.open = false; if (focus && d.contains(document.activeElement)) $('summary', d).focus(); }); }
+
+document.addEventListener('pointerdown', (e) => $$('details.menu[open]').forEach((d) => { if (!d.contains(e.target)) { d.open = false; render(); } }));
+document.addEventListener('scroll', (e) => { if (e.target.id === 'msgs') $('#head').toggleAttribute('data-line', e.target.scrollTop > 4); if (!e.target.closest?.('.pop')) closeMenus(); }, true);
+document.addEventListener('click', (e) => {
+  const sum = e.target.closest('details.menu > summary');
+  if (sum) { e.preventDefault(); const d = sum.parentElement; if (d.open) d.open = false; else openMenu(d); return; }
+  const b = e.target.closest('[data-do]'); if (!b || (b.href && (e.ctrlKey || e.metaKey || e.shiftKey))) return;
+  e.preventDefault();
+  if (b.dataset.do !== 'theme') closeMenus();
+  U.still = e.detail === 0 && b.matches('.hit'); DO[b.dataset.do]({ ...b.dataset }); U.still = false;
+});
+$('#scrim').onclick = () => DO.side();
+$('#box').addEventListener('click', (e) => { if (e.target.id === 'box') e.target.close(); });
+document.addEventListener('submit', (e) => { e.preventDefault(); ({ out: send, note: addNote, new: sendNew })[e.target.dataset.form](); });
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'q') { U.q = e.target.value; return render(); }
+  const f = e.target.closest('form'); if (!f) return;
+  $('.err', f).textContent = ''; grow($('#ta'));
+  if (e.target.id === 'to') drawKnown();
+  if (f.id !== 'new') { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 300); }
+});
+$('#pick').addEventListener('change', (e) => { (files[box()] ||= []).push(...[...e.target.files].map((f) => ({ name: f.name, size: kb(f.size) }))); e.target.value = ''; drawFiles(); });
+
+addEventListener('keydown', (e) => {
+  const typing = e.target.matches('input, textarea'), menuOpen = $('details.menu[open]');
+  if (e.key === 'Escape') {
+    if (menuOpen) { closeMenus(true); return render(); }
+    if ($('#box').open) return;
+    if (U.side) return DO.side(); if (e.target.id === 'q') { DO.clear(); return e.target.blur(); }
+    if (typing) e.target.blur(); return;
+  }
+  if (menuOpen && /^Arrow(Up|Down)$/.test(e.key)) {
+    const it = $$('.pop button', menuOpen), i = it.indexOf(document.activeElement); e.preventDefault();
+    return it.at((i + (e.key === 'ArrowDown' ? 1 : i < 0 ? 0 : -1)) % it.length)?.focus();
+  }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.form) { e.preventDefault(); return e.target.form.requestSubmit(); }
+  if (typing || menuOpen || $('#box').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase(), c = S.c[U.id], step = { j: 1, k: -1 }[k];
+  U.still = true;
+  if (step) { const ids = $$('#rows .hit').map((a) => a.dataset.id), i = ids.indexOf(U.id), to = ids[i < 0 ? 0 : i + step]; if (to) { go(U.tab, to); $(`[data-f="r-${to}"]`)?.scrollIntoView({ block: 'nearest' }); } }
+  else if (k === '/') { e.preventDefault(); DO.search(); } else if (k === 'c') { e.preventDefault(); DO.fresh(); } else if (k === '?') DO.keys();
+  else if (c && k === 'r') { e.preventDefault(); DO.mode({ m: 'out' }); } else if (c && k === 'n') { e.preventDefault(); DO.mode({ m: 'note' }); }
+  else if (c && k === 'e' && st(c) === 'open') DO.done({ id: c.id }); else if (c && k === 't' && free(c)) DO.take({ id: c.id });
+  U.still = false;
+});
+addEventListener('popstate', route);
+addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { S = JSON.parse(e.newValue); render(); } else if (e.key === 'theme') theme(); });
+addEventListener('pagehide', () => { flush(); change((s) => { s.live[U.me] = { t: 0, tab: TAB }; }); });
+for (const q of [PHONE, WIDE]) q.addEventListener('change', () => { flush(); $('#comp')._key = null; U.side = false; render(); });
+
+/* ---------- the team at work ---------- */
+function tick() {
+  if (document.visibilityState !== 'visible') return;
+  const raw = disk.get(KEY); if (raw) S = JSON.parse(raw);
+  const step = SCRIPT[S.sim.i];
+  // one window plays the colleagues, and never somebody who sits in another window
+  if (S.sim.tab && S.sim.tab !== TAB && Date.now() - S.sim.t < 3000) return render();
+  const real = (id) => id === U.me || (S.live[id]?.tab && Date.now() - S.live[id].t < 3e5);
+  if (!step && !all().some((c) => c.ask?.length && c.msgs.at(-1).k === 'note')) return render();
+  change((s) => {
+    const sim = s.sim; sim.tab = TAB; sim.t = Date.now();
+    for (const c of Object.values(s.c)) { // a colleague who was asked ticks it off
+      const m = c.msgs.at(-1); if (m.k !== 'note' || !c.ask?.length || Date.now() - m.t < 4000) continue;
+      const who = c.ask.filter((id) => m.by !== id && !real(id) && !away(id) && m.text.includes('@' + TEAM[id]) && c.msgs.at(-1).by === U.me);
+      if (who.length) { m.got = [...(m.got || []), ...who]; c.ask = c.ask.filter((x) => !who.includes(x)); }
+    }
+    if (!step) return;
+    const c = s.c[step.c], next = () => { sim.i++; sim.n = 0; }; sim.n++;
+    if (step.wait) return sim.n >= step.wait && next();
+    if (step.arrive) { const { text, ...a } = ARRIVAL; s.c[a.id] = { ...a, msgs: [{ k: 'in', by: a.who, t: Date.now(), text }] }; return next(); }
+    if (real(step.who) || !c || c.owner !== step.who || st(c) !== 'open' || (c.draft?.text && c.draft.by !== step.who)) { if (!real(step.who)) s.live[step.who] = { c: null, w: 0, t: Date.now() }; return next(); }
+    if (step.type) { c.draft = { by: step.who, text: step.type.slice(0, sim.n * 12), t: Date.now() }; s.live[step.who] = { c: c.id, w: 1, t: Date.now() }; if (sim.n * 12 > step.type.length + 24) next(); return; }
+    c.msgs.push({ k: 'out', by: step.who, t: Date.now(), text: c.draft.text }); c.draft = null; c.status = 'waiting'; s.live[step.who] = { c: null, w: 0, t: Date.now() }; next();
+  });
+}
+
+$('#tools').innerHTML = `<button type="button" class="ib" id="search-b" data-do="search" aria-label="Search">${icon('search')}</button><button type="button" class="b on-bg" id="new-b" data-do="fresh" title="New email (C)" aria-label="New email">${icon('pen')}<span>New email</span></button><div id="me"></div>`;
+theme();
+if (!disk.get(KEY)) disk.set(KEY, JSON.stringify(S));
+route();
+tick(); setInterval(tick, 1000);
+
+</script>
+</body>
+</html>

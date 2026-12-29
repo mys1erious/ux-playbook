@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quillmoor Tea</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23dfe8e2'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23577f6b'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --tint: #5f8c75;
+  --bg: light-dark(color-mix(in oklab, var(--tint) 11%, #fbfcfb), color-mix(in oklab, var(--tint) 9%, #0d100e));
+  --plate: light-dark(color-mix(in oklab, var(--tint) 2%, #fff), color-mix(in oklab, var(--tint) 12%, #171b19));
+  --sunk: light-dark(color-mix(in oklab, var(--tint) 15%, #f6f7f6), color-mix(in oklab, var(--tint) 18%, #1f2422));
+  --hair: light-dark(color-mix(in oklab, var(--tint) 16%, #e6e8e6), color-mix(in oklab, var(--tint) 16%, #2a2f2c));
+  --bar: light-dark(#7fa693, #55786a);
+  --ink: light-dark(#0f1512, #f0f4f1);
+  --soft: light-dark(#444e48, #b7c1bb);
+  --faint: light-dark(#59635d, #98a39c);
+  --green: light-dark(#1d6b38, #7fd39a);
+  --danger: light-dark(#b42318, #ff9a8f);
+  --china-a: light-dark(#ffffff, color-mix(in oklab, var(--tint) 14%, #525855));
+  --china-b: light-dark(#dfe5e1, color-mix(in oklab, var(--tint) 14%, #333836));
+  --china-c: light-dark(#c3ccc6, color-mix(in oklab, var(--tint) 14%, #1c1f1e));
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --d1: 120ms; --d2: 200ms; --d3: 320ms;
+  --shadow: 0 1px 2px rgba(8, 9, 12, .06), 0 10px 30px rgba(8, 9, 12, .12);
+  --side: 40px; --top: 72px;
+  scrollbar-color: color-mix(in oklab, var(--ink) 24%, var(--bg)) transparent;
+  scroll-padding: 88px 0 24px;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+h1, h2, b, strong { font-weight: 600; }
+h1:focus-visible { outline: 0; }
+h1 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif; letter-spacing: -.022em; line-height: 1.08; outline: 0; }
+h2 { font-size: 17px; letter-spacing: -.01em; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; padding: 0; }
+ul { list-style: none; padding: 0; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.soft { color: var(--soft); } .faint { color: var(--faint); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 99px; font-weight: 600;
+  background: var(--sunk); transition: transform var(--d1) var(--ease-out), background-color var(--d1); white-space: nowrap; }
+.btn:hover { background: var(--hair); }
+.btn:active { transform: scale(.97); }
+.btn.main { background: var(--ink); color: var(--bg); }
+.btn.main:hover { background: color-mix(in oklab, var(--ink) 86%, var(--bg)); }
+.btn.main .i:last-child:not(:first-child) { transition: transform var(--d1) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .btn.main:hover .i:last-child:not(:first-child) { transform: translateX(3px); } }
+.icon { width: 40px; height: 40px; border-radius: 99px; display: grid; place-items: center; color: var(--soft); transition: background-color var(--d1), transform var(--d1) var(--ease-out); }
+.icon:hover { background: var(--sunk); color: var(--ink); }
+.icon:active { transform: scale(.97); }
+.tag { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 99px; background: var(--sunk); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.tag .i { width: 13px; height: 13px; }
+.count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--ink); color: var(--bg); }
+.count:empty { display: none; }
+
+/* top bar, nav */
+.top { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--top); padding: 0 max(var(--side), 50vw - 720px + var(--side)); }
+/* The blur sits on ::before: on .top itself it would pin the phone's fixed nav to the top bar. */
+.top::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; background: color-mix(in oklab, var(--bg) 86%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--hair); transition: opacity var(--d2); }
+.top.stuck::before { opacity: 1; }
+.shop { display: inline-flex; height: 44px; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; justify-self: start; white-space: nowrap; }
+.shop .cup { width: 28px; }
+.side { justify-self: end; display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 13px; white-space: nowrap; }
+nav { position: relative; display: flex; gap: 2px; }
+nav a { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 99px; color: var(--soft); font-weight: 600; transition: color var(--d1), transform var(--d1) var(--ease-out); }
+nav a:active { transform: scale(.97); }
+nav a:not([aria-current]):hover { color: var(--ink); }
+nav a[aria-current] { color: var(--ink); }
+nav a .count { background: var(--sunk); color: var(--ink); }
+nav a[aria-current] .count { background: var(--bg); }
+.pill { position: absolute; left: 0; top: 0; height: 40px; border-radius: 99px; background: var(--plate); transition: transform var(--d2) var(--ease-out), width var(--d2) var(--ease-out); }
+
+main { max-width: 1440px; margin: 0 auto; padding: 20px var(--side) 40px; }
+main:has(.split) { padding-bottom: 24px; }
+main.in { animation: in var(--d1) linear; }
+@keyframes in { from { opacity: 0; } }
+
+/* cups */
+.cup { display: block; width: 100%; aspect-ratio: 1; }
+.liq { transform-origin: 50px 50px; }
+.cups { display: flex; flex: none; }
+.cups .cup { width: 34px; }
+.cups .cup + .cup { margin-left: -14px; }
+
+/* today */
+.home { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 40px 56px; align-items: stretch; }
+.sales { display: flex; flex-direction: column; }
+.sales h1 { font-size: 50px; color: var(--faint); white-space: nowrap; }
+.sales h1 b { color: var(--ink); }
+.headrow { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.under { display: flex; justify-content: space-between; gap: 6px 24px; margin-top: 14px; color: var(--soft); min-height: 24px; }
+.under p { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.up { color: var(--green); font-weight: 600; } .down { font-weight: 600; color: var(--ink); }
+.up .i, .down .i { vertical-align: -3px; stroke-width: 2.25; }
+.tick { display: inline-block; width: 18px; height: 2px; border-radius: 2px; background: var(--soft); flex: none; }
+.read { gap: 14px !important; justify-content: flex-end; }
+.read span { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.seg { display: inline-flex; padding: 3px; border: 0; border-radius: 99px; background: var(--sunk); flex: none; }
+.seg label { position: relative; display: grid; place-items: center; height: 36px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--soft); cursor: pointer; white-space: nowrap; transition: background-color var(--d2), color var(--d2); }
+.seg label:hover { color: var(--ink); }
+.seg label:has(:checked) { background: var(--plate); color: var(--ink); }
+.seg label:has(:focus-visible) { outline: 2px solid var(--ink); }
+.seg input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
+
+.chart { display: flex; flex: 1 0 clamp(260px, 100dvh - 534px, 460px); margin-top: 20px; border-radius: 8px; touch-action: pan-y; }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: default; }
+.plot { flex: 1; position: relative; border-bottom: 1px solid var(--hair); }
+.bar { position: absolute; bottom: 0; left: 14%; right: 14%; border-radius: 8px 8px 0 0; background: var(--bar); overflow: hidden; transition: opacity var(--d1); }
+.chart[data-n="30"] .bar { border-radius: 4px 4px 0 0; }
+.share { position: absolute; inset: auto 0 0; transform: translateY(101%); transition: transform var(--d2) var(--ease-out); }
+.plot .tick { position: absolute; left: 8%; right: 8%; width: auto; margin-bottom: -1px; transition: opacity var(--d1); }
+.val { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 600; pointer-events: none; transition: opacity var(--d1); }
+.chart[data-n="30"] .val { display: none; }
+.chart[data-n="30"] .val.best { display: block; bottom: var(--h); left: -20px; right: -20px; padding-bottom: 4px; }
+.chart.pour .val { opacity: 0; }
+.day { height: 30px; padding-top: 8px; text-align: center; font-size: 13px; color: var(--faint); white-space: nowrap; display: flex; justify-content: center; }
+.day.now, .col.on .day { color: var(--ink); font-weight: 600; }
+.chart.has .col:not(.on) .bar, .chart.has .col:not(.on) .tick { opacity: .4; }
+.chart.pour .bar { background: color-mix(in oklab, var(--bar) 45%, var(--bg)); }
+.chart.pour .share { transform: none; }
+
+.todo { background: var(--plate); border-radius: 28px; padding: 28px 28px 16px; display: flex; flex-direction: column; }
+.big { font-size: 24px; letter-spacing: -.015em; line-height: 1.2; }
+.todo .btn { width: 100%; margin: 20px 0 22px; height: 48px; }
+.todo .orders { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.next { margin: 0 -16px; }
+.next a { display: flex; align-items: center; gap: 14px; padding: 12px 10px 12px 16px; border-radius: 18px; transition: background-color var(--d1), transform var(--d1) var(--ease-out); }
+.next a:hover { background: var(--sunk); }
+.next a:active { transform: scale(.99); }
+.next a > .i { margin-left: auto; color: var(--faint); }
+.next .pic { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 99px; }
+.next .pic.q { background: var(--sunk); }
+.next .pic.q .i { width: 19px; height: 19px; }
+.next b, .next small { display: block; }
+.next small { font-size: 14px; color: var(--soft); }
+.fin { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 99px; background: color-mix(in oklab, var(--green) 16%, var(--plate)); color: var(--green); }
+.fin .i { width: 20px; height: 20px; stroke-width: 2.25; }
+
+.shelfbox { grid-column: 1 / -1; }
+.shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 36px 24px; }
+.shelfbox .shelf { margin-top: 14px; }
+.cell { position: relative; display: block; text-align: center; border-radius: 20px; transition: transform var(--d1) var(--ease-out); }
+.cell:active { transform: scale(.99); }
+.cell .cup { width: 92%; margin: 0 auto 10px; transition: transform var(--d2) var(--ease-out); }
+.shelfbox .cell .cup { width: 144px; max-width: 86%; }
+@media (hover: hover) and (pointer: fine) { .cell:hover .cup { transform: scale(1.03); } }
+.cell .pot { position: relative; display: block; }
+.cell .tag { position: absolute; left: 50%; bottom: 0; translate: -50% 0; background: var(--ink); color: var(--bg); }
+.cell .tag.way { background: var(--plate); color: var(--ink); }
+.cell b { display: block; line-height: 1.3; }
+.cell small { display: block; font-size: 14px; color: var(--soft); }
+
+.teas .headrow { align-items: center; margin-bottom: 36px; }
+.teas .shelf { gap: 48px 28px; }
+.teas h1 { font-size: 40px; }
+
+/* one tea */
+.back { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 14px 0 8px; margin-left: -8px; border-radius: 99px; font-weight: 600; color: var(--soft); }
+.back:hover { background: var(--sunk); color: var(--ink); }
+.tea { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 72px; align-items: center; }
+.bigcup { max-width: 500px; width: 100%; justify-self: center; }
+.tea h1 { font-size: 52px; } .tea h1 span { display: block; color: var(--faint); }
+.facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 24px; margin: 24px 0 8px; }
+.facts dt { font-size: 13px; color: var(--faint); } .facts dd { margin: 0; font-weight: 600; }
+.stock { display: block; width: 100%; height: clamp(200px, 100dvh - 610px, 340px); margin-top: 14px; overflow: visible; }
+.stock text { font-size: 13px; fill: var(--soft); } .stock .strong { fill: var(--ink); font-weight: 600; }
+.opts { border: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 16px; }
+.opts legend { padding: 0 0 10px; font-weight: 600; }
+.opts label { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; padding: 12px 18px; border-radius: 20px; background: var(--sunk); cursor: pointer; transition: background-color var(--d2), box-shadow var(--d2), transform var(--d1) var(--ease-out); }
+.opts label:active { transform: scale(.99); }
+.opts label:has(:checked) { background: var(--plate); box-shadow: inset 0 0 0 2px var(--ink); }
+.opts label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.opts input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opts b { flex-basis: 100%; } .opts span { font-size: 14px; color: var(--soft); }
+.tea .act .btn { height: 52px; padding: 0 28px; }
+.coming { display: flex; align-items: center; gap: 14px; margin: 22px 0 6px; }
+.coming .btn { margin-left: auto; }
+.coming small { display: block; color: var(--soft); font-size: 14px; }
+.also { margin: 26px 0 4px; }
+
+/* orders */
+.split { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 32px; height: calc(100dvh - var(--top) - 44px); min-height: 480px; }
+.list { overflow: hidden auto; margin: 0 -8px 0 -16px; padding: 0 8px 24px 16px; scrollbar-width: thin; }
+.find { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 8px; }
+.find .i { position: absolute; left: 16px; top: 14px; color: var(--faint); }
+.find input { width: 100%; height: 44px; border: 0; border-radius: 99px; background: var(--sunk); padding: 0 16px 0 42px; }
+.find input:focus-visible { outline-offset: -2px; }
+.find input::placeholder { color: var(--faint); opacity: 1; }
+.find input::-webkit-search-cancel-button { cursor: pointer; filter: grayscale(1); }
+.list h2 { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 18px 0 6px; }
+.list h2 span { color: var(--faint); font-weight: 400; }
+.row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; margin: 0 -8px 1px -12px; border-radius: 16px; transition: background-color var(--d1); }
+.row:not([aria-current]):hover { background: var(--sunk); }
+.row[aria-current] { background: var(--plate); }
+.row .cups { width: 74px; }
+.row b, .row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row small { font-size: 13px; color: var(--faint); }
+.row > span:nth-of-type(2) { min-width: 0; flex: 1; }
+.row > .i { display: none; color: var(--faint); }
+.more { height: 40px; font-weight: 600; font-size: 14px; color: var(--soft); }
+.more:hover { color: var(--ink); }
+.none { padding: 24px 0; color: var(--soft); overflow-wrap: anywhere; }
+
+.order { background: var(--plate); border-radius: 28px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.paper { flex: 1; overflow-y: auto; padding: 32px 40px; scrollbar-width: thin; }
+.ohead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.ohead h1 { font-size: 34px; }
+.ohead p { color: var(--soft); margin-top: 6px; display: flex; gap: 4px 16px; flex-wrap: wrap; align-items: center; }
+.say { display: flex; gap: 14px; margin-top: 24px; padding: 16px 20px; border-radius: 20px; background: var(--sunk); font-size: 16px; }
+.say .i { width: 18px; height: 18px; margin-top: 3px; }
+.say p + p { margin-top: 8px; font-size: 15px; color: var(--green); font-weight: 600; } .say p + p a { text-decoration: underline; text-underline-offset: 3px; }
+.items { margin: -10px -14px 0; }
+.item { display: flex; align-items: center; gap: 18px; width: 100%; text-align: left; padding: 10px 14px; border-radius: 20px; }
+button.item { transition: background-color var(--d1); }
+button.item:hover { background: var(--sunk); }
+.item .cup { width: 92px; flex: none; }
+.item b { font-size: 19px; display: block; line-height: 1.3; }
+.item .price { margin-left: auto; color: var(--soft); }
+.item .qty { font-size: 18px; font-weight: 600; min-width: 34px; text-align: right; }
+.box { width: 26px; height: 26px; border-radius: 99px; box-shadow: inset 0 0 0 2px var(--faint); display: grid; place-items: center; color: var(--plate); transition: background-color var(--d1), box-shadow var(--d1); flex: none; }
+.box .i { opacity: 0; transform: scale(.6); transition: opacity var(--d1), transform var(--d2) var(--ease-out); stroke-width: 2.5; }
+[aria-pressed=true] .box { background: var(--green); box-shadow: none; } [aria-pressed=true] .box .i { opacity: 1; transform: none; }
+[aria-pressed=true] .cup, [aria-pressed=true] b, [aria-pressed=true] .soft { opacity: .55; }
+.item .cup, .item b, .item .soft { transition: opacity var(--d1); }
+.inside { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: 24px 48px; margin-top: 28px; align-items: start; }
+.inside address { font-style: normal; font-size: 17px; line-height: 1.55; padding: 20px 24px; border-radius: 20px; background: var(--sunk); }
+.inside .sum { padding: 20px 24px 0; }
+.sum { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-content: start; } .sum dd { margin: 0; text-align: right; } .sum .t { font-weight: 600; }
+.before { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--hair); }
+.before h2 { margin-bottom: 8px; } .before h2 span { font-weight: 400; }
+.before .row { margin: 0 -12px 1px; } .before .row b { font-weight: 400; } .before .row > .i { display: block; }
+.act { display: flex; gap: 10px; }
+.order .act { justify-content: flex-end; padding: 16px 24px; border-top: 1px solid var(--hair); }
+.done { margin: auto; width: min(420px, 100%); padding: 32px 24px; }
+.done h1 { font-size: 34px; margin: 18px 0 20px; }
+
+.menu { position: relative; }
+.menu summary { list-style: none; cursor: pointer; } .menu summary::-webkit-details-marker { display: none; }
+.menu > div { position: absolute; right: 0; top: 44px; z-index: 3; width: max-content; max-width: 300px; padding: 4px; border-radius: 12px; background: light-dark(var(--plate), var(--sunk)); box-shadow: var(--shadow);
+  transform-origin: top right; animation: menu var(--d2) var(--ease-out); }
+@keyframes menu { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+.mi { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 14px 0 10px; margin-bottom: 1px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+.mi .i { width: 15px; height: 15px; color: var(--soft); }
+.mi:hover, .mi:focus-visible { background: light-dark(var(--sunk), var(--hair)); outline-offset: -2px; }
+.mi.bad:hover, .mi.bad:focus-visible { background: color-mix(in oklab, var(--danger) 8%, transparent); color: var(--danger); } .mi.bad:hover .i, .mi.bad:focus-visible .i { color: var(--danger); }
+
+.toasts { position: fixed; z-index: 9; left: 0; right: 0; bottom: 28px; display: grid; place-items: center; pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 8px 0 20px; border-radius: 99px; background: var(--ink); color: var(--bg); box-shadow: var(--shadow); font-weight: 500; max-width: calc(100vw - 24px); animation: toast var(--d2) var(--ease-out); }
+.toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast button { height: 36px; padding: 0 14px; border-radius: 99px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.toast button:hover { background: color-mix(in oklab, var(--bg) 16%, transparent); }
+.toast :focus-visible { outline-color: var(--bg); outline-offset: -3px; }
+.toast.bye { opacity: 0; transition: opacity 150ms; }
+@keyframes toast { from { opacity: 0; transform: translateY(8px); } }
+
+::view-transition-old(root) { animation-duration: 120ms; }
+::view-transition-new(root) { animation-duration: 200ms; }
+::view-transition-group(drill) { animation-duration: 320ms; animation-timing-function: var(--ease-out); }
+
+@media (max-width: 1179px) and (min-width: 900px) { .home { grid-template-columns: minmax(0, 1fr) 330px; gap: 36px 32px; }   .headrow { flex-direction: column; gap: 14px; } .teas .headrow { flex-direction: row; } .sales h1 { font-size: 44px; } .split { grid-template-columns: 320px minmax(0, 1fr); } .tea { gap: 24px 40px; } .facts { grid-template-columns: repeat(2, auto); } }
+
+@media (max-width: 899px) {
+  :root { --side: 18px; --top: 56px; scroll-padding: 64px 0 96px; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .top { grid-template-columns: 1fr auto; }
+  .icon { width: 44px; height: 44px; }
+  .side { margin-right: -10px; }
+  nav { position: fixed; z-index: 6; inset: auto 0 0; justify-content: space-around; gap: 0; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in oklab, var(--plate) 92%, transparent); backdrop-filter: blur(14px); }
+  nav a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; height: 52px; font-size: 12px; color: var(--faint); padding: 0; }
+  nav a .i { width: 22px; height: 22px; }
+  nav a .count, nav a[aria-current] .count { position: absolute; top: 0; left: calc(50% + 6px); min-width: 18px; height: 18px; font-size: 11px; padding: 0 5px; background: var(--ink); color: var(--bg); }
+  .pill { display: none; }
+  body.deep { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } body.deep nav { display: none; }
+  main { padding-top: 6px; padding-bottom: 24px; }
+
+  .home { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .sales h1 { font-size: min(5.4vw, 26px); letter-spacing: -.015em; } .sales h1 b { font-size: min(11vw, 52px); letter-spacing: -.03em; margin-right: 3px; }
+  .headrow { flex-direction: column; gap: 14px; }
+  .sales .headrow { display: contents; }
+  .sales .seg { order: 3; margin-top: 16px; width: 100%; }
+  .seg label { flex: 1; height: 40px; }
+  .under { flex-direction: column; margin-top: 8px; font-size: 14px; }
+  .sales .chart { order: 4; flex: none; height: 170px; margin-top: 12px; }
+  .read { justify-content: flex-start; gap: 12px !important; }
+  .val, .day { font-size: 12px; }
+  .chart[data-n="12"] .val { display: none; } .chart[data-n="12"] .val.best { display: block; bottom: var(--h); left: -20px; right: -20px; padding-bottom: 4px; }
+  .bar { left: 10%; right: 10%; border-radius: 6px 6px 0 0; } .chart[data-n="30"] .bar { border-radius: 2px 2px 0 0; }
+  .todo { padding: 22px 20px 10px; border-radius: 24px; }
+  .todo .btn { margin: 14px 0 14px; } .todo .orders { margin-bottom: 12px; } .big { font-size: 21px; }
+  .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 8px; }
+  .cell .cup, .shelfbox .cell .cup { width: 92%; max-width: 130px; margin-bottom: 6px; }
+  .cell b { font-size: 13.5px; letter-spacing: -.01em; } .cell small { font-size: 13px; } .cell .tag { font-size: 12px; height: 22px; padding: 0 8px; }
+  .teas .shelf { gap: 24px 8px; }
+  .teas .headrow { align-items: stretch; margin-bottom: 20px; } .teas h1 { font-size: 30px; }
+
+  .tea { grid-template-columns: 116px minmax(0, 1fr); gap: 0 18px; } .tea > div:last-child { display: contents; }
+  .tea > div:last-child > * { grid-column: 1 / -1; }
+  .tea h1.t1 { font-size: 30px; grid-column: 2; }
+  .facts { grid-template-columns: 1fr 1fr; justify-content: stretch; order: 5; margin: 22px 0 0; }
+  .stock { height: 170px; margin-top: 18px; }
+  .opts label { padding: 12px 14px; } .opts span:last-child { flex-basis: 100%; }
+  .deep .act { position: fixed; z-index: 6; inset: auto 0 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--hair); }
+  .deep .act .btn { flex: 1; padding: 0 12px; height: 52px; } .deep .act .btn.main { flex: 2; }
+  .coming { flex-wrap: wrap; } .coming .btn { width: 100%; height: 48px; margin: 4px 0 0; }
+
+  .split { display: block; height: auto; min-height: 0; }
+  .split:not(.open) .order, .split.open .list { display: none; }
+  .list { overflow: visible; padding-top: 0; } .find { top: var(--top); }
+  .row > .i { display: block; } .row { padding: 10px 12px; }
+  .order { background: none; border-radius: 0; overflow: visible; } .paper { padding: 0; overflow: visible; }
+  .order .act { background: var(--bg); }
+  .ohead h1 { font-size: 30px; } .say { background: var(--plate); }
+  .item .cup { width: 54px; } .item { gap: 12px; } .item b, .item .qty { font-size: 16px; } .item .price { font-size: 14px; }
+  .inside { grid-template-columns: minmax(0, 1fr); gap: 20px; } .inside address { background: var(--plate); } .inside .sum { padding: 16px 4px 0; }
+  .done { padding: 24px 0; }
+  .toasts { bottom: calc(88px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 900px) { .order .back { display: none; } nav a .i { display: none; } }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; } }
+@media print {
+  :root { color-scheme: light; --tint: #fff; }
+  .top, nav, .list, .act, .menu, .toasts, .back, .box, .before, .gift .price, .gift .sum, .gift .say { display: none !important; }
+  .split { display: block; height: auto; } .order, .paper { overflow: visible; padding: 0; }
+  .paper::before { content: "Quillmoor Tea"; display: block; margin-bottom: 24px; font-weight: 600; } .item .qty { margin-left: auto; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="g-shade"><stop offset=".9" stop-opacity=".16"/><stop offset="1" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g-cast"><stop offset=".82" stop-opacity=".2"/><stop offset="1" stop-opacity="0"/></radialGradient>
+  <linearGradient id="g-plate" x1=".2" y1=".1" x2=".8" y2=".95"><stop offset=".3" style="stop-color:var(--china-a)"/><stop offset="1" style="stop-color:var(--china-b)"/></linearGradient>
+  <linearGradient id="g-well" x1=".2" y1=".1" x2=".8" y2=".95"><stop offset="0" style="stop-color:var(--china-b)"/><stop offset="1" style="stop-color:var(--china-a)"/></linearGradient>
+  <linearGradient id="g-in" x1=".2" y1=".1" x2=".75" y2=".95"><stop offset="0" style="stop-color:var(--china-c)"/><stop offset=".7" style="stop-color:var(--china-a)"/></linearGradient>
+  <radialGradient id="g-deep"><stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset=".72" stop-color="#000" stop-opacity=".03"/><stop offset=".93" stop-color="#fff" stop-opacity=".16"/><stop offset=".97" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+</defs></svg>
+<header class="top">
+  <a class="shop" href="#today"><span id="logo"></span>Quillmoor Tea</a>
+  <nav aria-label="Main"><span class="pill"></span>
+    <a href="#today" data-nav="today"></a><a href="#orders" data-nav="orders"></a><a href="#teas" data-nav="teas"></a></nav>
+  <div class="side"><span title="The shop, people and numbers are invented. A reload starts again.">Example shop</span><button class="icon" data-do="theme"></button></div>
+</header>
+<main id="main"></main>
+<div class="toasts" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const EASE_OUT = 'cubic-bezier(.23, 1, .32, 1)', REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches, WIDE = matchMedia('(min-width: 900px)');
+const ICONS = {
+  today: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  orders: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>',
+  teas: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  question: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  right: '<path d="m9 18 6-6-6-6"/>', left: '<path d="m15 18-6-6 6-6"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+  up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>', down: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  print: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  dots: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  cancel: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+};
+const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+/* ---- the shop: every number on every screen is worked out from TEAS and ORDERS ---- */
+const NOW = new Date(2027, 0, 14, 15, 40), DAY = 864e5;
+const at = (days, h = 0, m = 0) => new Date(2027, 0, 14 + days, h, m);
+const PACKS = { 30: ['30 g tin', 1], 50: ['50 g pouch', .55], 100: ['100 g tin', 1], 250: ['250 g bag', 2.25] };
+// w: how often it is picked. price: for 100 g (matcha 30 g). cost: per kg. lead: days a delivery takes. days: how long the stock lasts.
+const TEAS = [
+  { id: 'sencha', name: 'Morning Sencha', color: '#a9b03c', w: 27, price: 16, cost: 48, lead: 6, days: 4, from: 'Aokawa Garden' },
+  { id: 'harbour-grey', name: 'Harbour Grey', color: '#a4481a', w: 17, price: 11, cost: 31, lead: 5, days: 26, from: 'Dunmere Imports' },
+  { id: 'assam', name: 'Golden Assam', color: '#c4661a', w: 12, price: 10, cost: 27, lead: 9, days: 10, from: 'Tarajuli Estate' },
+  { id: 'rooibos', name: 'Vanilla Rooibos', color: '#b83a16', w: 11, price: 9, cost: 22, lead: 7, days: 38, from: 'Veldhoek Farm' },
+  { id: 'jasmine', name: 'Jasmine Pearls', color: '#dcbf55', w: 9, price: 19, cost: 68, lead: 8, days: 31, from: 'Lianhe Hills' },
+  { id: 'matcha', name: 'Stone Matcha', color: '#7b9f35', w: 6, price: 22, cost: 240, lead: 6, days: 44, from: 'Aokawa Garden', only: 30 },
+  { id: 'oolong', name: 'Amber Oolong', color: '#d18a26', w: 7, price: 17, cost: 58, lead: 8, days: 52, from: 'Lianhe Hills' },
+  { id: 'hibiscus', name: 'Hibiscus Rose', color: '#ad1640', w: 7, price: 8, cost: 18, lead: 7, days: 5, from: 'Veldhoek Farm', coming: { kg: 5.5, day: 2 } },
+  { id: 'peppermint', name: 'Wild Peppermint', color: '#94a448', w: 6, price: 7, cost: 15, lead: 4, days: 61, from: 'Dunmere Imports' },
+  { id: 'smoky-pine', name: 'Smoky Pine', color: '#6d2a14', w: 4, price: 13, cost: 39, lead: 5, days: 47, from: 'Dunmere Imports' },
+  { id: 'white-peony', name: 'White Peony', color: '#e3ca86', w: 4, price: 21, cost: 74, lead: 8, days: 35, from: 'Lianhe Hills' },
+  { id: 'blue-pea', name: 'Blue Pea Flower', color: '#36489c', w: 3, price: 15, cost: 44, lead: 7, days: 70, from: 'Veldhoek Farm' },
+];
+const teaOf = Object.fromEntries(TEAS.map((t) => [t.id, t]));
+const priceOf = (t, g) => Math.round(t.price * PACKS[g][1] * 2) / 2;
+
+let seed = 4062447;
+const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const any = (a) => a[Math.floor(rnd() * a.length)];
+const pickTea = () => { let r = rnd() * TEAS.reduce((s, t) => s + t.w, 0); return TEAS.find((t) => (r -= t.w) < 0) || TEAS[0]; };
+const FIRST = 'Ines Tomas Priya Ewan Maren Lucia Oskar Hana Felix Amara Jonas Noor Elsie Mateo Freya Kofi Greta Sami Odile Ravi Thea Bram Yuki Clara Idris Nell Pavel Rosa'.split(' ');
+const LAST = 'Valverde Lindqvist Achterberg Okonjo Farrow Marchetti Dunleavy Sørby Kessler Adeyemi Tamsin Novak Whitlow Haddad Brandvold Iyer Castellan Moreau Penhale Tanaka Oduya Rusk Vandeleur'.split(' ');
+const ROADS = 'Orchard Lane,Mill Road,Station Street,Lower Quay,Beech Avenue,Chapel Hill,Garden Row,Bridge Street'.split(',');
+const TOWNS = '20417 Harrowby,31062 Westerlund,48210 Port Almere,56133 Kingsferry,60928 Oldenvale,73514 Marrowdale'.split(',');
+const customer = (n) => ({ name: `${FIRST[n % 28]} ${LAST[(n * 7 + Math.floor(n / 28)) % 23]}`, road: `${ROADS[n % 8]} ${n % 61 + 2}`, town: TOWNS[n % 6] });
+const SEASON = [1.02, .98, .92, .82, .74, .66, .62, .7, .88, 1.02, 1.18, 1.42], WEEK = [1.2, 1.08, .95, .92, .96, .88, 1.05];
+
+const ORDERS = [];
+for (let d = -760, id = 1204; d <= 0; d++) {
+  const day = at(d), n = Math.round(8.4 * SEASON[day.getMonth()] * WEEK[day.getDay()] * (1 + d / 365 * .16) * (.75 + rnd() * .5));
+  const times = Array.from({ length: n }, () => 7 + rnd() * 16).sort((a, b) => a - b);
+  for (const h of times) {
+    const when = at(d, 0, Math.round(h * 60)), items = [];
+    for (let k = 1 + (rnd() < .5) + (rnd() < .22); k--;) {
+      const t = pickTea(); if (items.some((x) => x.tea === t.id)) continue;
+      const g = t.only || any([50, 100, 100, 100, 250]); items.push({ tea: t.id, g, qty: rnd() < .14 ? 2 : 1 });
+    }
+    const goods = items.reduce((s, x) => s + priceOf(teaOf[x.tea], x.g) * x.qty, 0), post = goods >= 40 ? 0 : 4;
+    const o = { id: id++, who: customer(Math.floor(rnd() ** 1.7 * 520)), when, items, goods, post, total: goods + post, back: 0, ticked: new Set(),
+      state: when >= at(-1, 16) ? 'pack' : when >= at(-2) ? 'way' : 'done', sent: h < 16 ? when : at(d + 1, 16) };
+    if (when <= NOW) ORDERS.push(o);
+  }
+}
+const inState = (s) => ORDERS.filter((o) => o.state === s);
+const paid = (o) => o.total - o.back;
+{ const p = inState('pack'); p[1].note = 'It is a birthday present. Please leave the prices out.'; p[1].gift = true; p[4].note = 'Please ring at number 12 if I am out.';
+  const o = ORDERS.findLast((x) => x.when < at(-5) && x.items.length === 2 && x.items[0].g === 100 && x.items[0].qty === 1);
+  o.ask = { short: 'Tin arrived dented', text: `The ${teaOf[o.items[0].tea].name} tin arrived dented and the lid no longer closes. Can you help?` }; }
+
+const within = (from, to) => ORDERS.filter((o) => o.when >= from && o.when < to);
+const gramsSold = (id, from, to) => within(from, to).reduce((s, o) => s + o.items.reduce((a, x) => a + (x.tea === id ? x.g * x.qty : 0), 0), 0);
+for (const t of TEAS) { t.rate = gramsSold(t.id, new Date(NOW - 28 * DAY), NOW) / 28; t.stock = Math.round(t.rate * (t.days + .4) / 10) * 10; }
+const daysLeft = (t) => Math.floor(t.stock / t.rate);
+const isLow = (t) => !t.coming && daysLeft(t) <= t.lead + 3;
+const level = (t) => Math.min(1, t.stock / t.rate / 45);
+const lowTeas = () => TEAS.filter(isLow).sort((a, b) => daysLeft(a) - daysLeft(b));
+const asks = () => ORDERS.filter((o) => o.ask && !o.ask.done);
+
+const eur = (n) => '€' + n.toLocaleString('en-IE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }), eur0 = (n) => eur(Math.round(n));
+const kg = (g) => g < 1000 ? `${g} g` : `${+(g / 1000).toFixed(1)} kg`;
+const plural = (n, w) => `${n.toLocaleString('en-IE')} ${w}${n === 1 ? '' : 's'}`;
+const date = (d, o) => d.toLocaleDateString('en-GB', o);
+const dm = (d) => date(d, { day: 'numeric', month: 'long' }), wdm = (d) => date(d, { weekday: 'long', day: 'numeric', month: 'long' });
+const whenText = (d) => { const hm = date(d, { hour: '2-digit', minute: '2-digit' }).slice(-5); return d >= at(0) ? `Today ${hm}` : d >= at(-1) ? `Yesterday ${hm}` : dm(d); };
+
+/* ---- sales for a period, against the same stretch of time before it ---- */
+const PERIODS = [['7', '7 days'], ['30', '30 days'], ['12', '12 months']], spanOf = (p) => PERIODS.find(([k]) => k === p)[1];
+function sales(p) {
+  const cols = Array.from({ length: +p }, (_, i) => {
+    const k = i - p + 1, m = p === '12';
+    const from = m ? new Date(2027, k, 1) : at(k), end = m ? new Date(2027, k + 1, 1) : at(k + 1), to = end < NOW ? end : NOW;
+    const past = (d) => { const x = new Date(d); m ? x.setFullYear(x.getFullYear() - 1) : x.setDate(x.getDate() - p); return x; };
+    const now = within(from, to), sum = (a) => a.reduce((s, o) => s + paid(o), 0), teas = {};
+    for (const o of now) if (paid(o)) for (const x of o.items) teas[x.tea] = (teas[x.tea] || 0) + priceOf(teaOf[x.tea], x.g) * x.qty;
+    return { eur: sum(now), n: now.filter(paid).length, was: sum(within(past(from), past(to))), teas,
+      name: m ? date(from, { month: 'long' }) : k ? date(from, { weekday: 'short', day: 'numeric', month: 'short' }) : 'Today',
+      label: m ? date(from, { month: 'short' }) : !k ? 'Today' : p === '7' ? date(from, { weekday: 'short' }) : k % 7 ? '' : date(from, { day: 'numeric', month: 'short' }), last: !k };
+  });
+  const add = (f) => cols.reduce((s, c) => s + f(c), 0), teas = {};
+  for (const t of TEAS) teas[t.id] = add((c) => c.teas[t.id] || 0);
+  return { cols, total: add((c) => c.eur), was: add((c) => c.was), n: add((c) => c.n), teas };
+}
+
+/* ---- pictures ---- */
+// How full a cup is shows how much of the tea is left. A small cup is only the tea's mark and is always full.
+const scaleFor = (l) => (.3 + .66 * l ** .6).toFixed(3);
+const bowl = (color, l) => `<circle cx="50" cy="50" r="31.8" fill="url(#g-in)"/><g class="liq" style="transform:scale(${scaleFor(l)})"><circle cx="50" cy="50" r="30.6" fill="${color}"/><circle cx="50" cy="50" r="30.6" fill="url(#g-deep)"/><path d="M24.6 44.4a26 26 0 0 1 12.2-16.8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/></g>`;
+const cup = (t, l = 1) => `<svg class="cup" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="51.4" r="48.6" fill="url(#g-shade)"/><circle cx="50" cy="50" r="46.5" fill="url(#g-plate)"/><circle cx="50" cy="50" r="46" fill="none" stroke="var(--china-c)" stroke-width=".5" opacity=".7"/><circle cx="50" cy="50" r="39" fill="url(#g-well)"/><circle cx="52" cy="53.5" r="38" fill="url(#g-cast)"/><g transform="rotate(38 50 50)"><rect x="78" y="46.6" width="18.5" height="6.8" rx="3.4" fill="var(--china-a)" stroke="var(--china-c)" stroke-width=".6"/><path d="M85 48.7h8" stroke="var(--china-b)" stroke-width="1.1" stroke-linecap="round"/></g><circle cx="50" cy="50" r="34.2" fill="var(--china-a)"/><circle cx="50" cy="50" r="34.2" fill="none" stroke="var(--china-c)" stroke-width=".4"/>${bowl(t.color, l)}</svg>`;
+const mark = (color, l = 1) => `<svg class="cup" viewBox="14 14 72 72" aria-hidden="true"><circle cx="50" cy="50" r="35.6" fill="var(--china-c)"/><circle cx="50" cy="50" r="34.6" fill="var(--china-a)"/>${bowl(color, l)}</svg>`;
+const marks = (items) => `<span class="cups">${items.slice(0, 3).map((x) => mark(teaOf[x.tea].color)).join('')}</span>`;
+
+/* ---- screens ---- */
+let period = '7', sort = 'out', find = '', shown = { way: 4, done: 4 }, weeks = 8, route = [];
+const main = $('#main');
+
+const teaRow = (t, fact = `${plural(daysLeft(t), 'day')} left`) => `<a href="#tea/${t.id}" data-k="t${t.id}" data-tea="${t.id}"><span class="pic">${mark(t.color, level(t))}</span><span><b>${t.name}</b><small>${fact}</small></span>${icon('right')}</a>`;
+const todoRows = () => [
+  ...asks().map((o) => `<a href="#orders/${o.id}" data-k="q${o.id}"><span class="pic q">${icon('question')}</span><span><b>${o.who.name}</b><small>${o.ask.short}</small></span>${icon('right')}</a>`),
+  ...lowTeas().map((t) => teaRow(t))];
+
+const cell = (t, fact) => `<a class="cell" href="#tea/${t.id}" data-k="${t.id}" data-tea="${t.id}" title="${kg(t.stock)} left, ${plural(daysLeft(t), 'day')}"><span class="pot">${cup(t, level(t))}${
+  t.coming ? `<span class="tag way">${icon('truck')}On its way</span>` : isLow(t) ? `<span class="tag">${fact.includes('left') ? 'Order now' : plural(daysLeft(t), 'day') + ' left'}</span>` : ''}</span><b>${t.name}</b><small class="num">${fact}</small></a>`;
+
+const VIEWS = {
+  today: () => `<div class="home"><section class="sales"><div class="headrow"><h1 tabindex="-1"><b class="num" id="total"></b> <span id="span"></span></h1>${seg('period', period, PERIODS, 'Period')}</div>
+    <div class="under"><p id="delta"></p><p class="read num" id="read" aria-live="polite"></p></div><div class="chart" id="chart" tabindex="0" role="group"></div></section>
+    <section class="todo" id="todo"></section><section class="shelfbox"><h2>Best sellers</h2><div class="shelf" id="shelf"></div></section></div>`,
+  teas: () => `<div class="teas"><div class="headrow"><h1 tabindex="-1" id="lowline"></h1>${seg('sort', sort, [['out', 'Runs out first'], ['best', 'Sells best']], 'Order')}</div><div class="shelf" id="shelf"></div></div>`,
+  orders: () => `<h1 class="sr">Orders</h1><div class="split"><div class="list"><div class="find">${icon('search')}<input type="search" id="find" placeholder="Name, number or tea" aria-label="Find an order" value=""></div><div id="rows"></div></div><section class="order" id="order"></section></div>`,
+  tea: () => `<a class="back" href="#teas">${icon('left')}Teas</a><div class="tea" id="tea"></div>`,
+};
+const seg = (name, val, opts, label) => `<fieldset class="seg"><legend class="sr">${label}</legend>${opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}" ${v === val ? 'checked' : ''}>${l}</label>`).join('')}</fieldset>`;
+
+let S;
+function paintToday(from) {
+  S = sales(period);
+  const up = Math.round((S.total / S.was - 1) * 100), max = Math.max(...S.cols.flatMap((c) => [c.eur, c.was])), best = Math.max(...S.cols.map((c) => c.eur));
+  tween(from ?? S.total, S.total, (v) => $('#total').textContent = eur0(v));
+  $('#span').textContent = `sold in ${spanOf(period)}`;
+  $('#delta').innerHTML = `<span class="${up < 0 ? 'down' : 'up'}">${icon(up < 0 ? 'down' : 'up')} ${Math.abs(up)}%</span> ${up < 0 ? 'less' : 'more'} than in the ${spanOf(period)} before <i class="tick"></i>`;
+  const c = $('#chart'), h = (v) => (v / max * 88).toFixed(2) + '%';
+  c.dataset.n = period; c.className = 'chart';
+  c.setAttribute('aria-label', `Sales in ${spanOf(period)}. Use the left and right arrow keys to read each bar.`);
+  c.innerHTML = S.cols.map((x, i) => `<div class="col" data-i="${i}"><div class="plot"><div class="bar" style="height:${h(x.eur)}"><i class="share"></i></div>${x.was ? `<i class="tick" style="bottom:${h(x.was)}"></i>` : ''}<span class="val num${x.eur === best ? ' best' : ''}" style="--h:${h(Math.max(x.eur, x.was))}">${eur0(x.eur)}</span></div><span class="day${x.last ? ' now' : ''}">${x.label}</span></div>`).join('');
+  if (from != null && !REDUCED) $$('.plot', c).forEach((e) => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT }));
+  readBar(-1);
+  const n = inState('pack').length, rows = todoRows(), pack = inState('pack'), due = TEAS.filter((t) => t.coming).sort((a, b) => a.coming.day - b.coming.day);
+  $('#todo').innerHTML = (n
+    ? `<div class="orders">${marks(pack.flatMap((o) => o.items).filter((x, i, a) => a.findIndex((y) => y.tea === x.tea) === i))}</div><h2 class="big">${plural(n, 'order')} to pack</h2><p class="soft">The post leaves at 17:00</p><a class="btn main" href="#orders/${pack[0].id}">Start packing ${icon('arrow')}</a>`
+    : `<span class="fin">${icon('check')}</span><h2 class="big" style="margin:18px 0 16px">${rows.length ? 'All packed' : 'All done for today'}</h2>`) + `<div class="next">${rows.join('')}</div>${!n && due.length ? `<h2 class="also">Arriving</h2><div class="next">${due.map((t) => teaRow(t, wdm(at(t.coming.day)))).join('')}</div>` : ''}`;
+  $('#shelf').innerHTML = [...TEAS].sort((a, b) => S.teas[b.id] - S.teas[a.id]).slice(0, 6).map((t) => cell(t, eur0(S.teas[t.id]))).join('');
+}
+function readBar(i) {
+  const c = $('#chart'), x = S.cols[i]; if (!c) return;
+  c.classList.toggle('has', !!x); $$('.col', c).forEach((e, k) => e.classList.toggle('on', k === i)); c.dataset.at = i;
+  $('#read').innerHTML = x ? `<b>${x.name}</b><span>${eur0(x.eur)}</span><span>${plural(x.n, 'order')}</span><span><i class="tick"></i>${eur0(x.was)}</span>` : `<span>${plural(S.n, 'order')}</span><span>${eur0(S.total / S.n)} an order</span>`;
+}
+function pourTea(id) {
+  const c = $('#chart'); if (!c) return;
+  c.classList.toggle('pour', !!id); if (!id) return;
+  $$('.share', c).forEach((e, i) => { e.style.background = teaOf[id].color; e.style.height = (S.cols[i].eur ? (S.cols[i].teas[id] || 0) / S.cols[i].eur * 100 : 0) + '%'; });
+}
+
+function paintTeas() {
+  const n = lowTeas().length, s = sales('30').teas;
+  $('#lowline').textContent = n ? `${plural(n, 'tea')} to order` : 'Every tea is in stock';
+  $('#shelf').innerHTML = [...TEAS].sort((a, b) => sort === 'out' ? a.stock / a.rate - b.stock / b.rate : s[b.id] - s[a.id])
+    .map((t) => cell(t, sort === 'out' ? `${plural(daysLeft(t), 'day')} left` : `${eur0(s[t.id])} in 30 days`)).join('');
+}
+
+const kgFor = (t, w) => Math.max(.5, Math.ceil(t.rate * 7 * w / 500) / 2);
+const emptyDay = (t, kilo, day) => day + (Math.max(0, t.stock - t.rate * day) + kilo * 1000) / t.rate;
+function paintTea(id) {
+  const t = teaOf[id], c = t.coming, s = sales('30').teas[id], opt = (w) => `<label><input type="radio" name="weeks" value="${w}" ${w === weeks ? 'checked' : ''}><b>${w} weeks</b><span class="num">${kgFor(t, w)} kg</span><span class="num">${eur0(kgFor(t, w) * t.cost)}</span></label>`;
+  const low = lowTeas()[0];
+  $('#tea').innerHTML = `<div class="bigcup">${cup(t, level(t))}</div><div><h1 class="t1" tabindex="-1"><span>${t.name}</span>${plural(daysLeft(t), 'day')} left</h1>
+    <dl class="facts num"><div><dt>In stock</dt><dd>${kg(t.stock)}</dd></div><div><dt>Sold in 30 days</dt><dd>${eur0(s)}</dd></div><div><dt>Price for ${t.only || 100} g</dt><dd>${eur(t.price)}</dd></div><div><dt>Delivery takes</dt><dd>${plural(t.lead, 'day')}</dd></div></dl>
+    <svg class="stock" id="stock" role="img"></svg>${c
+      ? `<div class="coming"><span class="fin">${icon('truck')}</span><span><b>${c.kg} kg on the way</b><small>${wdm(at(c.day))}</small></span><button class="btn" data-do="arrived">It arrived</button></div>${low ? `<h2 class="also">Order next</h2><div class="next">${teaRow(low)}</div>` : ''}`
+      : `<form><fieldset class="opts"><legend>Order enough for</legend>${[4, 8, 12].map(opt).join('')}</fieldset><div class="act"><button class="btn main" data-do="order" id="orderbtn"></button></div></form>`}</div>`;
+  paintStock(t, c ? c.kg : kgFor(t, weeks));
+}
+function paintStock(t, kilo) {
+  const el = $('#stock'); if (!el) return;
+  const W = el.clientWidth, H = el.clientHeight, top = 26, base = H - 26, day = t.coming ? t.coming.day : t.lead, most = t.coming ? t.coming.kg : kgFor(t, 12);
+  const end = emptyDay(t, most, day) + 3, hist = Array.from({ length: 15 }, (_, i) => { const d = -28 + i * 2; return [d, t.stock + gramsSold(t.id, new Date(+NOW + d * DAY), NOW)]; });
+  const atDay = Math.max(0, t.stock - t.rate * day), high = Math.max(hist[0][1], atDay + most * 1000);
+  const x = (d) => (d + 28) / (28 + end) * W, y = (g) => base - g / high * (base - top), P = (a) => a.map(([d, g]) => `${x(d).toFixed(1)},${y(g).toFixed(1)}`).join(' L');
+  const gone = emptyDay(t, kilo, day), dry = t.stock / t.rate, next = [[0, t.stock], ...(dry < day ? [[dry, 0]] : []), [day, atDay], [day, atDay + kilo * 1000], [gone, 0]];
+  const side = x(day) < W * .55 ? 'start' : 'end', far = x(gone) > x(0) + 150;
+  el.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  el.setAttribute('aria-label', `Stock over time. A delivery on ${dm(at(day))} lasts until ${dm(at(gone))}.`);
+  el.innerHTML = `<path d="M${P(hist)} L${x(0)},${base} L0,${base}Z" fill="${t.color}"/><path d="M${P(next)} L${x(0)},${base}Z" fill="${t.color}" opacity=".32"/>
+    <path d="M${P(hist)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M${P(next)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/>
+    <path d="M0 ${base}H${W}" stroke="var(--hair)"/><circle cx="${x(0)}" cy="${y(t.stock)}" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>
+    <text class="strong" x="${x(0)}" y="${H - 6}" text-anchor="middle">Today</text>
+    <text x="${x(day) + (side === 'start' ? 2 : -2)}" y="${Math.max(14, y(atDay + kilo * 1000) - 10)}" text-anchor="${side}">Delivery ${dm(at(day))}</text>
+    ${far ? `<text x="${Math.min(W, x(gone) + 40)}" y="${H - 6}" text-anchor="end">Lasts until ${dm(at(gone))}</text>` : ''}`;
+  const b = $('#orderbtn'); if (b) b.textContent = `Order ${kgFor(t, weeks)} kg for ${eur0(kgFor(t, weeks) * t.cost)}`;
+}
+
+const row = (o, cur) => `<a class="row" href="#orders/${o.id}" data-k="${o.id}" ${o.id === cur ? 'aria-current="true"' : ''}>${marks(o.items)}<span><b>${o.who.name}</b><small>${o.state === 'way' ? `Sent ${whenText(o.sent).split(' ').length > 2 || o.sent < at(-1) ? dm(o.sent) : whenText(o.sent).split(' ')[0].toLowerCase()}` : whenText(o.when)}</small></span>${o.off ? `<span class="tag">${o.off}</span>` : `<span class="num soft">${o.free ? '—' : eur(o.total)}</span>`}${icon('right')}</a>`;
+function paintRows(cur) {
+  const words = find.trim().toLowerCase();
+  const group = (name, list, key) => !list.length ? '' : `<h2>${name} <span class="num">${key === 'done' ? '' : list.length}</span></h2>${list.slice(0, shown[key] || 99).map((o) => row(o, cur)).join('')}${list.length > (shown[key] || 99) ? `<button class="more" data-do="more" data-key="${key}">Show more</button>` : ''}`;
+  const newest = (a) => [...a].sort((x, y) => (y.sent - x.sent) || (y.id - x.id)), ask = asks();
+  if (words) {
+    const hit = ORDERS.filter((o) => o.who.name.toLowerCase().includes(words) || String(o.id).startsWith(words) || o.items.some((x) => teaOf[x.tea].name.toLowerCase().includes(words))).reverse();
+    $('#rows').innerHTML = hit.length ? `<h2>${plural(hit.length, 'order')}</h2>` + hit.slice(0, 40).map((o) => row(o, cur)).join('') : '<p class="none"></p>';
+    if (!hit.length) $('.none').textContent = `No order for “${find.trim()}”`;
+  } else $('#rows').innerHTML = group('To pack', inState('pack')) + group('Waiting for your answer', ask) + group('On the way', newest(inState('way')), 'way') + group('Done', newest(inState('done').filter((o) => !ask.includes(o))), 'done');
+}
+function paintOrder(id) {
+  const o = ORDERS.find((x) => x.id === id), el = $('#order');
+  if (!o) { const rows = todoRows(); return el.innerHTML = `<div class="done"><span class="fin">${icon('check')}</span><h1 tabindex="-1">${rows.length ? 'All packed' : 'All done for today'}</h1><div class="next">${rows.join('') || `<a href="#today"><b>See today’s sales</b>${icon('right')}</a>`}</div></div>`; }
+  const pack = o.state === 'pack', ask = o.ask, open = ask && !ask.done, before = ORDERS.filter((x) => x.who.name + x.who.road === o.who.name + o.who.road && x.id < o.id && !x.free).reverse();
+  const line = (x, i) => { const t = teaOf[x.tea], body = `${pack ? `<span class="box">${icon('check')}</span>` : ''}${cup(t)}<span><b>${t.name}</b><span class="soft">${PACKS[x.g][0]}</span></span><span class="price num">${o.free ? '' : eur(priceOf(t, x.g) * x.qty)}</span><span class="qty num">${x.qty > 1 ? '× ' + x.qty : ''}</span>`;
+    return pack ? `<button class="item" data-do="tick" data-i="${i}" aria-pressed="${o.ticked.has(i)}">${body}</button>` : `<div class="item">${body}</div>`; };
+  el.innerHTML = `<div class="paper${o.gift ? ' gift' : ''}"><a class="back" href="#orders">${icon('left')}Orders</a><div class="ohead"><div><h1 tabindex="-1">${o.who.name}</h1><p class="num"><span>Order ${o.id}</span><span>${whenText(o.when)}</span>${o.off ? `<span class="tag">${o.off}</span>` : !before.length ? '<span class="tag">First order</span>' : ''}</p></div>
+      <details class="menu"><summary class="icon" aria-label="More" title="More">${icon('dots')}</summary><div><a class="mi" href="mailto:${o.who.name.toLowerCase().normalize('NFD').replace(/ø/g, 'o').replace(/[^a-z ]/g, '').replace(' ', '.')}@post.example?subject=Your%20order%20${o.id}">${icon('mail')}Write an e-mail</a><button class="mi" data-do="copy">${icon('copy')}Copy address</button>${o.off || o.free ? '' : pack ? `<button class="mi bad" data-do="cancel">${icon('cancel')}Cancel order</button>` : open ? '' : `<button class="mi bad" data-do="refund">${icon('undo')}Refund ${eur(o.total)}</button>`}</div></details></div>
+    ${ask ? `<div class="say">${icon('question')}<div><p>${ask.text}</p>${ask.done ? `<p>${ask.done}</p>` : ''}</div></div>` : ''}${o.note ? `<div class="say">${icon('gift')}<p>${o.note}</p></div>` : ''}${o.re ? `<div class="say">${icon('undo')}<p>Replaces the dented tin from order ${o.re}. Nothing to pay.</p></div>` : ''}
+    <div class="inside"><div class="items">${o.items.map(line).join('')}</div><div><address>${o.who.name}<br>${o.who.road}<br>${o.who.town}</address>${o.free ? '' : `<dl class="sum num"><dt class="soft">Tea</dt><dd>${eur(o.goods)}</dd><dt class="soft">Postage</dt><dd>${o.post ? eur(o.post) : '—'}</dd>${o.back ? `<dt class="soft">Paid back</dt><dd>−${eur(o.back)}</dd>` : ''}<dt class="t">Total</dt><dd class="t">${eur(paid(o))}</dd></dl>`}</div></div>${before.length ? `
+      <section class="before"><h2>Earlier orders <span class="num faint">${before.length}</span></h2>${before.slice(0, 3).map((x) => `<a class="row" href="#orders/${x.id}">${marks(x.items)}<span><b>${date(x.when, { day: 'numeric', month: 'long', year: 'numeric' })}</b></span><span class="num soft">${eur(x.total)}</span>${icon('right')}</a>`).join('')}</section>` : ''}</div>
+    ${pack ? `<div class="act"><button class="btn" data-do="print">${icon('print')}Print slip</button><button class="btn main" data-do="send">Mark as sent ${icon('arrow')}</button></div>`
+      : open ? `<div class="act"><button class="btn" data-do="payback">Refund ${eur(priceOf(teaOf[o.items[0].tea], o.items[0].g))}</button><button class="btn main" data-do="resend">Send a new one</button></div>` : ''}`;
+}
+
+/* ---- moving between screens ---- */
+const parse = () => { const [v, id] = location.hash.slice(1).split('/'); return v === 'tea' && teaOf[id] ? [v, id] : v === 'orders' ? [v, id ? +id || 'packed' : null] : v === 'teas' ? [v] : ['today']; };
+const curOrder = () => route[1] ?? (WIDE.matches ? (inState('pack')[0]?.id ?? 'packed') : null);
+function flip(root, render) {
+  const was = new Map($$('[data-k]', root).map((e) => [e.dataset.k, e.getBoundingClientRect()]));
+  render();
+  const rows = $$('[data-k]', root); if (REDUCED || !was.size || rows.length > 40) return;
+  for (const e of rows) {
+    const a = was.get(e.dataset.k), b = e.getBoundingClientRect();
+    if (!a) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT });
+    else if (Math.abs(a.top - b.top) + Math.abs(a.left - b.left) > 1) e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 280, easing: EASE_OUT });
+  }
+}
+function tween(a, b, draw, ms = 320) {
+  if (a === b || REDUCED) return draw(b);
+  const t0 = performance.now(), step = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / ms)); draw(a + (b - a) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function chrome() {
+  const [v] = route, packs = inState('pack').length + asks().length, low = lowTeas().length, cur = v === 'tea' ? 'teas' : v;
+  $$('nav a').forEach((a) => { const k = a.dataset.nav, n = k === 'orders' ? packs : k === 'teas' ? low : 0;
+    if (!a.innerHTML) a.innerHTML = `${icon(k)}<span>${{ today: 'Today', orders: 'Orders', teas: 'Teas' }[k]}</span><span class="count num"></span>`;
+    $('.count', a).textContent = n || ''; a.toggleAttribute('aria-current', k === cur); if (k === cur) a.setAttribute('aria-current', 'page'); });
+  const on = $('nav a[aria-current]'), pill = $('.pill'); pill.style.width = on.offsetWidth + 'px'; pill.style.transform = `translateX(${on.offsetLeft}px)`;
+  document.title = `${packs + low ? `(${packs + low}) ` : ''}Quillmoor Tea`;
+  document.body.classList.toggle('deep', v === 'tea' || v === 'orders' && route[1] > 0);
+  document.documentElement.style.setProperty('--tint', v === 'tea' ? teaOf[route[1]].color : '');
+}
+function paint(fresh) {
+  const [v, id] = route;
+  if (fresh) { main.innerHTML = VIEWS[v](); if (v === 'orders') $('#find').value = find; }
+  chrome();
+  if (v === 'today') fresh ? paintToday() : flip($('#shelf'), () => paintToday(S.total));
+  if (v === 'teas') flip($('#shelf'), paintTeas);
+  if (v === 'tea') paintTea(id);
+  if (v === 'orders') { const o = curOrder(); $('.split').classList.toggle('open', id != null); flip($('#rows'), () => paintRows(o)); paintOrder(o); }
+}
+const kept = {};
+function go() {
+  const was = route; route = parse();
+  const [v, id] = route, fresh = was[0] !== v, tea = v === 'tea' ? id : was[0] === 'tea' ? was[1] : null;
+  if (was.length) kept[was.join('/')] = scrollY;
+  const show = () => {
+    if (v === 'tea' && was[1] !== id) weeks = 8;
+    paint(fresh);
+    const back = !WIDE.matches && was[0] === 'orders' && v === 'orders' && !id || v === 'teas' && was[0] === 'tea';
+    if (fresh || !WIDE.matches) scrollTo(0, back ? kept[v] || kept[v + '/'] || 0 : 0);
+    if (was.length) ($('#order h1') || $('main h1'))?.focus({ preventScroll: true });
+  };
+  const pic = () => v === 'tea' ? $('.bigcup .cup') : $(`#shelf [data-tea="${tea}"] .cup`);
+  const from = tea && (was[0] === 'tea' ? $('.bigcup .cup') : lastCup?.isConnected ? lastCup : null);
+  main.classList.remove('in');
+  if (from && fresh && document.startViewTransition && !REDUCED) {
+    from.style.viewTransitionName = 'drill';
+    const vt = document.startViewTransition(() => { show(); const p = pic(); if (p) p.style.viewTransitionName = 'drill'; });
+    vt.ready.catch(() => {}); vt.finished.finally(() => { const p = pic(); if (p) p.style.viewTransitionName = ''; });
+  } else { show(); if (fresh) { void main.offsetWidth; main.classList.add('in'); } }
+  lastCup = null;
+}
+let lastCup = null;
+const jump = (h) => location.hash === h ? paint() : location.replace(h);
+
+function toast(text, undo) {
+  const box = $('.toasts'), el = document.createElement('div'); el.className = 'toast'; el.innerHTML = '<span></span>'; el.firstChild.textContent = text;
+  const bye = () => { el.classList.add('bye'); setTimeout(() => el.remove(), 150); }; let left = setTimeout(bye, 5000);
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = () => { clearTimeout(left); bye(); undo(); }; el.append(b); } else el.style.paddingRight = '20px';
+  el.onpointerenter = () => clearTimeout(left); el.onpointerleave = () => left = setTimeout(bye, 2000);
+  box.replaceChildren(el);
+}
+
+/* ---- what the owner can do ---- */
+const change = (o, now) => { const was = Object.fromEntries(Object.keys(now).map((k) => [k, o[k]])); Object.assign(o, now); return () => Object.assign(o, was); };
+const DO = {
+  theme() { const dark = isDark(); document.documentElement.dataset.theme = dark ? 'light' : 'dark'; paintTheme(); },
+  more(b) { shown[b.dataset.key] += 20; paintRows(curOrder()); },
+  tick(b, o) { const i = +b.dataset.i; o.ticked.has(i) ? o.ticked.delete(i) : o.ticked.add(i); b.setAttribute('aria-pressed', o.ticked.has(i)); },
+  print() { print(); },
+  async copy(b, o) {
+    try { await navigator.clipboard.writeText(`${o.who.name}\n${o.who.road}\n${o.who.town}`); } catch { return toast('The browser did not allow copying'); }
+    b.innerHTML = icon('check') + 'Copied'; setTimeout(() => b.innerHTML = icon('copy') + 'Copy address', 1500);
+  },
+  send(b, o) {
+    const list = inState('pack'), i = list.indexOf(o), next = list[i + 1] || list[i - 1], back = change(o, { state: 'way', sent: NOW });
+    jump('#orders/' + (next ? next.id : 'packed')); toast(`${o.who.name}: sent`, () => { back(); jump('#orders/' + o.id); });
+  },
+  cancel(b, o) { const back = change(o, { state: 'done', off: 'Cancelled', back: o.total, sent: NOW }); paint(); toast(`Order ${o.id} cancelled`, () => { back(); jump('#orders/' + o.id); }); },
+  refund(b, o) { const back = change(o, { off: 'Refunded', back: o.total }); paint(); toast(`${eur(o.total)} paid back`, () => { back(); jump('#orders/' + o.id); }); },
+  payback(b, o) {
+    const sum = priceOf(teaOf[o.items[0].tea], o.items[0].g), back = change(o, { back: sum, ask: { ...o.ask, done: `${eur(sum)} paid back` } });
+    paint(); toast(`${eur(sum)} paid back`, () => { back(); jump('#orders/' + o.id); });
+  },
+  resend(b, o) {
+    const id = Math.max(...ORDERS.map((x) => x.id)) + 1, back = change(o, { ask: { ...o.ask, done: `A new one goes out with <a href="#orders/${id}">order ${id}</a>` } });
+    ORDERS.push({ id, who: o.who, when: NOW, items: [{ ...o.items[0] }], goods: 0, post: 0, total: 0, back: 0, free: true, re: o.id, ticked: new Set(), state: 'pack', sent: NOW });
+    paint(); toast('Added to the orders to pack', () => { back(); ORDERS.splice(ORDERS.findIndex((x) => x.id === id), 1); jump('#orders/' + o.id); });
+  },
+  order() { const t = teaOf[route[1]], kilo = kgFor(t, weeks), back = change(t, { coming: { kg: kilo, day: t.lead } }); paint(); toast(`${kilo} kg ordered from ${t.from}`, () => { back(); jump('#tea/' + t.id); }); },
+  arrived() {
+    const t = teaOf[route[1]], from = scaleFor(level(t)), back = change(t, { stock: t.stock + t.coming.kg * 1000, coming: null }); paint();
+    if (!REDUCED) $('.bigcup .liq').animate([{ transform: `scale(${from})` }, { transform: `scale(${scaleFor(level(t))})` }], { duration: 320, easing: EASE_OUT });
+    toast(`${t.name} is back in stock`, () => { back(); jump('#tea/' + t.id); });
+  },
+};
+
+const isDark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+function paintTheme() { const b = $('[data-do=theme]'), d = isDark(); b.innerHTML = icon(d ? 'sun' : 'moon'); b.title = d ? 'Light' : 'Dark'; b.setAttribute('aria-label', d ? 'Switch to light' : 'Switch to dark'); }
+
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-tea]'); lastCup = a ? $('.cup', a) : null;
+  const b = e.target.closest('[data-do]'); if (!b) return; e.preventDefault();
+  const o = route[0] === 'orders' ? ORDERS.find((x) => x.id === curOrder()) : null;
+  if (b.classList.contains('mi') && b.dataset.do !== 'copy') b.closest('details').open = false;
+  DO[b.dataset.do](b, o);
+});
+document.addEventListener('change', (e) => {
+  const { name, value } = e.target;
+  if (name === 'period') { const old = S.total; period = value; flip($('#shelf'), () => paintToday(old)); }
+  if (name === 'sort') { sort = value; flip($('#shelf'), paintTeas); }
+  if (name === 'weeks') { const t = teaOf[route[1]], old = kgFor(t, weeks); weeks = +value; tween(old, kgFor(t, weeks), (k) => paintStock(t, k), 200); }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'find') { find = e.target.value; paintRows(curOrder()); } });
+document.addEventListener('pointerover', (e) => {
+  const col = e.target.closest('.col'); if (col) readBar(+col.dataset.i); else if ($('#chart.has')) readBar(-1);
+  if (e.pointerType === 'mouse' && $('#chart')) pourTea(e.target.closest('.cell')?.dataset.tea);
+});
+document.addEventListener('focusout', (e) => { if (e.target.id === 'chart' && S) readBar(-1); });
+document.addEventListener('pointerdown', (e) => $$('details.menu[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $$('details.menu[open]').forEach((d) => { d.open = false; $('summary', d).focus(); });
+  if (e.target.id === 'chart' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); const i = +e.target.dataset.at, n = S.cols.length; readBar(i < 0 ? n - 1 : Math.min(n - 1, Math.max(0, i + (e.key === 'ArrowLeft' ? -1 : 1)))); }
+});
+addEventListener('scroll', () => $('.top').classList.toggle('stuck', scrollY > 4), { passive: true });
+addEventListener('resize', () => { chrome(); if (route[0] === 'tea') { const t = teaOf[route[1]]; paintStock(t, t.coming ? t.coming.kg : kgFor(t, weeks)); } });
+WIDE.addEventListener('change', () => paint());
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintTheme);
+addEventListener('hashchange', go);
+$('#logo').innerHTML = mark('#577f6b'); paintTheme(); go();
+</script>
+</body>
+</html>
