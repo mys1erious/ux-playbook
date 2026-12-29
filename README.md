@@ -1,7 +1,7 @@
 <p align="center"><img src="media/icon.svg" width="112" height="112" alt=""></p>
 <h1 align="center">ux-playbook</h1>
 <p align="center">Your coding agent builds screens that are calm, clear and fast.</p>
-<p align="center"><a href="https://mys1erious.github.io/ux-playbook/#apps"><picture><source media="(prefers-color-scheme: dark)" srcset="media/btn-apps-dark.png"><img src="media/btn-apps.png" alt="10 apps to click through" height="54"></picture></a>&nbsp; <a href="https://mys1erious.github.io/ux-playbook/#compare"><picture><source media="(prefers-color-scheme: dark)" srcset="media/btn-compare-dark.png"><img src="media/btn-compare.png" alt="The same request without and with it" height="54"></picture></a></p>
+<p align="center"><a href="https://mys1erious.github.io/ux-playbook/#apps"><picture><source media="(prefers-color-scheme: dark)" srcset="media/btn-live-dark.png"><img src="media/btn-live.png" alt="Try it live" height="54"></picture></a></p>
 
 [<picture><source media="(prefers-reduced-motion: reduce)" srcset="media/poster.jpg"><img src="media/ux-playbook.webp" alt="A booking page before and after, 34 boxes become 2. Then a family bank, a workflow builder, company cards and more made with it, in use, in dark and on a phone."></picture>](https://mys1erious.github.io/ux-playbook/)
 
@@ -48,7 +48,7 @@ Click a picture for its rules, or read [the whole skill](skills/ux-playbook/SKIL
 
 ## <img src="media/i/layout-grid.svg" align="absmiddle" width="20" height="20" alt=""> Made with it
 
-Click a picture to use the app. Everything in them is invented.
+Ten apps, the video above and this README. Click a picture to use the app, everything in it is invented.
 
 <table>
 <tr><td width="50%"><a href="https://mys1erious.github.io/ux-playbook/mocks/cards/"><img src="mocks/covers/cards.jpg" alt="Cards"></a><br><img src="media/i/credit-card.svg" align="absmiddle" width="18" height="18" alt=""> <b>Cards</b></td>
